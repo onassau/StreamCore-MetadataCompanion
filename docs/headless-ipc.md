@@ -1,0 +1,33 @@
+# Headless metadata protocol v2
+
+Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](architecture.md).
+
+![Headless service and trust boundary](diagrams/headless-ipc.svg)
+
+## Setup and identity
+
+Discover exported services via `nl.streamcore.action.METADATA_SERVICE`. The user explicitly selects a service component. Core pins the current SHA-256 signer set and checks its installed package, UID and component before binding and requests. No hardcoded external service package names in Core. A missing component or changed signer requires selection again. Core launches the unique explicit `nl.streamcore.action.METADATA_SETUP` Activity in that package only on user action, using an Activity result. The add-on obtains the calling package from Android (not Intent extras), displays its current signer fingerprint, and requires explicit authorization. It stores one authorized package and signer set. Each Messenger message checks Android's sendingUid against that package and signer, rejecting unauthorized calls before any network operation. Revocation is available in the add-on; resetting the selection in Core is separate from revocation. Independently signed APKs are supported. This is owner-authorized trust, not a claim that arbitrary installed apps are safe.
+
+## Transport
+
+An explicit bound service, not a persistent service, hidden Activity, exported Core service, or background scheduler. Android Messenger asynchronous messages: request `what` operation; primitive Bundle with version=2 and UUID id; reply Messenger. Response what=100, version=2, id, operation, status plus bounded operation-specific payload. Core verifies the sending UID, correlation ID, operation and version. Core binds only the selected component and verifies its current signer; errors/disconnect/timeout/cancellation release the binding. Service cancels active network calls when the client dies or unbinds; cancellation is best effort and late results are discarded. At most one active operation and one five-minute session (monotonic clock) per service instance. One session is scoped to the authorized UID and reply Binder; candidate handles are random UUIDs, not arbitrary external IDs. Starting a new search invalidates the previous session.
+
+| what | Operation | Request fields | Response payload |
+| --- | --- | --- | --- |
+| 1 | STATUS / capabilities | none | capabilities string: search,details,artwork,cancel |
+| 2 | SEARCH | title (1–200), kind MOVIE/SERIES, year (0 unknown), language | session UUID, candidates JSON |
+| 3 | DETAILS | session UUID, handle UUID | handle, validated record fields, optional inline poster/backdrop |
+| 4 | ARTWORK | session UUID, handle UUID | handle, optional bounded inline poster |
+| 5 | CANCEL | target request UUID | acknowledgement |
+
+Candidate JSON: maximum 20 items, 32 Ki characters. Each item includes opaque handle, title, optional originalTitle, kind, nullable year/rating/votes, overview max 240 characters. Details reuse existing bounded v1 record validation and optional descriptive extensions (no executable data or URL). Static images each max 96 KiB with dimension/type validation. Core validates candidate kind/year/title/alias before saving. Search summaries are sent before artwork; the ARTWORK operation is available for future prefetch. The original v2 selected detail fetch downloaded poster and backdrop serially in the add-on; text is returned even if an image fails. Parallel thumbnail prefetch, reuse and progressive detail rendering were follow-up work. See the prefetch and refresh section below. Service handles status strings ok, unpaired, setup_required, incompatible, invalid, busy, expired, rejected, rate_limit (retrySeconds), failed and cancelled. Limits: connect/status 5 s; search 25 s; selected details 45 s; artwork 18 s, all upper timeouts rather than performance targets. Rate limiting is currently scoped to the service instance and requires stronger retention across sessions in the next increment.
+
+No source name/ID, playback URL, history, credentials or catalog dump crosses IPC. Service-specific adapters, account setup, branding and attribution stay in add-on. The currently authorized user's registration/terms configuration remains in effect; public distribution is not authorized by this change.
+
+## Test evidence and next gates
+
+Existing v1 fallback unchanged. Unit/MockWebServer fixtures remain synthetic. New instrumentation tests validate candidate payload bounds and correlation, discover the separately installed actual companion, check wrong pin, and assert unpaired STATUS and SEARCH are rejected. CI checks identical wire and signer helper source files in both APKs, builds/install companion for IPC-relevant emulator runs and runs the existing regression suite. This negative cross-APK test does not prove a successful authorized live search. Positive paired live UAT, process-death/cancellation scenarios, synthetic authorized end-to-end fixture and latency measurements remain required. Core neutrality and optimized release gates run at the version boundary. No new dependency or database migration.
+
+## v2 optional capabilities — prefetch and refresh
+
+Existing operation numbers unchanged. STATUS advertises prefetch,refresh when supported. PREFETCH (6): session UUID and ordered handle list (1–20 unique handles from session), one batch per session; acknowledgment followed by POSTER_EVENT (101) messages with version, session, handle and <=96 KiB validated static poster bytes. Core checks reply UID, session and handle. Three concurrent workers. DETAILS cancels other jobs, uses the selected prefetched poster if the path matches, and retrieves selected artwork concurrently. REFRESH (7): opaque externalId, previously selected title/kind/year and language, only after pinned host/extension checks. Reply has ordinary validated record; Core compares external ID, provider and known year before saving. No service-specific URL or credential crosses IPC. Older companions lack optional capabilities; manual search still available. See [matching specification](intelligent-matching.md).

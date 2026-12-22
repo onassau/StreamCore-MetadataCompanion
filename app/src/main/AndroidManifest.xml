@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries><package android:name="nl.streamcore"/></queries>
+    <application android:label="StreamCore Metadata · TMDB" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
+        <service android:name=".MetadataLookupService" android:exported="true">
+            <intent-filter><action android:name="nl.streamcore.action.METADATA_SERVICE"/></intent-filter>
+        </service>
+        <activity android:name=".LookupActivity" android:exported="true">
+            <intent-filter><action android:name="nl.streamcore.action.METADATA_SETUP"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <intent-filter>
+                <action android:name="nl.streamcore.action.METADATA_LOOKUP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
