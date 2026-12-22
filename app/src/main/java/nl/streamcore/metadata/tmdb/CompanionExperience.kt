@@ -1,0 +1,333 @@
+package nl.streamcore.metadata.tmdb
+
+import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.io.File
+import java.text.DateFormat
+import java.util.Date
+
+internal data class CompanionSnapshot(
+    val step:Int, val token:Boolean, val logo:File?, val reviewed:Boolean,
+    val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
+    val sources:List<Pair<TrailerSources.Source,Boolean>>, val caller:String?, val pin:String?,
+    val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String
+){
+    val metadataConfigured get()=token && logo!=null && reviewed
+    val metadataReady get()=metadataConfigured && metadataPaired
+}
+internal data class CompanionActions(
+    val step:(Int)->Unit, val token:()->Unit, val removeToken:()->Unit, val checkToken:()->Unit,
+    val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
+    val enableSource:(String,Boolean)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
+    val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit
+)
+private val darkColors=darkColorScheme(
+    primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
+    primaryContainer=Color(0xFF254838), onPrimaryContainer=Color(0xFFC6F2D5),
+    background=Color(0xFF101714), surface=Color(0xFF101714), surfaceVariant=Color(0xFF26362C), surfaceContainer=Color(0xFF1D2621),
+    onSurface=Color(0xFFE7EEE9), onBackground=Color(0xFFE7EEE9), onSurfaceVariant=Color(0xFFB8C6BE)
+)
+private val lightColors=lightColorScheme(
+    primary=Color(0xFF306743), onPrimary=Color.White, secondaryContainer=Color(0xFFD4EADB),
+    primaryContainer=Color(0xFFD8EDE0), onPrimaryContainer=Color(0xFF153922),
+    background=Color(0xFFF6FAF6), surface=Color(0xFFF6FAF6), surfaceVariant=Color(0xFFE9EFEA), surfaceContainer=Color(0xFFFFFFFF),
+    onSurface=Color(0xFF17271D), onBackground=Color(0xFF17271D), onSurfaceVariant=Color(0xFF43564A)
+)
+private class Copy(private val nl:Boolean){
+    operator fun invoke(n:String,e:String)=if(nl)n else e
+}
+
+@Composable
+internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,status:String,a:CompanionActions){
+    val t=Copy(nl)
+    val dark=when(s.theme){"dark"->true;"light"->false;else->isSystemInDarkTheme()}
+    BackHandler(enabled=s.caller==null && s.step in 1..4 && !busy){a.step(s.step-1)}
+    MaterialTheme(colorScheme=if(dark)darkColors else lightColors){
+        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
+            Column(
+                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+                horizontalAlignment=Alignment.CenterHorizontally
+            ){
+                Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),
+                    verticalAlignment=Alignment.CenterVertically){
+                    Box(Modifier.size(42.dp).background(MaterialTheme.colorScheme.primaryContainer,CircleShape),
+                        contentAlignment=Alignment.Center){
+                        Image(painterResource(R.drawable.streamcore_brand),contentDescription=null,modifier=Modifier.size(42.dp))
+                    }
+                    Column(Modifier.weight(1f).padding(start=12.dp)){
+                        Text("StreamCore",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                        Text("Metadata Companion",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick=a.close,enabled=!busy){Icon(Icons.Default.Close,t("Sluiten","Close"))}
+                }
+                if(s.caller==null && s.step<5){
+                    Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                        repeat(5){i->Box(Modifier.weight(1f).height(4.dp).background(
+                            if(i<=s.step)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,CircleShape))}
+                    }
+                }
+                if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                if(status.isNotBlank())Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(12.dp),
+                    modifier=Modifier.padding(horizontal=20.dp,vertical=6.dp).fillMaxWidth()){
+                    Text(status,Modifier.padding(12.dp),style=MaterialTheme.typography.bodyMedium)
+                }
+                key(if(s.caller!=null)10 else s.step){
+                    Column(Modifier.weight(1f).widthIn(max=620.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+                        verticalArrangement=Arrangement.spacedBy(12.dp)){
+                        when{
+                            s.caller!=null->Setup(s,t,busy,a)
+                            s.step<5->Wizard(s,t,busy,a)
+                            else->Dashboard(s,t,busy,a)
+                        }
+                    }
+                }
+                if(s.caller==null && s.step<5){
+                    Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                        if(s.step>0)OutlinedButton(onClick={a.step(s.step-1)},enabled=!busy,modifier=Modifier.heightIn(min=48.dp)){
+                            Icon(Icons.Default.ArrowBack,null,Modifier.size(18.dp))
+                        }
+                        if(s.step in 1..3)TextButton(onClick={a.step(s.step+1)},enabled=!busy,modifier=Modifier.heightIn(min=48.dp)){
+                            Text(t("Overslaan","Skip"))
+                        }
+                        Button(onClick={a.step(s.step+1)},enabled=!busy,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("onboarding-next")){
+                            Text(if(s.step==4)t("Naar dashboard","Go to dashboard") else t("Verder","Continue"))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun Heading(title:String,subtitle:String){
+    Text(title,style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.SemiBold)
+    Text(subtitle,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+}
+@Composable private fun Panel(content:@Composable ColumnScope.()->Unit){
+    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainer),
+        shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
+    }
+}
+@Composable private fun Action(label:String,enabled:Boolean,onClick:()->Unit){
+    OutlinedButton(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(label)}
+}
+@Composable private fun Line(title:String,detail:String,ready:Boolean=false,icon:ImageVector=Icons.Default.Info){
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+        Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center){
+            Icon(if(ready)Icons.Default.CheckCircle else icon,null,tint=MaterialTheme.colorScheme.primary)
+        }
+        Column(Modifier.weight(1f)){
+            Text(title,style=MaterialTheme.typography.titleSmall)
+            Text(detail,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+@Composable private fun Readiness(s:CompanionSnapshot,t:Copy){
+    Panel{
+        Line(t("Metadata","Metadata"),if(s.metadataReady)t("Geconfigureerd en gekoppeld","Configured and paired") else t("Instellen of koppelen","Setup or pairing needed"),s.metadataReady)
+        HorizontalDivider()
+        Line("Artwork",if(s.metadataReady)t("Beschikbaar via metadata","Available through metadata") else t("Vereist metadata-configuratie","Requires metadata setup"),s.metadataReady)
+        HorizontalDivider()
+        Line(t("Trailers & extra's","Trailers & extras"),
+            if(s.trailerPaired)t("Gekoppeld · zoeken nog niet beschikbaar","Paired · discovery not available yet") else t("Optioneel · voorbereiding","Optional · foundation only"))
+    }
+}
+@Composable private fun Wizard(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    when(s.step){
+        0->{
+            Heading(t("Breng je catalogus tot leven","Bring your catalog to life"),
+                t("Verrijk films en series in StreamCore. Jij kiest welke diensten je gebruikt.","Enrich films and series in StreamCore. Choose which services you use."))
+            Panel{
+                Line(t("Metadata","Metadata"),t("Ratings, acteurs, genres en verhaallijnen","Ratings, cast, genres and storylines"))
+                HorizontalDivider()
+                Line("Artwork",t("Posters en achtergronden","Posters and backdrops"))
+                HorizontalDivider()
+                Line(t("Trailers & extra's","Trailers & extras"),t("Onafhankelijke, optionele bronnen in voorbereiding","Independent optional sources in preparation"))
+            }
+            Panel{Text(t("Privé en lokaal","Private and local"),fontWeight=FontWeight.SemiBold)
+                Text(t("Geen account bij StreamCore. Je eigen API-token blijft versleuteld op dit toestel.","No StreamCore account. Your API token stays encrypted on this device."))}
+        }
+        1->{
+            Heading(t("Verbind je TMDB-account","Connect your TMDB account"),
+                t("Gebruik je eigen Read Access Token. Deze stap is optioneel voor trailers.","Use your own Read Access Token. This step is optional for trailers."))
+            Panel{Credentials(s,t,busy,a)}
+            Panel{Attribution(s,t,busy,a)}
+        }
+        2->{
+            Heading(t("Trailerbronnen","Trailer sources"),
+                t("Kies optionele bronnen. Metadata en trailers hebben afzonderlijke toestemming.","Choose optional sources. Metadata and trailers have separate permissions."))
+            Sources(s,t,busy,a)
+        }
+        3->{
+            Heading(t("Koppelen met StreamCore","Pair with StreamCore"),
+                t("Open StreamCore en kies Koppelen / instellen bij de metadata- of trailerinstellingen. Bevestig daarvandaan de app-identiteit.","Open StreamCore and choose pairing/setup in metadata or trailer settings. Confirm the app identity from that request."))
+            Readiness(s,t)
+            Action(t("Open StreamCore","Open StreamCore"),!busy,a.launchCore)
+            Action(t("Status vernieuwen","Refresh status"),!busy,a.refresh)
+        }
+        4->{
+            Heading(t("Klaar voor gebruik","Ready to use"),t("Dit is wat nu beschikbaar is. Je kunt alles later aanpassen.","Here is what is available now. You can change settings later."))
+            Readiness(s,t)
+            Action(t("Open StreamCore","Open StreamCore"),!busy,a.launchCore)
+        }
+    }
+}
+@Composable private fun Credentials(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Line(t("API-token","API token"),if(s.token)t("Versleuteld opgeslagen","Encrypted on this device") else t("Niet ingesteld","Not configured"),s.token)
+    Action(t("TMDB API-instellingen","TMDB API settings"),!busy){a.openOfficial("https://www.themoviedb.org/settings/api")}
+    Action(if(s.token)t("Token vervangen","Replace token") else t("Token toevoegen","Add token"),!busy,a.token)
+    Action(t("Verbinding testen","Test connection"),!busy && s.metadataConfigured,a.checkToken)
+    if(s.lastCheck>0 && s.token)Text(t("Laatste geslaagde test: ","Last successful test: ")+DateFormat.getDateTimeInstance().format(Date(s.lastCheck)),style=MaterialTheme.typography.bodySmall)
+    if(s.token)ConfirmAction(t("Token verwijderen","Remove token"),t("Metadata-opvragen stopt totdat je een nieuw token configureert.","Metadata lookups stop until you configure a new token."),!busy,a.removeToken)
+}
+@Composable private fun Attribution(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Text(t("Logo & bronvermelding","Logo & attribution"),fontWeight=FontWeight.SemiBold)
+    val image=remember(s.logo?.lastModified()){s.logo?.let{BitmapFactory.decodeFile(it.path)?.asImageBitmap()}}
+    if(image!=null)Image(image,"TMDB official logo",modifier=Modifier.widthIn(max=140.dp).heightIn(max=76.dp))
+    Text("This product uses the TMDB API but is not endorsed or certified by TMDB.",style=MaterialTheme.typography.bodySmall)
+    Action(t("Officieel TMDB-logo","Official TMDB logo"),!busy){a.openOfficial("https://www.themoviedb.org/about/logos-attribution")}
+    Action(t("API-documentatie en voorwaarden","API documentation and terms"),!busy){a.openOfficial("https://developer.themoviedb.org/docs/getting-started")}
+    Action(if(s.logo==null)t("Goedgekeurd PNG-logo importeren","Import approved PNG logo") else t("Logo vervangen","Replace logo"),!busy,a.importLogo)
+    Row(verticalAlignment=Alignment.CenterVertically){
+        Checkbox(checked=s.reviewed && s.logo!=null,onCheckedChange=a.review,enabled=!busy && s.logo!=null)
+        Text(t("Ik heb de voorwaarden, bronvermelding, lokale opslag en doorgifte aan Core beoordeeld en bevestigd dat deze zijn toegestaan.",
+            "I reviewed the terms, attribution, local caching and transfer to Core and confirmed they are permitted."),style=MaterialTheme.typography.bodySmall)
+    }
+    Text(t("Schakel metadata niet in als bronvermelding in Core verplicht is of rechten onduidelijk zijn.",
+        "Do not enable metadata if host-side attribution is required or rights are unclear."),style=MaterialTheme.typography.bodySmall)
+    if(s.logo!=null)ConfirmAction(t("Logo en beoordeling verwijderen","Remove logo and review"),t("De metadata-configuratie wordt hiermee onvolledig.","This makes metadata setup incomplete."),!busy,a.removeLogo)
+}
+@Composable private fun Sources(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Text(t("Bij toekomstige zoekopdrachten ontvangt de gekozen server je IP-adres en titel. Beschikbaarheid en rechten verschillen per bron.",
+        "For future lookups, the selected server receives your IP address and title. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
+    s.sources.forEach{(source,enabled)->
+        Panel{
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Column(Modifier.weight(1f)){
+                    Text(source.label,style=MaterialTheme.typography.titleMedium)
+                    Text(when(source.id){
+                        "digital-digest"->t("PeerTube · recente releases","PeerTube · recent releases")
+                        "internet-archive"->t("Archiefcollecties · klassieke trailers","Archive collections · classic trailers")
+                        else->source.description
+                    },style=MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy)
+            }
+            Text(t("Broncontrole en zoeken volgen zodra de adapter beschikbaar is.","Connection testing and discovery require the future adapter."),style=MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+@Composable private fun Setup(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Heading(if(s.extrasOnly)t("Trailer-toegang bevestigen","Authorize trailer access") else t("Metadata-toegang bevestigen","Authorize metadata access"),
+        t("Controleer de identiteit van de app die verbinding vraagt.","Verify the identity of the requesting app."))
+    Panel{
+        Text(s.caller.orEmpty(),style=MaterialTheme.typography.titleMedium)
+        Text("SHA-256",style=MaterialTheme.typography.labelMedium)
+        Text(s.pin?:t("Niet beschikbaar","Not available"),style=MaterialTheme.typography.bodySmall)
+        Text(if(s.extrasOnly)t("Afzonderlijke toestemming voor trailers en extra's.","Separate permission for trailers and extras.")
+            else t("Sta metadata en artwork toe voor deze ondertekende app.","Allow metadata and artwork for this signed app."),style=MaterialTheme.typography.bodyMedium)
+        Button(onClick={a.authorize(s.extrasOnly)},enabled=!busy && s.pin!=null && (s.extrasOnly || s.metadataConfigured),
+            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(t("Toestaan en terug","Authorize and return"))}
+    }
+    if(s.extrasOnly)Sources(s,t,busy,a)
+    else if(!s.metadataConfigured){Panel{Credentials(s,t,busy,a)};Panel{Attribution(s,t,busy,a)}}
+}
+@Composable private fun Section(label:String,icon:ImageVector=Icons.Default.Settings,content:@Composable ColumnScope.()->Unit){
+    var open by rememberSaveable{mutableStateOf(false)}
+    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainer),
+        modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
+        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clickable(role=Role.Button){open=!open}.padding(horizontal=16.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
+            Text(label,Modifier.weight(1f),style=MaterialTheme.typography.titleSmall)
+            Icon(if(open)Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,null)
+        }
+        if(open)Column(Modifier.padding(start=16.dp,end=16.dp,bottom=16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
+    }
+}
+@Composable private fun Dashboard(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Heading(t("Overzicht","Overview"),t("Beheer je verbindingen en mogelijkheden.","Manage your connections and capabilities."))
+    ElevatedCard(colors=CardDefaults.elevatedCardColors(containerColor=MaterialTheme.colorScheme.primaryContainer),modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Text(when{
+                s.metadataReady->t("Metadata gekoppeld","Metadata paired")
+                s.metadataPaired || s.metadataConfigured || s.trailerPaired->t("Gedeeltelijk ingesteld","Partially configured")
+                else->t("Niet gekoppeld","Not paired")
+            },style=MaterialTheme.typography.headlineSmall,color=MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(t("Trailers: voorbereid, nog niet afspeelbaar via bronnen.","Trailers: foundation only, source playback unavailable."),color=MaterialTheme.colorScheme.onPrimaryContainer)
+            Button(onClick=a.launchCore,enabled=!busy){Text(t("Open StreamCore","Open StreamCore"))}
+        }
+    }
+    Readiness(s,t)
+    Section(t("Verbindingen & API-token","Connections & API token")){Credentials(s,t,busy,a)}
+    Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
+    Section(t("Voorkeuren","Preferences")){
+        Text(t("Weergave","Appearance"),fontWeight=FontWeight.SemiBold)
+        listOf("system" to t("Systeem","System"),"light" to t("Licht","Light"),"dark" to t("Donker","Dark")).forEach{(id,label)->
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable(enabled=!busy,role=Role.RadioButton){a.theme(id)},verticalAlignment=Alignment.CenterVertically){
+                RadioButton(selected=s.theme==id,onClick=null,enabled=!busy,modifier=Modifier.padding(horizontal=12.dp));Text(label)
+            }
+        }
+        Text(t("Taal, bronvolgorde, kwaliteit en achtergrondzoeken beheer je in StreamCore.","Manage language, source order, quality and background discovery in StreamCore."),style=MaterialTheme.typography.bodySmall)
+        Action(t("Onboarding opnieuw bekijken","Review onboarding"),!busy){a.step(0)}
+    }
+    Section(t("Activiteit & diagnostiek","Activity & diagnostics"),Icons.Default.Info){
+        Text(t("Gemeten API-aanroepen dit proces: ","Observed API attempts this process: ")+s.traffic.attempts)
+        Text(t("Resterend (indien gemeld): ","Remaining (when reported): ")+(s.traffic.remaining?.toString()?:"—"))
+        Text(t("Laatste HTTP-status: ","Last HTTP status: ")+(s.traffic.lastStatus?.toString()?:"—"))
+        Text(t("Wachttijd: ","Cooldown: ")+s.traffic.cooldown+" s")
+        Text(t("Core beheert de metadatacache.","Core manages the metadata cache."),style=MaterialTheme.typography.bodySmall)
+        Action(t("Vernieuwen","Refresh"),!busy,a.refresh)
+    }
+    Section(t("Gekoppelde apps","Paired applications")){
+        Line("Metadata / Artwork",s.metadataHost?:t("Niet gekoppeld","Not paired"),s.metadataPaired)
+        if(s.metadataHost!=null)ConfirmAction(t("Metadata-toegang intrekken","Revoke metadata access"),t("De app moet opnieuw koppelen.","The app must pair again."),!busy){a.revoke(false)}
+        Line(t("Trailers & extra's","Trailers & extras"),s.trailerHost?:t("Niet gekoppeld","Not paired"),s.trailerPaired)
+        if(s.trailerHost!=null)ConfirmAction(t("Trailer-toegang intrekken","Revoke trailer access"),t("De app moet opnieuw koppelen.","The app must pair again."),!busy){a.revoke(true)}
+        Action(t("Open StreamCore om te koppelen","Open StreamCore to pair"),!busy,a.launchCore)
+    }
+    Section(t("Over & bronvermelding","About & attribution"),Icons.Default.Info){
+        Text("Metadata Companion · 0.1.7-alpha",style=MaterialTheme.typography.labelMedium)
+        Attribution(s,t,busy,a)
+    }
+}
+@Composable private fun ConfirmAction(label:String,detail:String,enabled:Boolean,confirm:()->Unit){
+    var show by remember{mutableStateOf(false)}
+    TextButton(onClick={show=true},enabled=enabled,modifier=Modifier.heightIn(min=48.dp)){Text(label,color=MaterialTheme.colorScheme.error)}
+    if(show)AlertDialog(onDismissRequest={show=false},title={Text(label)},text={Text(detail)},
+        confirmButton={TextButton(onClick={show=false;confirm()}){Text(label)}},
+        dismissButton={TextButton(onClick={show=false}){Icon(Icons.Default.Close,contentDescription="Cancel")}})
+}

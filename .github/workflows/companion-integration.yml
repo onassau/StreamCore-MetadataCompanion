@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: onassau/StreamCore
-          ref: bc0741c79c21014982082cb822570af0ca576692
+          ref: 11098bde6cdf2730ab643b8c3f1025c3e98763f9
           path: core
           persist-credentials: false
       - name: Compare generic IPC wire contract
@@ -57,7 +57,17 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: bash -e -c 'gradle --no-daemon :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && gradle --no-daemon -p core :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.requireCompanion=true'
+          script: bash -e -c 'bash tools/companion-ux-smoke.sh && gradle --no-daemon :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && gradle --no-daemon -p core :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.requireCompanion=true'
+      - name: Scan synthetic UX screenshots
+        id: ux_scan
+        if: always()
+        run: python3 tools/security_scan.py artifacts ux-evidence/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: success() && steps.ux_scan.outcome == 'success' && github.event_name != 'pull_request'
+        with:
+          name: companion-ux-evidence
+          path: ux-evidence/
+          if-no-files-found: error
       - name: Scan device test reports
         if: always()
         id: scan
