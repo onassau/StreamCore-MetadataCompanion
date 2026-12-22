@@ -1,3 +1,7 @@
 # StreamCore MetadataCompanion
 
 Independent add-on; preserve package nl.streamcore.metadata.tmdb and generic IPC compatibility. No changes to Core during migration prior to a successful APK and physical UAT. Maintain tests, synthetic network fixtures, lint, source/history secret scan, artifact scan, runtime inventory and Core integration gate. No real API credentials in code, logs, artifacts or CI. Owner confirmed provider rights and authorized public distribution on 2026-12-22. APKs must pass security gates before upload; official releases require explicit UAT approval. No weakening repository security. Use feature branches and PRs after bootstrap; never merge or publish autonomously. VersionCode must increase for upgrades; independent SemVer. Signing only on reviewed release branch with independent environment-scoped key and certificate pin. Stop on mismatched APK package/version/signer/commit. Retain prior signed releases for upgrade testing.
+
+## Product direction (22 December 2026)
+
+StreamCore is a feature-rich IPTV Media Library, not a self-hosted server or media downloader. The Companion enriches authorized streaming catalogs with optional metadata, automation and conservative API usage, preserving generic local-first Core and F-Droid AntiFeatures separation. No ads, tracking or paid feature gates. Future cross-device knowledge and API coordination is roadmap only; do not imply it is implemented. Keep provider credentials and terms isolated and optional.
