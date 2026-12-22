@@ -33,6 +33,7 @@ object MetadataWire {
     const val MAX_IMAGE=96*1024
     const val SESSION_MS=5*60*1000L
     // Optional response fields; compatible with existing v2 peers. Missing means unknown.
+    const val API_INTERVAL="apiIntervalMs"
     const val API_ATTEMPTS="apiAttempts"
     const val API_REMAINING="apiRemaining"
     const val API_LAST_STATUS="apiLastStatus"

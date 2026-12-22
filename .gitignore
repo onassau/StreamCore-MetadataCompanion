@@ -27,3 +27,7 @@ local.properties
 *.har
 *.log
 private-audit/
+
+# Local tooling and synthetic device evidence
+__pycache__/
+ux-evidence/

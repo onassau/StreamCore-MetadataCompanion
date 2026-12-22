@@ -1,6 +1,11 @@
-# StreamCore MetadataCompanion — v0.1.5-alpha
+# StreamCore MetadataCompanion — v0.1.7-alpha
 
-Standalone Android app, package `nl.streamcore.metadata.tmdb`, versionCode 6. Core remains provider-neutral and does not compile this project. This is a private debug UAT candidate, not an official release.
+Adaptive API pacing and the supplied new launcher icon: [v0.1.7-alpha](docs/releases/v0.1.7-alpha.md).
+Standalone Android app, package `nl.streamcore.metadata.tmdb`, versionCode 7. Core remains provider-neutral and does not compile this project. This is a private debug UAT candidate, not an official release.
+
+## Companion experience (v0.1.6-alpha)
+
+First launch guides welcome, own TMDB token and attribution, optional trailer sources, secure StreamCore pairing and actual readiness. Configured upgrades retain their existing encrypted token, logo, review and pairing and land on the expandable Material 3 dashboard. System, light and dark themes; Dutch and English. See [release scope and physical acceptance](docs/releases/v0.1.6-alpha.md). Trailer discovery and live source checks are not yet available; source opt-in does not claim readiness.
 
 ## Setup and acceptance
 

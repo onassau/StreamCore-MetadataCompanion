@@ -46,6 +46,7 @@ class MetadataLookupService:Service(){
         super.onCreate()
         pairing=HostPairing(this)
         credentials=CredentialStore(this)
+        api.restore(getSharedPreferences("api_pacing",MODE_PRIVATE).getInt("learned_interval",2000))
     }
     override fun onBind(intent:Intent?):IBinder?=if(intent?.action==W.SERVICE)messenger.binder else null
     private fun configured()=File(filesDir,"approved_logo.png").isFile &&
@@ -60,6 +61,8 @@ class MetadataLookupService:Service(){
                     traffic.remaining?.let{putInt(W.API_REMAINING,it)}
                     traffic.lastStatus?.let{putInt(W.API_LAST_STATUS,it)}
                     putLong(W.API_COOLDOWN,traffic.cooldown)
+                    putInt(W.API_INTERVAL,traffic.intervalMs)
+                    getSharedPreferences("api_pacing",MODE_PRIVATE).edit().putInt("learned_interval",traffic.intervalMs).apply()
                 }
             }
             r.reply.send(Message.obtain(null,W.RESPONSE).apply{this.data=data})
@@ -128,6 +131,7 @@ class MetadataLookupService:Service(){
             }
             if(r.op !in setOf(W.SEARCH,W.DETAILS,W.ARTWORK,W.PREFETCH,W.REFRESH)){respond(r,Result(W.INVALID));return}
             if(active!=null){respond(r,Result(W.BUSY));return}
+            if(r.op in setOf(W.SEARCH,W.DETAILS,W.REFRESH) && b.containsKey(W.API_INTERVAL))api.configure(b.getInt(W.API_INTERVAL))
             if(r.op==W.SEARCH){
                 val q=Lookup(b.getString("title").orEmpty(),b.getString("kind").orEmpty(),
                     b.getInt("year",0).takeIf{it!=0},b.getString("language").orEmpty())
