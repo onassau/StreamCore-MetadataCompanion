@@ -92,6 +92,8 @@ internal class TmdbClient(
             }
         }catch(_:Exception){ApiOutcome.Failed}
     }
+    /** Explicit setup check; no title, account history or content query. */
+    fun checkConnection(token:String):ApiOutcome = request(base.newBuilder().addPathSegment("authentication").build(),token)
     fun search(q:Lookup,token:String):SearchOutcome{
         if(!q.valid())return SearchOutcome.Rejected
         return when(val result=request(searchUrl(q,base),token)){

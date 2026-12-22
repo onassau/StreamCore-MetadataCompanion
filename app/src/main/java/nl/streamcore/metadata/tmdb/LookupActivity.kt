@@ -1,6 +1,10 @@
 package nl.streamcore.metadata.tmdb
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -15,14 +19,14 @@ import nl.streamcore.ipc.SigningIdentity
 import java.util.concurrent.Executors
 
 /** Private owner-acceptance companion. Every network operation requires explicit user interaction. */
-class LookupActivity:Activity(){
+class LookupActivity:ComponentActivity(){
     private lateinit var column:LinearLayout
     private lateinit var status:TextView
     private lateinit var credentials:CredentialStore
     private val api=TmdbClient()
     private val artwork=ArtworkClient()
     private val executor=Executors.newSingleThreadExecutor()
-    private var busy=false
+    private var busy by mutableStateOf(false)
     private var destroyed=false
     private var query:Lookup?=null
     private var nonce=""
@@ -32,6 +36,107 @@ class LookupActivity:Activity(){
     private val policy by lazy{getSharedPreferences("acceptance_policy",MODE_PRIVATE)}
     private val logo by lazy{File(filesDir,"approved_logo.png")}
     private val importCode=42
+    private val experience by lazy{getSharedPreferences("companion_experience",MODE_PRIVATE)}
+    private var revision by mutableStateOf(0)
+    private var modernShown=false
+    private var modernStatus by mutableStateOf("")
+    private val nl get()=resources.configuration.locales[0].language=="nl"
+    private fun tr(n:String,e:String)=if(nl)n else e
+    private fun message(value:String){
+        if(query==null)modernStatus=value else if(::status.isInitialized)status.text=value
+    }
+    private fun refresh(){revision++}
+    private fun renderModern(){
+        if(modernShown){refresh();return}
+        modernShown=true
+        // Previously configured installs land on the dashboard without altering existing stores.
+        if(!experience.contains("step")){
+            val existing=credentials.read()!=null || logo.isFile || HostPairing(this).pairedName()!=null ||
+                TrailerSources(this).pairedName()!=null || TrailerSources.registry.any{TrailerSources(this).enabled(it.id)}
+            experience.edit().putInt("step",if(existing)5 else 0).apply()
+        }
+        setContent{
+            val observedRevision=revision
+            val snapshot=androidx.compose.runtime.remember(observedRevision){
+                val hostPair=HostPairing(this)
+                val trailers=TrailerSources(this)
+                val caller=callingPackage.takeIf{intent.action==MetadataWire.SETUP}
+                val pin=caller?.let{SigningIdentity.fingerprint(this,it)}
+                fun valid(name:String?,check:(Int)->Boolean)=name?.let{SigningIdentity.uid(this,it)}?.let(check)==true
+                CompanionSnapshot(
+                    step=experience.getInt("step",0).coerceIn(0,5),
+                    token=credentials.read()!=null, logo=logo.takeIf{it.isFile},
+                    reviewed=policy.getBoolean("reviewed",false),
+                    metadataHost=hostPair.pairedName(),metadataPaired=valid(hostPair.pairedName(),hostPair::authorized),
+                    trailerHost=trailers.pairedName(),trailerPaired=valid(trailers.pairedName(),trailers::authorized),
+                    sources=TrailerSources.registry.map{it to trailers.enabled(it.id)},
+                    caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
+                    lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
+                    theme=experience.getString("theme","system") ?: "system")
+            }
+            CompanionExperience(snapshot,nl,busy,modernStatus,
+                CompanionActions(
+                    step={experience.edit().putInt("step",it.coerceIn(0,5)).apply();modernStatus="";refresh()},
+                    token={editToken()},
+                    removeToken={runCatching{credentials.clear()}.onSuccess{
+                        experience.edit().remove("last_check").apply();refresh();message(tr("Token verwijderd.","Token removed."))
+                    }.onFailure{message(tr("Verwijderen mislukt.","Deletion failed."))}},
+                    checkToken={checkToken()},
+                    importLogo={pickLogo()},
+                    removeLogo={if(!logo.exists() || logo.delete()){policy.edit().clear().apply();refresh()}else message(tr("Logo verwijderen mislukt.","Logo removal failed."))},
+                    review={if(logo.isFile){policy.edit().putBoolean("reviewed",it).apply();refresh()}},
+                    openOfficial={openOfficial(it)},
+                    enableSource={id,enabled->TrailerSources(this).setEnabled(id,enabled);refresh()},
+                    authorize={extras->authorizeModern(extras,snapshot.caller,snapshot.pin)},
+                    revoke={extras->
+                        val ok=if(extras)TrailerSources(this).revoke() else HostPairing(this).clear()
+                        if(ok){refresh();message(tr("Toegang ingetrokken.","Access revoked."))}else message(tr("Intrekken mislukt.","Revocation failed."))
+                    },
+                    launchCore={openCore()},
+                    theme={experience.edit().putString("theme",it).apply();refresh()},
+                    refresh={refresh()},
+                    close={finish()}
+                ))
+        }
+    }
+    private fun pickLogo(){
+        try{startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
+            addCategory(Intent.CATEGORY_OPENABLE);type="image/png"
+        },importCode)}catch(_:Exception){message(tr("Geen bestandskiezer beschikbaar.","No file picker available."))}
+    }
+    private fun checkToken(){
+        val token=credentials.read() ?: return
+        if(!allowed()){message(tr("Rond eerst de logobeoordeling af.","Complete logo and terms review first."));return}
+        work(tr("Verbinding testen…","Testing connection…"),{api.checkConnection(token)}){result->
+            val ok=result is ApiOutcome.Data && result.json.optBoolean("success",false)
+            if(ok)experience.edit().putLong("last_check",System.currentTimeMillis()).apply()
+            else experience.edit().remove("last_check").apply()
+            refresh()
+            message(when{
+                ok->tr("Verbinding geslaagd.","Connection verified.")
+                result is ApiOutcome.Rejected->tr("Token of toegang geweigerd.","Token or access rejected.")
+                result is ApiOutcome.Backoff->tr("Limiet bereikt. Probeer over ","Rate limited. Retry in ")+result.seconds+" s."
+                else->tr("Verbinding mislukt. Controleer internet en probeer opnieuw.","Connection failed. Check internet and retry.")
+            })
+        }
+    }
+    private fun authorizeModern(extras:Boolean,displayedCaller:String?,displayedPin:String?){
+        if(intent.action!=MetadataWire.SETUP || extras!=intent.getBooleanExtra("extrasOnly",false))return
+        val caller=callingPackage ?: return
+        val pin=SigningIdentity.fingerprint(this,caller) ?: return
+        if(caller!=displayedCaller || pin!=displayedPin){refresh();message(tr("Identiteit gewijzigd. Controleer opnieuw.","Identity changed. Verify again."));return}
+        if(!extras && !allowed()){message(tr("Configureer eerst token, logo en voorwaarden.","Configure token, logo and terms first."));return}
+        val ok=if(extras)TrailerSources(this).authorize(caller,pin) else HostPairing(this).pair(caller,pin)
+        if(ok){setResult(RESULT_OK);finish()}else message(tr("Identiteit kon niet worden bevestigd.","Host identity could not be verified."))
+    }
+    private fun openCore(){
+        val launch=packageManager.getLaunchIntentForPackage("nl.streamcore")
+            ?:packageManager.getLaunchIntentForPackage("nl.streamcore.uat")
+        if(launch==null){message(tr("StreamCore is niet geïnstalleerd.","StreamCore is not installed."));return}
+        runCatching{startActivity(launch)}.onFailure{message(tr("StreamCore kon niet worden geopend.","Could not open StreamCore."))}
+    }
+    override fun onResume(){super.onResume();if(modernShown)refresh()}
+
 
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
@@ -49,8 +154,8 @@ class LookupActivity:Activity(){
         }else if(intent.action==MetadataWire.SETUP){
             val caller=callingPackage
             if(caller==null || SigningIdentity.fingerprint(this,caller)==null){finish();return}
-        }else if(intent.action!=Intent.ACTION_MAIN){finish();return}
-        if(intent.action==MetadataWire.SETUP && intent.getBooleanExtra("extrasOnly",false))showTrailerSources() else showHome()
+        }else if(intent.action!=null && intent.action!=Intent.ACTION_MAIN){finish();return}
+        showHome()
     }
     private fun label(text:String,size:Float=16f)=TextView(this).apply{
         this.text=text;textSize=size;setPadding(0,8,0,8)
@@ -87,9 +192,10 @@ class LookupActivity:Activity(){
     }
     private fun openOfficial(url:String){
         try{startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)))}
-        catch(_:Exception){status.text="No browser available."}
+        catch(_:Exception){message(tr("Geen browser beschikbaar.","No browser available."))}
     }
     private fun showHome(){
+        if(query==null){renderModern();return}
         selected=null;poster=null;backdrop=null
         screen("Metadata Companion")
         val q=query
@@ -98,7 +204,6 @@ class LookupActivity:Activity(){
         column.addView(label(if(credentials.read()!=null)"API Read Access Token stored locally." else "No API token configured."))
         button("Set / replace API Read Access Token"){editToken()}
         button("Delete API token"){runCatching{credentials.clear()}.onSuccess{showHome()}.onFailure{status.text="Credential deletion failed."}}
-        if(q==null)button("Trailer sources"){showTrailerSources()}
         attribution()
         button(if(logo.isFile)"Replace approved logo PNG" else "Import approved logo PNG"){
             try{startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
@@ -150,36 +255,6 @@ class LookupActivity:Activity(){
         }
         button("Close"){finish()}
     }
-    private fun showTrailerSources(){
-        screen("Trailers & Extras")
-        val sources=TrailerSources(this)
-        column.addView(label("Optional sources, disabled by default. When discovery becomes available, the selected server receives your IP address and title query. No external video app or fallback."))
-        TrailerSources.registry.forEach{source->
-            column.addView(label(source.label,20f))
-            column.addView(label(source.description))
-            column.addView(Switch(this).apply{
-                text="Enable source"
-                isChecked=sources.enabled(source.id)
-                setOnCheckedChangeListener{_,checked->sources.setEnabled(source.id,checked)}
-            })
-        }
-        column.addView(label("Provider configuration is available; network discovery and playback are not yet enabled in this build."))
-        if(intent.action==MetadataWire.SETUP){
-            val caller=callingPackage
-            val pin=caller?.let{SigningIdentity.fingerprint(this,it)}
-            if(caller!=null && pin!=null){
-                column.addView(label("Authorize trailer capability for "+caller+"\nSigning SHA-256: "+pin))
-                button("Authorize trailers and return"){
-                    if(sources.authorize(caller,pin)){setResult(RESULT_OK);finish()}else status.text="Host identity could not be verified."
-                }
-            }
-        }
-        sources.pairedName()?.let{host->
-            column.addView(label("Authorized trailer host: "+host))
-            button("Revoke trailer access"){if(sources.revoke())showTrailerSources()else status.text="Revocation failed."}
-        }
-        button("Back"){if(intent.getBooleanExtra("extrasOnly",false))finish() else showHome()}
-    }
     private fun allowed()=logo.isFile && policy.getBoolean("reviewed",false) && credentials.read()!=null
     private fun editToken(){
         val input=EditText(this).apply{
@@ -187,16 +262,17 @@ class LookupActivity:Activity(){
             importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
             setSingleLine(true)
         }
-        val dialog=AlertDialog.Builder(this).setTitle("Store token on this device")
-            .setMessage("Copy the Read Access Token from your TMDB API settings. Never send it in chat or commit it to GitHub.")
-            .setView(input).setNegativeButton("Cancel",null).setPositiveButton("Save",null).create()
+        val dialog=AlertDialog.Builder(this).setTitle(tr("Token versleuteld opslaan","Store token on this device"))
+            .setMessage(tr("Kopieer je Read Access Token uit de TMDB API-instellingen. Deel het nooit in chat of op GitHub.","Copy the Read Access Token from your TMDB API settings. Never send it in chat or commit it to GitHub."))
+            .setView(input).setNegativeButton(tr("Annuleren","Cancel"),null).setPositiveButton(tr("Opslaan","Save"),null).create()
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         dialog.setOnShowListener{
             dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
                 val token=input.text.toString().trim()
-                if(!tokenValid(token)){input.error="Invalid token";return@setOnClickListener}
-                try{credentials.save(token);input.text.clear();dialog.dismiss();showHome()}
-                catch(_:Exception){input.error="Secure storage failed"}
+                if(!tokenValid(token)){input.error=tr("Ongeldig token","Invalid token");return@setOnClickListener}
+                try{credentials.save(token);experience.edit().remove("last_check").apply();input.text.clear();dialog.dismiss();showHome();if(query==null)message(tr("Token versleuteld opgeslagen.","Token encrypted and stored."))}
+                catch(_:Exception){input.error=tr("Veilig opslaan mislukt","Secure storage failed")}
             }
         }
         dialog.show()
@@ -206,7 +282,7 @@ class LookupActivity:Activity(){
         super.onActivityResult(requestCode,resultCode,data)
         if(requestCode!=importCode || resultCode!=RESULT_OK)return
         val uri=data?.data ?: return
-        work("Importing approved PNG…",{
+        work(tr("Goedgekeurde PNG importeren…","Importing approved PNG…"),{
             runCatching{
                 val bytes=contentResolver.openInputStream(uri)?.use{input->
                     val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
@@ -222,7 +298,7 @@ class LookupActivity:Activity(){
                 policy.edit().putBoolean("reviewed",false).commit()
                 true
             }.getOrDefault(false)
-        }){ok->showHome();if(!ok)status.text="Import failed. Use an approved PNG, maximum 512 KiB."}
+        }){ok->showHome();message(if(ok)tr("Logo geïmporteerd. Bevestig de beoordeling.","Logo imported. Confirm the review.") else tr("Import mislukt. Gebruik een goedgekeurde PNG van maximaal 512 KiB.","Import failed. Use an approved PNG, maximum 512 KiB."))}
     }
     private fun showResults(results:List<Match>){
         screen("Choose TMDB match")
@@ -288,13 +364,13 @@ class LookupActivity:Activity(){
     }
     private fun <T> work(message:String,task:()->T,done:(T)->Unit){
         if(busy)return
-        busy=true;status.text=message
+        busy=true;this.message(message)
         executor.execute{
             val result=runCatching(task)
             runOnUiThread{
                 if(destroyed || isFinishing)return@runOnUiThread
                 busy=false
-                result.onSuccess(done).onFailure{status.text="Operation failed. No data was returned."}
+                result.onSuccess(done).onFailure{this.message(tr("Bewerking mislukt. Geen gegevens ontvangen.","Operation failed. No data was returned."))}
             }
         }
     }
