@@ -4,13 +4,17 @@
 [![Companion integration (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml)
 [![Signed release workflow](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/release.yml/badge.svg?branch=release%2Fv0.1.7-alpha)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha)
 
-**Give your StreamCore movie and series library more context: posters, descriptions, ratings and more.**
+**Richer IPTV, without the noise.**
 
-This optional Android add-on connects [StreamCore](https://github.com/onassau/StreamCore) to TMDB using your own API token. It is a standalone app, not an IPTV provider or subscription. StreamCore remains usable without it.
+**IPTV, the way it should be. Powerful. No ads. No nonsense.**
+
+Turn a basic IPTV catalog into a rich viewing experience: film and series artwork, ratings, cast, descriptions and related titles. Optional automation brings that information into StreamCore while keeping you in control of matching, API usage and the integration itself.
+
+This optional Android add-on connects [StreamCore](https://github.com/onassau/StreamCore) to TMDB using your own API token. It is an optional independently installed service integration for the IPTV Media Library, not an IPTV provider, downloader or self-hosted media server. StreamCore remains usable without it. The modular architecture is designed around local-first operation and F-Droid AntiFeatures separation; no F-Droid approval or classification is claimed.
 
 [**Download the signed APK — v0.1.7-alpha (build 11)**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
 
-Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against Core v0.6.7 build 86; Core's separately signed release may lag the tested development candidate. Compatibility with older Core versions is not guaranteed.
+Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
 
 ## What does it do?
 
@@ -20,6 +24,10 @@ Android 10 or later. First official signed alpha released 22 December 2026. Inte
 - An expandable Material 3 dashboard shows configuration and readiness; choose system, light or dark theme, Dutch or English.
 - Adaptive API pacing starts conservatively, adjusts within limits and respects actual rate-limit responses and Retry-After. A manual interval is available. The add-on does not promise unlimited requests.
 - Trailer source preferences prepare future support. Live trailer discovery and online playback are not yet available.
+
+## Roadmap — planned, not shipped
+
+StreamCore's upcoming discovery and trailer experience may use optional provider capabilities. Synced Device Knowledge and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration and online trailer discovery are not implemented in this release. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
 
 ## Get started
 
