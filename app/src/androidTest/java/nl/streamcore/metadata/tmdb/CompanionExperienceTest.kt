@@ -1,6 +1,9 @@
 package nl.streamcore.metadata.tmdb
 
 import android.content.Intent
+import android.content.ContentValues
+import android.os.Environment
+import android.provider.MediaStore
 import android.graphics.Bitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -10,7 +13,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /** Synthetic fresh install only; never use real tokens or provider network in UI tests. */
 @RunWith(AndroidJUnit4::class)
@@ -20,10 +22,20 @@ class CompanionExperienceTest {
     private fun capture(name:String){
         compose.waitForIdle()
         val context=instrumentation.targetContext
-        val directory=File(context.filesDir,"ux-evidence").apply{mkdirs()}
+        // Public Downloads on the disposable API 29 emulator survives Gradle uninstall.
+        // Only synthetic fresh-install screenshots, never credentials or production data.
+        val resolver=context.contentResolver
+        val uri=checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,ContentValues().apply{
+            put(MediaStore.MediaColumns.DISPLAY_NAME,"$name.png")
+            put(MediaStore.MediaColumns.MIME_TYPE,"image/png")
+            put(MediaStore.MediaColumns.RELATIVE_PATH,Environment.DIRECTORY_DOWNLOADS+"/streamcore-ux")
+            put(MediaStore.MediaColumns.IS_PENDING,1)
+        }))
         val image=checkNotNull(instrumentation.uiAutomation.takeScreenshot())
-        File(directory,"$name.png").outputStream().use{check(image.compress(Bitmap.CompressFormat.PNG,100,it))}
-        image.recycle()
+        try{
+            checkNotNull(resolver.openOutputStream(uri)).use{check(image.compress(Bitmap.CompressFormat.PNG,100,it))}
+            check(resolver.update(uri,ContentValues().apply{put(MediaStore.MediaColumns.IS_PENDING,0)},null,null)==1)
+        }finally{image.recycle()}
     }
     @Test fun onboardingPersistsAndDashboardIsReachableWithoutProviders(){
         val context=instrumentation.targetContext
