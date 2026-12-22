@@ -24,9 +24,9 @@ Synthetic MockWebServer tests cover search, details, mapping, bounds, rejection 
 
 ## License and branding
 
-Before live lookup, the owner must import an approved official logo as PNG (unmodified branding/aspect ratio; file local, max 512 KiB), enter their own API Read Access Token, and confirm the applicable API terms permit this private integration, including local caching, artwork handling and transfer/display by the separate host with attribution confined to the add-on. The official attribution file could not be retrieved during implementation, so it is not bundled. If host-side branding is required or rights are unclear, leave the integration disabled. The acknowledgment is not legal proof or provider approval. No public distribution or F-Droid submission is authorized.
+Before live lookup, the owner must import an approved official logo as PNG (unmodified branding/aspect ratio; file local, max 512 KiB), enter their own API Read Access Token, and confirm the applicable API terms permit this private integration, including local caching, artwork handling and transfer/display by the separate host with attribution confined to the add-on. The official attribution file could not be retrieved during implementation, so it is not bundled. If host-side branding is required or rights are unclear, leave the integration disabled. The acknowledgment is not legal proof or provider approval. Public APK distribution authorized by repository owner on 2026-12-22; F-Droid submission is not approved by this decision.
 
-API terms/attribution, image and cache rights and F-Droid classification require actual review before public distribution. No provider-specific name or dependency is added to Core. Official references: https://developer.themoviedb.org/docs/search-and-query-for-details and https://developer.themoviedb.org/docs/authentication-application.
+The owner confirmed API terms/attribution, image and cache rights review for this distribution; F-Droid classification requires separate review. No provider-specific name or dependency is added to Core. Official references: https://developer.themoviedb.org/docs/search-and-query-for-details and https://developer.themoviedb.org/docs/authentication-application.
 
 ## v0.1.2-alpha headless service
 
@@ -39,4 +39,4 @@ Install with Core v0.5.5.3-alpha. Existing configuration and host authorization 
 
 ## Independent repository
 
-Source checkpoint: StreamCore commit `bc0741c79c21014982082cb822570af0ca576692`. Package ID, protocol and application source retained. Private validation only until provider rights and distribution terms have been reviewed. CI never requires live API tokens. See [migration and release policy](docs/migration.md).
+Source checkpoint: StreamCore commit `bc0741c79c21014982082cb822570af0ca576692`. Package ID, protocol and application source retained. Repository owner confirmed provider rights and authorized public source and APK distribution on 2026-12-22. This is the owner's documented decision, not an independent legal assessment. CI never requires live API tokens. See [migration and release policy](docs/migration.md).

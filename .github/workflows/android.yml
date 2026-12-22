@@ -60,7 +60,7 @@ jobs:
           python3 tools/runtime-inventory.py "$version"
           python3 tools/security_scan.py artifacts dist/ app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event.repository.private == true && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request'
         with:
           name: StreamCore-MetadataCompanion-debug
           path: dist/
@@ -70,7 +70,7 @@ jobs:
         id: scan
         run: python3 tools/security_scan.py artifacts --allow-empty app/build/reports/tests/ app/build/reports/lint-results-debug.html app/build/reports/lint-results-release.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && steps.scan.outcome == 'success' && github.event.repository.private == true
+        if: always() && steps.scan.outcome == 'success' && github.event_name != 'pull_request'
         with:
           name: companion-test-and-lint-reports
           path: |
