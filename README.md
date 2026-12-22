@@ -1,47 +1,58 @@
-# StreamCore MetadataCompanion — v0.1.7-alpha
+# StreamCore — Metadata Companion
 
-Adaptive API pacing and the supplied new launcher icon: [v0.1.7-alpha](docs/releases/v0.1.7-alpha.md).
-Standalone Android app, package `nl.streamcore.metadata.tmdb`, versionCode 7. Core remains provider-neutral and does not compile this project. This is a private debug UAT candidate, not an official release.
+[![Android CI (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml)
+[![Companion integration (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml)
+[![Signed release workflow](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/release.yml/badge.svg?branch=release%2Fv0.1.7-alpha)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha)
 
-## Companion experience (v0.1.6-alpha)
+**Give your StreamCore movie and series library more context: posters, descriptions, ratings and more.**
 
-First launch guides welcome, own TMDB token and attribution, optional trailer sources, secure StreamCore pairing and actual readiness. Configured upgrades retain their existing encrypted token, logo, review and pairing and land on the expandable Material 3 dashboard. System, light and dark themes; Dutch and English. See [release scope and physical acceptance](docs/releases/v0.1.6-alpha.md). Trailer discovery and live source checks are not yet available; source opt-in does not claim readiness.
+This optional Android add-on connects [StreamCore](https://github.com/onassau/StreamCore) to TMDB using your own API token. It is a standalone app, not an IPTV provider or subscription. StreamCore remains usable without it.
 
-## Setup and acceptance
+[**Download the signed APK — v0.1.7-alpha (build 11)**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
 
-1. Install the separate companion APK from the **StreamCore-MetadataCompanion-debug** CI artifact ZIP after successful validation. Install a compatible Core v0.5.4-alpha build separately. Do not uninstall a signed Core installation or replace its signing key to force an upgrade.
-2. Open the companion from its launcher. Register for your own API Read Access Token in [TMDB account API settings](https://www.themoviedb.org/settings/api). Review the actual terms at registration, [official API documentation](https://developer.themoviedb.org/docs/getting-started), and [attribution requirements](https://developer.themoviedb.org/docs/faq).
-3. Import an approved logo as PNG from [official logos and attribution](https://www.themoviedb.org/about/logos-attribution), preserving its colors and aspect ratio (lossless raster conversion if required). File stays on device; no unofficial asset is shipped. About/Credits and the prescribed notice are visible. Confirm the applicable terms permit this private use and transfer/display/cache in the separate Core app with attribution in the companion. If not confirmed, do not enable live lookup. This is not a legal review or approval from TMDB.
-4. Paste the token into the secure token dialog on your device. It is encrypted using AES-256-GCM and Android Keystore. Do not share it in chat, logs, or repository secrets.
-5. In Core long-press a movie/series, choose metadata, then select the companion. Press Search, choose a result, optionally download artwork, review and return the selected match. Core requires a second explicit approval before caching.
-6. Verify title/year/rating/votes, overview, genres, runtime, original language, region-qualified classification where unambiguous, season count, cast/crew, companies, related titles and descriptive trailers. Verify filters and deletion, wrong-year/cancel, wrong token, no network and artwork failure. Episode-level details and an operational trailer handler remain out of scope for this candidate.
-7. Delete the token from the companion to revoke local use. Core metadata can be removed separately via its cache controls. If a debug signing certificate differs from a prior companion installation, export no credentials: uninstall only the companion after noting that its stored token/settings will be deleted.
+Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against Core v0.6.7 build 86; Core's separately signed release may lag the tested development candidate. Compatibility with older Core versions is not guaranteed.
 
-## Network and privacy
+## What does it do?
 
-Search requests are explicit and capped to the first 20 results. Selection fetches one detail response with append_to_response; no catalog-wide search. Optional poster and backdrop downloads use fixed HTTPS CDN origin, no token, no redirects and bounded content; static JPEG output fits the host IPC limits. Only title/type/year/language are sent during search. Selected external ID is used by the companion for details. No IPTV URLs/accounts or viewing history leave Core. API returns are untrusted; no raw trailer URL or video key is sent to Core. HTTP 429 causes backoff shared by search and detail in the current activity instance. No automatic retries or telemetry. No background enrichment. No token supplied to CI.
+- Add posters, backdrops, plot descriptions, genres, ratings, runtime, original language, cast and crew, and related titles where available.
+- Find a movie or series by title in Core, review candidates and remember a confirmed match. A paired compatible Core can request metadata automatically if enabled; manual review is still available.
+- Guided onboarding walks through your own token, attribution, optional trailer source preferences, secure pairing and readiness.
+- An expandable Material 3 dashboard shows configuration and readiness; choose system, light or dark theme, Dutch or English.
+- Adaptive API pacing starts conservatively, adjusts within limits and respects actual rate-limit responses and Retry-After. A manual interval is available. The add-on does not promise unlimited requests.
+- Trailer source preferences prepare future support. Live trailer discovery and online playback are not yet available.
 
-## Build and tests
+## Get started
 
-JDK 17, Android SDK 35, Gradle 8.9:
-`gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`.
-Synthetic MockWebServer tests cover search, details, mapping, bounds, rejection and rate limiting. CI verifies the debug APK signature and uploads the versioned APK plus SHA256SUMS separately from Core. Physical end-to-end live API acceptance is still required.
+1. Download the signed APK under **Assets** on the release page and install it. Install a compatible Core APK separately. Keep the two apps' signing keys independent.
+2. Open **StreamCore – Metadata Companion** from your launcher. Follow onboarding and create your own API Read Access Token in [TMDB account API settings](https://www.themoviedb.org/settings/api). Review [API documentation](https://developer.themoviedb.org/docs/getting-started) and [attribution requirements](https://developer.themoviedb.org/docs/faq).
+3. Import an approved official logo as PNG from [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution), preserving its colors and aspect ratio (max 512 KiB). It stays on your device. Confirm that your intended use, caching and host transfer/display comply with applicable terms; otherwise leave live lookup disabled.
+4. Enter the token in the Companion's secure dialog. Never share it in chat, logs, screenshots or repository settings.
+5. In Core's metadata/add-on settings or a movie/series detail, select the Companion and pair. Confirm the calling package and signer displayed by Companion. Return to Core and search or enable optional automatic metadata.
+6. Review a proposed match when necessary. Your metadata is stored locally by Core. You can revoke pairing or delete the token in Companion; cached metadata can be removed separately in Core.
 
-## License and branding
+If Android rejects an upgrade because a debug installation uses a different signer, do not remove an existing app unless you understand the consequences: uninstalling deletes its local settings. Never replace a signing key to force an upgrade.
 
-Before live lookup, the owner must import an approved official logo as PNG (unmodified branding/aspect ratio; file local, max 512 KiB), enter their own API Read Access Token, and confirm the applicable API terms permit this private integration, including local caching, artwork handling and transfer/display by the separate host with attribution confined to the add-on. The official attribution file could not be retrieved during implementation, so it is not bundled. If host-side branding is required or rights are unclear, leave the integration disabled. The acknowledgment is not legal proof or provider approval. Public APK distribution authorized by repository owner on 2026-12-22; F-Droid submission is not approved by this decision.
+## Privacy and network
 
-The owner confirmed API terms/attribution, image and cache rights review for this distribution; F-Droid classification requires separate review. No provider-specific name or dependency is added to Core. Official references: https://developer.themoviedb.org/docs/search-and-query-for-details and https://developer.themoviedb.org/docs/authentication-application.
+The Companion holds your API token locally using AES-256-GCM and Android Keystore. It sends metadata search fields (title/type/year/language) and selected external IDs to the service, not IPTV addresses, credentials or watch history. Poster and backdrop requests are bounded and use the designated HTTPS CDN. Provider requests obey the Companion's rolling request guard and upstream cooldown; Core decides when and whether optional enrichment runs. There is no live API token in CI and no telemetry implemented by this add-on. The service itself is external and has its own terms and privacy practices.
 
-## v0.1.2-alpha headless service
+## Release verification
 
-Install with Core v0.5.5.2-alpha. Existing token/logo/review remain if Android permits an in-place update with the same signing certificate. In Core's metadata dialog choose the compatible service, select Koppelen / instellen, verify the calling package and signer displayed in this add-on and authorize once. Return to Core and use Zoeken binnen StreamCore. Choose a candidate in Core; details and artwork are requested automatically and saved there. Use the add-on launcher to revoke headless access or update credentials. Old Activity lookup remains manual fallback. No live token in CI. See [generic v2 specification](docs/headless-ipc.md). Full paired UAT and parallel thumbnail prefetch remain pending.
+The first official signed alpha passed the protected signing workflow, certificate pin verification, checksum checks, fresh-install smoke test and publication. There was no prior official signed Companion APK to exercise an upgrade; a repeated physical UAT of build 11 was explicitly waived, not recorded as passed. See the [release evidence](docs/releases/v0.1.7-alpha.md). The release assets include its APK, SHA256SUMS, certificate fingerprint and source commit.
 
-## v0.1.3-alpha
+## For developers
 
-Install with Core v0.5.5.3-alpha. Existing configuration and host authorization remain if same signer and application data preserved. Enable automatic metadata in Core after pairing. Search candidates appear in Core; poster prefetch (three parallel workers), selected artwork reuse and refresh by remembered opaque ID are implemented. Private UAT only. See [matching specification](docs/intelligent-matching.md). CI and device timings pending.
+Independent Android application (package `nl.streamcore.metadata.tmdb`, versionCode 11). JDK 17, Android SDK 35, Gradle 8.9:
+```sh
+gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
 
+Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `11098bde6cdf2730ab643b8c3f1025c3e98763f9`.
 
-## Independent repository
+[Headless IPC](docs/headless-ipc.md) · [Intelligent matching](docs/intelligent-matching.md) · [Migration and release policy](docs/migration.md) · [Maintainer guide](AGENTS.md) · [Report an issue](https://github.com/onassau/StreamCore-MetadataCompanion/issues)
 
-Source checkpoint: StreamCore commit `bc0741c79c21014982082cb822570af0ca576692`. Package ID, protocol and application source retained. Repository owner confirmed provider rights and authorized public source and APK distribution on 2026-12-22. This is the owner's documented decision, not an independent legal assessment. CI never requires live API tokens. See [migration and release policy](docs/migration.md).
+## Attribution and distribution
+
+The owner reviewed provider rights and attribution and authorized public source/APK distribution on 22 December 2026. This is the owner's documented decision, not an independent legal assessment or provider endorsement. Official TMDB branding is not bundled; use the approved locally imported logo and required notices. If separate host attribution or other rights are required and not satisfied, do not enable live lookup. F-Droid submission/classification requires a separate review.
+
+TMDB references: [authentication](https://developer.themoviedb.org/docs/authentication-application) · [search and query details](https://developer.themoviedb.org/docs/search-and-query-for-details).
