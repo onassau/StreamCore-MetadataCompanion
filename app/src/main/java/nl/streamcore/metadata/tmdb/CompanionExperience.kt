@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,15 +53,15 @@ internal data class CompanionActions(
     val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit
 )
 private val darkColors=darkColorScheme(
-    primary=Color(0xFF91C9A6), onPrimary=Color(0xFF102C1D),
+    primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
     primaryContainer=Color(0xFF254838), onPrimaryContainer=Color(0xFFC6F2D5),
-    background=Color(0xFF101513), surface=Color(0xFF171E1A), surfaceVariant=Color(0xFF26312B),
+    background=Color(0xFF101714), surface=Color(0xFF101714), surfaceVariant=Color(0xFF26362C), surfaceContainer=Color(0xFF1D2621),
     onSurface=Color(0xFFE7EEE9), onBackground=Color(0xFFE7EEE9), onSurfaceVariant=Color(0xFFB8C6BE)
 )
 private val lightColors=lightColorScheme(
-    primary=Color(0xFF276844), onPrimary=Color.White,
+    primary=Color(0xFF306743), onPrimary=Color.White, secondaryContainer=Color(0xFFD4EADB),
     primaryContainer=Color(0xFFD8EDE0), onPrimaryContainer=Color(0xFF153922),
-    background=Color(0xFFF4F7F4), surface=Color(0xFFFFFFFF), surfaceVariant=Color(0xFFE9EFEA),
+    background=Color(0xFFF6FAF6), surface=Color(0xFFF6FAF6), surfaceVariant=Color(0xFFE9EFEA), surfaceContainer=Color(0xFFFFFFFF),
     onSurface=Color(0xFF17271D), onBackground=Color(0xFF17271D), onSurfaceVariant=Color(0xFF43564A)
 )
 private class Copy(private val nl:Boolean){
@@ -82,7 +83,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                     verticalAlignment=Alignment.CenterVertically){
                     Box(Modifier.size(42.dp).background(MaterialTheme.colorScheme.primaryContainer,CircleShape),
                         contentAlignment=Alignment.Center){
-                        Icon(Icons.Default.PlayArrow,null,tint=MaterialTheme.colorScheme.onPrimaryContainer,modifier=Modifier.size(26.dp))
+                        Image(painterResource(R.drawable.streamcore_brand),contentDescription=null,modifier=Modifier.size(42.dp))
                     }
                     Column(Modifier.weight(1f).padding(start=12.dp)){
                         Text("StreamCore",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
@@ -135,7 +136,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     Text(subtitle,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
 @Composable private fun Panel(content:@Composable ColumnScope.()->Unit){
-    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),
+    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainer),
         shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
     }
@@ -266,7 +267,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
 }
 @Composable private fun Section(label:String,icon:ImageVector=Icons.Default.Settings,content:@Composable ColumnScope.()->Unit){
     var open by rememberSaveable{mutableStateOf(false)}
-    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),
+    Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainer),
         modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
         Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clickable(role=Role.Button){open=!open}.padding(horizontal=16.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){

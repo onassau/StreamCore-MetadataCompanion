@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <queries><package android:name="nl.streamcore"/><package android:name="nl.streamcore.uat"/></queries>
-    <application android:label="Metadata Companion" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
+    <application android:label="Metadata Companion" android:icon="@drawable/streamcore_brand" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <service android:name=".MetadataLookupService" android:exported="true">
             <intent-filter><action android:name="nl.streamcore.action.METADATA_SERVICE"/></intent-filter>
         </service>
