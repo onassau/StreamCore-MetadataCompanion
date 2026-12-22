@@ -320,7 +320,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Action(t("Open StreamCore om te koppelen","Open StreamCore to pair"),!busy,a.launchCore)
     }
     Section(t("Over & bronvermelding","About & attribution"),Icons.Default.Info){
-        Text("Metadata Companion · 0.1.6-alpha",style=MaterialTheme.typography.labelMedium)
+        Text("Metadata Companion · 0.1.7-alpha",style=MaterialTheme.typography.labelMedium)
         Attribution(s,t,busy,a)
     }
 }

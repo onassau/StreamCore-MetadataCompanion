@@ -66,12 +66,22 @@ internal class TmdbClient(
         .connectTimeout(8,TimeUnit.SECONDS).readTimeout(10,TimeUnit.SECONDS).callTimeout(15,TimeUnit.SECONDS)
         .retryOnConnectionFailure(false).build(),
     private val traffic:ApiTraffic=if(base.host=="api.themoviedb.org")sharedApiTraffic else ApiTraffic(),
-    private val clock:()->Long=System::currentTimeMillis
+    private val clock:()->Long={System.nanoTime()/1_000_000L}
 ){
     fun snapshot()=traffic.snapshot(clock())
-    fun cancel(){http.dispatcher.cancelAll()}
+    private val cancellation=java.util.concurrent.atomic.AtomicLong()
+    fun configure(interval:Int)=traffic.configure(interval)
+    fun restore(interval:Int)=traffic.restore(interval)
+    fun cancel(){cancellation.incrementAndGet();http.dispatcher.cancelAll()}
     @Synchronized private fun request(url:HttpUrl,token:String):ApiOutcome{
         if(!tokenValid(token))return ApiOutcome.Rejected
+        val generation=cancellation.get()
+        // Short pacing is a wait, not a failed lookup; cancellation remains prompt.
+        while(traffic.paceWait(clock())>0 && traffic.snapshot(clock()).cooldown==0L){
+            if(cancellation.get()!=generation || Thread.currentThread().isInterrupted)return ApiOutcome.Failed
+            try{Thread.sleep(traffic.paceWait(clock()).coerceIn(1L,100L))}catch(_:InterruptedException){Thread.currentThread().interrupt();return ApiOutcome.Failed}
+        }
+        if(cancellation.get()!=generation)return ApiOutcome.Failed
         val now=clock()
         val wait=traffic.reserve(now)
         if(wait>0)return ApiOutcome.Backoff(wait)

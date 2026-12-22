@@ -1,5 +1,6 @@
-# StreamCore MetadataCompanion — v0.1.6-alpha
+# StreamCore MetadataCompanion — v0.1.7-alpha
 
+Adaptive API pacing and the supplied new launcher icon: [v0.1.7-alpha](docs/releases/v0.1.7-alpha.md).
 Standalone Android app, package `nl.streamcore.metadata.tmdb`, versionCode 7. Core remains provider-neutral and does not compile this project. This is a private debug UAT candidate, not an official release.
 
 ## Companion experience (v0.1.6-alpha)
