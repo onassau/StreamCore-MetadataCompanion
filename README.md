@@ -27,7 +27,7 @@ Android 10 or later. First official signed alpha released 22 December 2026. Inte
 
 ## Roadmap — planned, not shipped
 
-StreamCore's upcoming discovery and trailer experience may use optional provider capabilities. Synced Device Knowledge and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration and online trailer discovery are not implemented in this release. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
+StreamCore's upcoming discovery and trailer experience may use optional provider capabilities. Synced Devices Mesh and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration and online trailer discovery are not implemented in this release. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
 
 ## Get started
 
