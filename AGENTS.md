@@ -9,3 +9,5 @@ StreamCore is a feature-rich IPTV Media Library, not a self-hosted server or med
 ## Delivery — owner approval 23 December 2026
 
 One branch per increment, fixes on the same branch, one GO per work package, auto-merge after mandatory exact checks. Repository auto-merge enabled and verified. Do not waive CI, branch protection, certificate pinning, upgrade or signing controls. One-action official release remains a goal; retain current protected flow until verified. Coordinate future metadata requests with [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh), using generic Core capability and no shared tokens.
+
+Artifact naming follows Core: APK `StreamCore-MetadataCompanion-v<versionName>-b<versionCode>-debug.apk`, downloaded zip `StreamCore-MetadataCompanion-v<versionName>-b<versionCode>-debug-apk.zip`. Derive the label from the built APK with `tools/apk-version.py --build-label`; never use an unversioned download name.
