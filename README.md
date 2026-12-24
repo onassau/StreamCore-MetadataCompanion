@@ -12,9 +12,24 @@ Turn a basic IPTV catalog into a rich viewing experience: film and series artwor
 
 This optional Android add-on connects [StreamCore](https://github.com/onassau/StreamCore) to TMDB using your own API token. It is an optional independently installed service integration for the IPTV Media Library, not an IPTV provider, downloader or self-hosted media server. StreamCore remains usable without it. The modular architecture is designed around local-first operation and F-Droid AntiFeatures separation; no F-Droid approval or classification is claimed.
 
+> **You are reading the development documentation (v0.1.8-alpha).** Trailers are not in the signed download yet and still need testing on a physical phone. For the released app, see the [main branch](https://github.com/onassau/StreamCore-MetadataCompanion/blob/main/README.md).
+
 [**Download the signed APK — v0.1.7-alpha (build 11)**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
 
 Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
+
+## How it works
+
+![StreamCore asks, the Companion looks it up, your catalog stays private](docs/diagrams/overview.svg)
+
+<table><tr>
+<td align="center"><img src="docs/images/welcome.webp" alt="Welcome step that explains the companion" width="200"><br><sub>Guided start</sub></td>
+<td align="center"><img src="docs/images/metadata.webp" alt="Step for your own API token and attribution" width="200"><br><sub>Your own token</sub></td>
+<td align="center"><img src="docs/images/trailers.webp" alt="Step with optional trailer sources" width="200"><br><sub>Trailer sources</sub></td>
+<td align="center"><img src="docs/images/dashboard.webp" alt="Dashboard with readiness and settings" width="200"><br><sub>Dashboard</sub></td>
+</tr></table>
+
+Real app screens from the development version, v0.1.8-alpha, in English. The app also has Dutch and a light theme.
 
 ## What does it do?
 
@@ -27,7 +42,7 @@ Android 10 or later. First official signed alpha released 22 December 2026. Inte
 
 ## Roadmap — planned, not shipped
 
-StreamCore's upcoming discovery and trailer experience may use optional provider capabilities. Synced Devices Mesh and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration is not implemented. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
+Trailers are integrated in development and wait for physical testing. After that: richer metadata and discovery. Synced Devices Mesh and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration is not implemented. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
 
 ## Get started
 
@@ -35,7 +50,7 @@ StreamCore's upcoming discovery and trailer experience may use optional provider
 2. Open **StreamCore – Metadata Companion** from your launcher. Follow onboarding and create your own API Read Access Token in [TMDB account API settings](https://www.themoviedb.org/settings/api). Review [API documentation](https://developer.themoviedb.org/docs/getting-started) and [attribution requirements](https://developer.themoviedb.org/docs/faq).
 3. Import an approved official logo as PNG from [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution), preserving its colors and aspect ratio (max 512 KiB). It stays on your device. Confirm that your intended use, caching and host transfer/display comply with applicable terms; otherwise leave live lookup disabled.
 4. Enter the token in the Companion's secure dialog. Never share it in chat, logs, screenshots or repository settings.
-5. In Core's metadata/add-on settings or a movie/series detail, select the Companion and pair. Confirm the calling package and signer displayed by Companion. Return to Core and search or enable optional automatic metadata.
+5. In StreamCore, open Settings → Add-ons → Metadata (v0.6.7: Metadata-instellingen) or a movie/series detail, select the Companion and pair. Trailers are paired separately under Add-ons → Trailers. Confirm the calling package and signer displayed by Companion. Return to Core and search or enable optional automatic metadata.
 6. Review a proposed match when necessary. Your metadata is stored locally by Core. You can revoke pairing or delete the token in Companion; cached metadata can be removed separately in Core.
 
 If Android rejects an upgrade because a debug installation uses a different signer, do not remove an existing app unless you understand the consequences: uninstalling deletes its local settings. Never replace a signing key to force an upgrade.
@@ -50,14 +65,14 @@ The first official signed alpha passed the protected signing workflow, certifica
 
 ## For developers
 
-Independent Android application (package `nl.streamcore.metadata.tmdb`, versionCode 11). JDK 17, Android SDK 35, Gradle 8.9:
+Independent Android application (package `nl.streamcore.metadata.tmdb`, current development build v0.1.8-alpha, versionCode 12). JDK 17, Android SDK 35, Gradle 8.9:
 ```sh
 gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `11098bde6cdf2730ab643b8c3f1025c3e98763f9`.
+Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `9f5510137d38b4c063d03ebcc12638f371f4aada`.
 
-[Headless IPC](docs/headless-ipc.md) · [Intelligent matching](docs/intelligent-matching.md) · [Migration and release policy](docs/migration.md) · [Maintainer guide](AGENTS.md) · [Report an issue](https://github.com/onassau/StreamCore-MetadataCompanion/issues)
+[Trailers: privacy and IPC](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md) · [How the apps work together](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md) · [Headless IPC](docs/headless-ipc.md) · [Intelligent matching](docs/intelligent-matching.md) · [Migration and release policy](docs/migration.md) · [Maintainer guide](AGENTS.md) · [Report an issue](https://github.com/onassau/StreamCore-MetadataCompanion/issues)
 
 ## Attribution and distribution
 
