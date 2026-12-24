@@ -16,6 +16,19 @@ This optional Android add-on connects [StreamCore](https://github.com/onassau/St
 
 Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
 
+## How it works
+
+![StreamCore asks, the Companion looks it up, your catalog stays private](docs/diagrams/overview.svg)
+
+<table><tr>
+<td align="center"><img src="docs/images/welcome.webp" alt="Welcome step that explains the companion" width="200"><br><sub>Guided start</sub></td>
+<td align="center"><img src="docs/images/metadata.webp" alt="Step for your own API token and attribution" width="200"><br><sub>Your own token</sub></td>
+<td align="center"><img src="docs/images/trailers.webp" alt="Step with optional trailer sources" width="200"><br><sub>Prepared, not available yet</sub></td>
+<td align="center"><img src="docs/images/dashboard.webp" alt="Dashboard with readiness and settings" width="200"><br><sub>Dashboard</sub></td>
+</tr></table>
+
+Real app screens from v0.1.7-alpha, in English. The app also has Dutch and a light theme. Curious what is coming? See the [development version](https://github.com/onassau/StreamCore-MetadataCompanion/blob/develop/README.md) with online trailers. It is not in this download.
+
 ## What does it do?
 
 - Add posters, backdrops, plot descriptions, genres, ratings, runtime, original language, cast and crew, and related titles where available.
