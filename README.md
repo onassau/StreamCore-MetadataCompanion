@@ -16,6 +16,16 @@ This optional Android add-on connects [StreamCore](https://github.com/onassau/St
 
 Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
 
+## Versions
+
+| App | Signed release | Development version | Test build |
+| --- | --- | --- | --- |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.6.17 (build 97)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.1.8-alpha (build 12)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.5.0-alpha (build 17)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+
+A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
+
 ## How it works
 
 ![StreamCore asks, the Companion looks it up, your catalog stays private](docs/diagrams/overview.svg)
@@ -27,7 +37,7 @@ Android 10 or later. First official signed alpha released 22 December 2026. Inte
 <td align="center"><img src="docs/images/dashboard.webp" alt="Dashboard with readiness and settings" width="200"><br><sub>Dashboard</sub></td>
 </tr></table>
 
-Real app screens from v0.1.7-alpha, in English. The app also has Dutch and a light theme. Curious what is coming? See the [development version](https://github.com/onassau/StreamCore-MetadataCompanion/blob/develop/README.md) with online trailers. It is not in this download.
+Real app screens from v0.1.7-alpha, in English. The app also has Dutch and a light theme. Curious what is coming? See the [development version v0.1.8-alpha](https://github.com/onassau/StreamCore-MetadataCompanion/blob/develop/README.md) with online trailers. It is not in this download.
 
 ## What does it do?
 
