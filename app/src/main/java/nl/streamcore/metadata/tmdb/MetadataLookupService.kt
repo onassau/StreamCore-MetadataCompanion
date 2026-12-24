@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.*
 import nl.streamcore.ipc.MetadataWire as W
 import nl.streamcore.ipc.ExtrasProviderCodec
+import nl.streamcore.ipc.ExtrasResultCodec
+import nl.streamcore.ipc.ExtrasWire as X
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -25,6 +27,12 @@ class MetadataLookupService:Service(){
     private lateinit var credentials:CredentialStore
     private val api=TmdbClient()
     private val artwork=ArtworkClient()
+    private val extras by lazy{TrailerEngine(applicationContext)}
+    private val extrasApi=TmdbClient()
+    private val extrasWorker=Executors.newSingleThreadExecutor()
+    private val extrasPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
+    private val extrasClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
+    @Volatile private var extrasRunning:IBinder?=null
     private val worker=Executors.newSingleThreadExecutor()
     private val images=Executors.newFixedThreadPool(3)
     private val selectedImages=Executors.newFixedThreadPool(2)
@@ -110,11 +118,7 @@ class MetadataLookupService:Service(){
         val r=Request(msg.sendingUid,id,msg.what,reply,b)
         try{
             if(b.getInt("version",-1)!=W.VERSION){respond(r,Result(W.INCOMPATIBLE));return}
-            if(r.op==W.EXTRAS_STATUS){
-                val trailers=TrailerSources(this)
-                if(!trailers.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
-                respond(r,Result(W.OK,Bundle().apply{putString("extrasVersion","1");putString("providers",ExtrasProviderCodec.encode(trailers.descriptors()))}));return
-            }
+            if(r.op in setOf(W.EXTRAS_STATUS,X.SEARCH,X.OPEN,X.RELEASE)){receiveExtras(r);return}
             if(!pairing.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
             if(r.op==W.CANCEL){
                 if(active?.let{it.uid==r.uid && it.reply.binder==reply.binder && it.id==b.getString("target")}==true){
@@ -186,6 +190,76 @@ class MetadataLookupService:Service(){
                 }
             }
         }catch(_:Exception){respond(r,Result(W.INVALID))}
+    }
+    /** Separate consent, queue and cancellation: trailers never wait for or interrupt a metadata request. */
+    private fun receiveExtras(r:Request){
+        val trailers=TrailerSources(this)
+        if(!trailers.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
+        val client=r.reply.binder
+        when(r.op){
+            W.EXTRAS_STATUS->respond(r,Result(W.OK,Bundle().apply{
+                putString("extrasVersion","1");putString(X.FEATURES,X.FEATURE_STREAM)
+                putString("providers",ExtrasProviderCodec.encode(trailers.descriptors()))
+            }))
+            X.RELEASE->{releaseExtras(client);respond(r,Result(W.OK))}
+            X.SEARCH->{
+                val titles=r.data.getStringArrayList("titles").orEmpty()
+                val q=TrailerQuery(titles,r.data.getString("kind").orEmpty(),r.data.getInt("year",0).takeIf{it!=0},r.data.getString("language").orEmpty())
+                val external=r.data.getString("externalId")
+                if(titles.size>X.MAX_TITLES || !q.valid() || external!=null && !external.matches(Regex("[1-9][0-9]{0,18}"))){respond(r,Result(W.INVALID));return}
+                val metadata=pairing.authorized(r.uid)
+                startExtras(r){
+                    val names=if(external!=null && metadata)aliases(q,external) else emptyList()
+                    Result(W.OK,Bundle().apply{putString("result",ExtrasResultCodec.encode(extras.search(q.copy(titles=(titles+names).distinct()))))})
+                }
+            }
+            X.OPEN->{
+                val ref=r.data.getString("ref")
+                val host=trailers.pairedName()
+                if(!W.validId(ref) || host==null){respond(r,Result(W.INVALID));return}
+                startExtras(r){
+                    val stream=extras.open(ref!!,host,client)
+                    if(stream==null)Result(W.EXPIRED) else Result(W.OK,Bundle().apply{putString("uri",stream.uri.toString());putString("mime",stream.mime)})
+                }
+            }
+        }
+    }
+    private fun startExtras(r:Request,task:()->Result){
+        val client=r.reply.binder
+        if(extrasPending.size>=4){respond(r,Result(W.BUSY));return}
+        if(client !in extrasClients){
+            val recipient=IBinder.DeathRecipient{main.post{releaseExtras(client)}}
+            client.linkToDeath(recipient,0);extrasClients[client]=recipient
+        }
+        extrasPending[r.id]=client
+        extrasWorker.execute{
+            if(destroyed || !extrasPending.containsKey(r.id))return@execute
+            extrasRunning=client
+            val result=runCatching(task).getOrElse{Result(W.FAILED)}
+            extrasRunning=null
+            main.post{
+                val wanted=extrasPending.remove(r.id)!=null
+                // Consent and the client are checked again before a stream is handed over.
+                if(destroyed || !wanted || !TrailerSources(this).authorized(r.uid)){
+                    TrailerGrants.release(this,client);if(!destroyed)respond(r,Result(if(wanted)W.UNPAIRED else W.CANCELLED))
+                }else respond(r,result)
+            }
+        }
+    }
+    private fun releaseExtras(client:IBinder){
+        extrasPending.entries.removeIf{it.value==client}
+        if(extrasRunning==client){extras.cancel();extrasApi.cancel()}
+        TrailerGrants.release(this,client)
+        extrasClients.remove(client)?.let{runCatching{client.unlinkToDeath(it,0)}}
+    }
+    /** At most one request per title to the metadata service that already supplied this identity. */
+    private fun aliases(q:TrailerQuery,id:String):List<String>{
+        val store=TitleAliases(this)
+        store.read(q.kind,id)?.let{return it}
+        val token=(if(configured())credentials.read() else null) ?: return emptyList()
+        val data=(extrasApi.details(Match(id,q.titles.first(),q.kind,q.year,"",null,null),"en-US",token) as? ApiOutcome.Data)?.json ?: return emptyList()
+        val keys=if(q.kind=="MOVIE")listOf("title","original_title") else listOf("name","original_name")
+        return keys.map{data.optString(it,"").trim().take(200)}.filter{it.isNotBlank() && it!="null"}.distinct().also{store.save(q.kind,id,it)}
     }
     private fun watch(binder:IBinder){
         if(owner==binder)return
@@ -270,14 +344,19 @@ class MetadataLookupService:Service(){
         ApiOutcome.Rejected->Result(W.REJECTED)
         ApiOutcome.Failed->Result(W.FAILED)
     }
+    private fun releaseAllExtras(){
+        (extrasClients.keys+extrasPending.values).toSet().forEach(::releaseExtras)
+        TrailerGrants.release(this,null)
+    }
     override fun onUnbind(intent:Intent?):Boolean{
-        session=null;cancelled=true;api.cancel();artwork.cancel();cancelImages()
+        session=null;cancelled=true;api.cancel();artwork.cancel();cancelImages();releaseAllExtras()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null
         return false
     }
     override fun onDestroy(){
-        destroyed=true;api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
+        destroyed=true;releaseAllExtras();extrasWorker.shutdownNow()
+        api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null
         super.onDestroy()

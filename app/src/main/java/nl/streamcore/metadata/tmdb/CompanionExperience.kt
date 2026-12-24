@@ -40,16 +40,17 @@ import java.util.Date
 internal data class CompanionSnapshot(
     val step:Int, val token:Boolean, val logo:File?, val reviewed:Boolean,
     val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
-    val sources:List<Pair<TrailerSources.Source,Boolean>>, val caller:String?, val pin:String?,
+    val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
     val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String
 ){
     val metadataConfigured get()=token && logo!=null && reviewed
+    val trailersReady get()=trailerPaired && sources.any{it.second}
     val metadataReady get()=metadataConfigured && metadataPaired
 }
 internal data class CompanionActions(
     val step:(Int)->Unit, val token:()->Unit, val removeToken:()->Unit, val checkToken:()->Unit,
     val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
-    val enableSource:(String,Boolean)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
+    val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
     val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit
 )
 private val darkColors=darkColorScheme(
@@ -162,7 +163,11 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Line("Artwork",if(s.metadataReady)t("Beschikbaar via metadata","Available through metadata") else t("Vereist metadata-configuratie","Requires metadata setup"),s.metadataReady)
         HorizontalDivider()
         Line(t("Trailers & extra's","Trailers & extras"),
-            if(s.trailerPaired)t("Gekoppeld · zoeken nog niet beschikbaar","Paired · discovery not available yet") else t("Optioneel · voorbereiding","Optional · foundation only"))
+            when{
+                s.trailersReady->t("Gekoppeld en ingeschakeld","Paired and enabled")
+                s.trailerPaired->t("Gekoppeld · kies een trailerbron","Paired · choose a trailer source")
+                else->t("Optioneel · koppel vanuit StreamCore","Optional · pair from StreamCore")
+            },s.trailersReady)
     }
 }
 @Composable private fun Wizard(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
@@ -175,7 +180,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 HorizontalDivider()
                 Line("Artwork",t("Posters en achtergronden","Posters and backdrops"))
                 HorizontalDivider()
-                Line(t("Trailers & extra's","Trailers & extras"),t("Onafhankelijke, optionele bronnen in voorbereiding","Independent optional sources in preparation"))
+                Line(t("Trailers & extra's","Trailers & extras"),t("Optionele bronnen, zonder YouTube of Google","Optional sources, without YouTube or Google"))
             }
             Panel{Text(t("Privé en lokaal","Private and local"),fontWeight=FontWeight.SemiBold)
                 Text(t("Geen account bij StreamCore. Je eigen API-token blijft versleuteld op dit toestel.","No StreamCore account. Your API token stays encrypted on this device."))}
@@ -231,8 +236,8 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     if(s.logo!=null)ConfirmAction(t("Logo en beoordeling verwijderen","Remove logo and review"),t("De metadata-configuratie wordt hiermee onvolledig.","This makes metadata setup incomplete."),!busy,a.removeLogo)
 }
 @Composable private fun Sources(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
-    Text(t("Bij toekomstige zoekopdrachten ontvangt de gekozen server je IP-adres en titel. Beschikbaarheid en rechten verschillen per bron.",
-        "For future lookups, the selected server receives your IP address and title. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
+    Text(t("Zoeken gebeurt op dit toestel in een opgehaalde trailerlijst; de bron ziet niet waarnaar je zoekt. Bij ophalen en afspelen ziet de bron wel je IP-adres en de gekozen trailer, tenzij je een proxy gebruikt. Beschikbaarheid en rechten verschillen per bron.",
+        "Searches run on this device in a downloaded trailer list; the source cannot see what you look for. When fetching the list or playing, the source does see your IP address and the chosen trailer, unless you use a proxy. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
     s.sources.forEach{(source,enabled)->
         Panel{
             Row(verticalAlignment=Alignment.CenterVertically){
@@ -246,8 +251,26 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 }
                 Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy)
             }
-            Text(t("Broncontrole en zoeken volgen zodra de adapter beschikbaar is.","Connection testing and discovery require the future adapter."),style=MaterialTheme.typography.labelMedium)
+            Action(t("Bron testen en lijst ophalen","Test source and fetch list"),!busy && enabled){a.testSource(source.id)}
         }
+    }
+    Route(s,t,busy,a)
+}
+@Composable private fun Route(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    val (enabled,savedHost,savedPort)=s.route
+    var host by rememberSaveable(savedHost){mutableStateOf(savedHost)}
+    var port by rememberSaveable(savedPort){mutableStateOf(savedPort.toString())}
+    Panel{
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f)){
+                Text(t("IP-adres verbergen","Hide IP address"),style=MaterialTheme.typography.titleMedium)
+                Text(t("Trailerverkeer via een SOCKS-proxy, bijvoorbeeld Tor met Orbot. Zonder werkende proxy is er geen verbinding. Geldt niet voor metadata.",
+                    "Trailer traffic through a SOCKS proxy, for example Tor with Orbot. No connection is made if the proxy fails. Does not apply to metadata."),style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked=enabled,onCheckedChange={a.route(it,host.trim(),port.toIntOrNull() ?: 0)},enabled=!busy)
+        }
+        OutlinedTextField(host,{host=it.take(253)},label={Text(t("Proxyadres","Proxy address"))},singleLine=true,enabled=!busy && !enabled,modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(port,{port=it.filter(Char::isDigit).take(5)},label={Text(t("Poort","Port"))},singleLine=true,enabled=!busy && !enabled,modifier=Modifier.fillMaxWidth())
     }
 }
 @Composable private fun Setup(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
@@ -287,7 +310,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 s.metadataPaired || s.metadataConfigured || s.trailerPaired->t("Gedeeltelijk ingesteld","Partially configured")
                 else->t("Niet gekoppeld","Not paired")
             },style=MaterialTheme.typography.headlineSmall,color=MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(t("Trailers: voorbereid, nog niet afspeelbaar via bronnen.","Trailers: foundation only, source playback unavailable."),color=MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(if(s.trailersReady)t("Trailers ingeschakeld","Trailers enabled") else t("Trailers niet ingesteld","Trailers not set up"),color=MaterialTheme.colorScheme.onPrimaryContainer)
             Button(onClick=a.launchCore,enabled=!busy){Text(t("Open StreamCore","Open StreamCore"))}
         }
     }
@@ -320,7 +343,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Action(t("Open StreamCore om te koppelen","Open StreamCore to pair"),!busy,a.launchCore)
     }
     Section(t("Over & bronvermelding","About & attribution"),Icons.Default.Info){
-        Text("Metadata Companion · 0.1.7-alpha",style=MaterialTheme.typography.labelMedium)
+        Text("Metadata Companion · 0.1.8-alpha",style=MaterialTheme.typography.labelMedium)
         Attribution(s,t,busy,a)
     }
 }

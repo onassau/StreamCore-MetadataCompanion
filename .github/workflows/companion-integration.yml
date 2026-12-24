@@ -19,13 +19,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: onassau/StreamCore
-          ref: 11098bde6cdf2730ab643b8c3f1025c3e98763f9
+          ref: 0f76400f832b9af51afb7c00e908f059abcb9ae8
           path: core
           persist-credentials: false
       - name: Compare generic IPC wire contract
         run: |
           set -euo pipefail
-          for file in MetadataWire.kt SigningIdentity.kt; do
+          for file in MetadataWire.kt SigningIdentity.kt ExtrasProviderCodec.kt ExtrasWire.kt; do
             cmp "app/src/main/java/nl/streamcore/ipc/$file" "core/app/src/main/java/nl/streamcore/ipc/$file"
           done
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4

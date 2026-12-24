@@ -25,6 +25,7 @@ class LookupActivity:ComponentActivity(){
     private lateinit var credentials:CredentialStore
     private val api=TmdbClient()
     private val artwork=ArtworkClient()
+    private val trailers by lazy{TrailerEngine(applicationContext)}
     private val executor=Executors.newSingleThreadExecutor()
     private var busy by mutableStateOf(false)
     private var destroyed=false
@@ -70,6 +71,7 @@ class LookupActivity:ComponentActivity(){
                     metadataHost=hostPair.pairedName(),metadataPaired=valid(hostPair.pairedName(),hostPair::authorized),
                     trailerHost=trailers.pairedName(),trailerPaired=valid(trailers.pairedName(),trailers::authorized),
                     sources=TrailerSources.registry.map{it to trailers.enabled(it.id)},
+                    route=Triple(trailers.routed(),trailers.routeHost(),trailers.routePort()),
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
                     theme=experience.getString("theme","system") ?: "system")
@@ -86,6 +88,11 @@ class LookupActivity:ComponentActivity(){
                     removeLogo={if(!logo.exists() || logo.delete()){policy.edit().clear().apply();refresh()}else message(tr("Logo verwijderen mislukt.","Logo removal failed."))},
                     review={if(logo.isFile){policy.edit().putBoolean("reviewed",it).apply();refresh()}},
                     openOfficial={openOfficial(it)},
+                    testSource={testSource(it)},
+                    route={enabled,host,port->
+                        if(TrailerSources(this).setRoute(enabled,host,port)){TrailerEngine.retry();refresh();message("")}
+                        else message(tr("Ongeldig proxyadres.","Invalid proxy address."))
+                    },
                     enableSource={id,enabled->TrailerSources(this).setEnabled(id,enabled);refresh()},
                     authorize={extras->authorizeModern(extras,snapshot.caller,snapshot.pin)},
                     revoke={extras->
@@ -118,6 +125,14 @@ class LookupActivity:ComponentActivity(){
                 result is ApiOutcome.Backoff->tr("Limiet bereikt. Probeer over ","Rate limited. Retry in ")+result.seconds+" s."
                 else->tr("Verbinding mislukt. Controleer internet en probeer opnieuw.","Connection failed. Check internet and retry.")
             })
+        }
+    }
+    private fun testSource(id:String){
+        val provider=TrailerSources.providers.first{it.id==id}
+        work(tr("Trailerlijst ophalen…","Fetching trailer list…"),{runCatching{trailers.index(provider,true).size}.getOrNull()}){count->
+            refresh()
+            message(if(count!=null)tr("Bron werkt: ","Source works: ")+count+tr(" trailers in de lokale lijst."," trailers in the local list.")
+                else tr("Bron niet bereikbaar. Controleer internet of de proxy.","Source unavailable. Check internet or the proxy."))
         }
     }
     private fun authorizeModern(extras:Boolean,displayedCaller:String?,displayedPin:String?){
@@ -375,6 +390,6 @@ class LookupActivity:ComponentActivity(){
         }
     }
     override fun onDestroy(){
-        destroyed=true;api.cancel();artwork.cancel();executor.shutdownNow();super.onDestroy()
+        destroyed=true;api.cancel();trailers.cancel();artwork.cancel();executor.shutdownNow();super.onDestroy()
     }
 }

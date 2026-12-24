@@ -5,6 +5,7 @@
         <service android:name=".MetadataLookupService" android:exported="true">
             <intent-filter><action android:name="nl.streamcore.action.METADATA_SERVICE"/></intent-filter>
         </service>
+        <provider android:name=".TrailerStreamProvider" android:authorities="${applicationId}.trailers" android:exported="false" android:grantUriPermissions="true"/>
         <activity android:name=".LookupActivity" android:exported="true">
             <intent-filter><action android:name="nl.streamcore.action.METADATA_SETUP"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

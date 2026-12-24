@@ -23,11 +23,11 @@ Android 10 or later. First official signed alpha released 22 December 2026. Inte
 - Guided onboarding walks through your own token, attribution, optional trailer source preferences, secure pairing and readiness.
 - An expandable Material 3 dashboard shows configuration and readiness; choose system, light or dark theme, Dutch or English.
 - Adaptive API pacing starts conservatively, adjusts within limits and respects actual rate-limit responses and Retry-After. A manual interval is available. The add-on does not promise unlimited requests.
-- Trailer source preferences prepare future support. Live trailer discovery and online playback are not yet available.
+- Trailers (in development, v0.1.8-alpha): Digital Digest and Internet Archive, each off by default. Searches run on the device in a downloaded list, StreamCore plays through a temporary stream, and an optional SOCKS proxy such as Tor hides your IP address. No YouTube or Google. [Privacy, IPC and coverage](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
 
 ## Roadmap — planned, not shipped
 
-StreamCore's upcoming discovery and trailer experience may use optional provider capabilities. Synced Devices Mesh and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration and online trailer discovery are not implemented in this release. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
+StreamCore's upcoming discovery and trailer experience may use optional provider capabilities. Synced Devices Mesh and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration is not implemented. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
 
 ## Get started
 
