@@ -24,6 +24,10 @@ Candidate JSON: maximum 20 items, 32 Ki characters. Each item includes opaque ha
 
 No source name/ID, playback URL, history, credentials or catalog dump crosses IPC. Service-specific adapters, account setup, branding and attribution stay in add-on. The currently authorized user's registration/terms configuration remains in effect; public distribution is not authorized by this change.
 
+## Optional extras operations (Companion v0.1.8-alpha)
+
+Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link: OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
+
 ## Test evidence and next gates
 
 Existing v1 fallback unchanged. Unit/MockWebServer fixtures remain synthetic. New instrumentation tests validate candidate payload bounds and correlation, discover the separately installed actual companion, check wrong pin, and assert unpaired STATUS and SEARCH are rejected. CI checks identical wire and signer helper source files in both APKs, builds/install companion for IPC-relevant emulator runs and runs the existing regression suite. This negative cross-APK test does not prove a successful authorized live search. Positive paired live UAT, process-death/cancellation scenarios, synthetic authorized end-to-end fixture and latency measurements remain required. Core neutrality and optimized release gates run at the version boundary. No new dependency or database migration.
