@@ -103,6 +103,24 @@ class ExternalListsTest {
             assertEquals(ListOutcome.Invalid,lists.items("unknown","4",1,"nl-NL","t"))
         }
     }
+    @Test fun titleOrPersonGivesRecommendationsSimilarAndWork(){
+        server(answer={path->when(path){
+            "/3/search/multi"->json("""{"results":[${movie(5,"Film")},{"id":9,"name":"Iemand","media_type":"person"}]}""")
+            "/3/movie/5"->json("""{"id":5,"title":"Film","release_date":"2014-11-05"}""")
+            "/3/person/9"->json("""{"id":9,"name":"Iemand"}""")
+            "/3/person/9/combined_credits"->json("""{"cast":[{"id":1,"title":"Rol","media_type":"movie","character":"X","vote_count":5},{"id":2,"name":"Praatprogramma","media_type":"tv","character":"Self","genre_ids":[10767]}],"crew":[{"id":3,"title":"Regie","media_type":"movie","job":"Director","vote_count":50},{"id":4,"title":"Dank","media_type":"movie","job":"Thanks"}]}""")
+            "/3/movie/5/recommendations","/3/movie/5/similar"->json("""{"total_pages":2,"total_results":30,"results":[${movie(6,"Andere")}]}""")
+            "/3/movie/5/watch/providers"->json("""{"results":{"NL":{"flatrate":[{"provider_name":"Dienst A"}],"ads":[{"provider_name":"Dienst A"},{"provider_name":"Dienst B"}],"rent":[{"provider_name":"Huur"}]}}}""")
+            else->MockResponse().setResponseCode(404)}}){lists->
+            val found=data(lists.browse("related","film",emptyMap(),"nl-NL","t"))
+            assertEquals(listOf("recommendations.movie.5","similar.movie.5","person.9"),found.map{it.id})
+            for(l in found)assertEquals(l,data(lists.get("related",l.id,"nl-NL","t")))
+            assertEquals("6",data(lists.items("related","similar.movie.5",1,"nl-NL","t")).items.single().externalId)
+            assertEquals(listOf("3","1"),data(lists.items("related","person.9",1,"nl-NL","t")).items.map{it.externalId})
+            assertEquals(listOf("Dienst A","Dienst B"),data(lists.services("MOVIE","5","nl-NL","t")))
+            assertEquals(ListOutcome.Invalid,lists.items("related","images.movie.5",1,"nl-NL","t"))
+        }
+    }
     @Test fun wireRejectsUnknownFieldsAndOversizedValues(){
         val item=ExternalListItem("TMDB","1","MOVIE","Film",year=2014,released="2014-11-05")
         val raw=ListsCodec.page(ExternalListPage(listOf(item),1,1,1))

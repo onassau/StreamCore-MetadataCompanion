@@ -20,6 +20,9 @@ object ListsWire{
     /** Images that belong to items received earlier. */
     const val ARTWORK=16
     const val CANCEL=17
+    /** Streaming services that offer one known title. Information only: it says nothing about the user's own catalog. */
+    const val SERVICES=18
+    const val MAX_SERVICES=20
     const val FEATURES="features"
     const val FEATURE="lists.v1"
     const val MAX_JSON=200*1024
@@ -87,6 +90,14 @@ object ListsCodec{
     fun options(raw:String):Map<String,String>{
         require(raw.length<=2048);val o=JSONObject(raw)
         return o.keys().asSequence().associateWith{o.getString(it)}.also{options(it)}
+    }
+    fun names(rows:List<String>):String{
+        require(rows.size<=ListsWire.MAX_SERVICES && rows.distinct().size==rows.size && rows.all{it.isNotBlank() && ListsWire.validText(it,80)})
+        return JSONArray(rows).toString()
+    }
+    fun names(raw:String):List<String>{
+        val a=JSONArray(check(raw));require(a.length()<=ListsWire.MAX_SERVICES)
+        return (0 until a.length()).map{a.getString(it)}.also{names(it)}
     }
     private fun encode(l:ExternalListInfo)=JSONObject().put("source",l.source).put("id",l.id).put("title",l.title).put("description",l.description)
         .put("kind",l.kind.name).put("items",l.items ?: JSONObject.NULL).put("creator",l.creator ?: JSONObject.NULL)

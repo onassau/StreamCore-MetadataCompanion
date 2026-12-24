@@ -69,6 +69,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             ListSourceInfo(DISCOVER,"Ontdekken",ListKind.DYNAMIC,false,false,"Kies genre, periode of dienst. De inhoud van zo’n lijst verandert vanzelf mee.",if(service.isEmpty())NOTICE else "$NOTICE Streamingdiensten: JustWatch.",params),
             ListSourceInfo(COLLECTIONS,"Filmreeksen",ListKind.FRANCHISE,true,false,"Zoek een filmreeks, bijvoorbeeld op de naam van de held of de eerste film.",NOTICE),
             ListSourceInfo(LISTS,"Lijsten van gebruikers",ListKind.LIST,true,true,"Plak het adres of nummer van een openbare TMDB-lijst, of typ een film of serie om lijsten te vinden waar die in staat. TMDB kan niet op lijstnaam zoeken.",NOTICE),
+            ListSourceInfo(RELATED,"Op basis van titel of persoon",ListKind.DYNAMIC,true,false,"Typ een film, serie, acteur of regisseur voor aanbevelingen, vergelijkbare titels of het werk van die persoon.",NOTICE),
             ListSourceInfo(TITLES,"Titel zoeken",ListKind.TITLES,true,false,"Zoek een losse film of serie, ook als die nog niet in je catalogus staat.",NOTICE))
     }
 
@@ -94,6 +95,17 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
                         info(LISTS,id(o) ?: return@mapNotNull null,o.optString("name"),o.optString("description"),ListKind.LIST,o.optInt("item_count",-1).takeIf{it>=0})
                     }
             }
+            RELATED->{
+                if(q.isEmpty())return@guard emptyList()
+                call(3,"search/multi",mapOf("query" to q,"language" to language,"include_adult" to "false","page" to "1"),token).rows("results",8).filterNot{it.optBoolean("adult")}.flatMap{o->
+                    val number=id(o) ?: return@flatMap emptyList()
+                    when(val type=o.optString("media_type")){
+                        "movie","tv"->listOf("recommendations","similar").map{related("$it.$type.$number",o)}
+                        "person"->listOf(related("person.$number",o))
+                        else->emptyList()
+                    }.filterNotNull()
+                }
+            }
             TITLES->if(q.isEmpty())emptyList() else listOfNotNull(info(TITLES,"q="+escape(q.take(100)),"Zoekresultaten: ${q.take(100)}","",ListKind.TITLES))
             else->throw Bad()
         }.distinctBy{it.id}.take(ListsWire.MAX_LISTS)
@@ -104,6 +116,10 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             COLLECTIONS->call(3,"collection/${number(id)}",mapOf("language" to language),token).let{o->
                 info(COLLECTIONS,number(id),o.optString("name"),o.optString("overview"),ListKind.FRANCHISE,o.optJSONArray("parts")?.length()) ?: throw Bad()}
             LISTS->list(number(id),language,token)
+            RELATED->{
+                val parts=relation(id)
+                related(id,call(3,if(parts.size==2)"person/${parts[1]}" else "${parts[1]}/${parts[2]}",mapOf("language" to language),token)) ?: throw Bad()
+            }
             TITLES->info(TITLES,id,"Zoekresultaten: ${search(id)}","",ListKind.TITLES) ?: throw Bad()
             else->throw Bad()
         }
@@ -122,6 +138,19 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
                 val chunks=all.chunked(ListsWire.MAX_ITEMS)
                 ExternalListPage(chunks.getOrNull(page-1).orEmpty(),page,chunks.size,all.size)
             }
+            RELATED->{
+                val parts=relation(id)
+                if(parts.size==3)paged(call(3,"${parts[1]}/${parts[2]}/${parts[0]}",mapOf("language" to language,"page" to "$page"),token),page,5,if(parts[1]=="movie")"MOVIE" else "SERIES",language,token)
+                else{
+                    val o=call(3,"person/${parts[1]}/combined_credits",mapOf("language" to language),token)
+                    // Talk shows and one-off crew roles would hide the work that people look for.
+                    val rows=o.rows("cast",500).filter{it.optString("character").isNotBlank() && (it.optJSONArray("genre_ids")?.toString() ?: "").let{g->"10767" !in g && "10763" !in g}}+
+                        o.rows("crew",500).filter{it.optString("job") in setOf("Director","Creator","Screenplay","Writer")}
+                    val all=map(rows.sortedByDescending{it.optInt("vote_count")}.distinctBy{it.optString("media_type") to it.optLong("id")}.take(200),null,language,token)
+                    val chunks=all.chunked(ListsWire.MAX_ITEMS)
+                    ExternalListPage(chunks.getOrNull(page-1).orEmpty(),page,chunks.size,all.size)
+                }
+            }
             TITLES->paged(call(3,"search/multi",mapOf("query" to search(id),"language" to language,"include_adult" to "false","page" to "$page"),token),page,3,null,language,token)
             DISCOVER->{
                 val o=options(id);val kind=o["kind"] ?: "MOVIE"
@@ -133,6 +162,21 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         }
     }
 
+    /** Names of streaming services with this title in the user's region. Never a link or a playable address. */
+    fun services(kind:String,id:String,language:String,token:String):ListOutcome<List<String>> =guard{
+        val o=call(3,"${when(kind){"MOVIE"->"movie";"SERIES"->"tv";else->throw Bad()}}/${number(id)}/watch/providers",emptyMap(),token).optJSONObject("results")?.optJSONObject(region(language))
+        listOf("flatrate","free","ads").flatMap{o?.rows(it,20).orEmpty()}.mapNotNull{clean(it.optString("provider_name"),60)}.distinct().take(ListsWire.MAX_SERVICES)
+    }
+    private fun relation(id:String)=id.split('.').takeIf{p->p.size==3 && p[0] in setOf("recommendations","similar") && p[1] in setOf("movie","tv") || p.size==2 && p[0]=="person"}?.also{number(it.last())} ?: throw Bad()
+    private fun related(id:String,o:JSONObject):ExternalListInfo?{
+        val name=clean(o.optString("title").ifBlank{o.optString("name")},120) ?: return null
+        val year=o.optString("release_date").ifBlank{o.optString("first_air_date")}.take(4).takeIf{it.length==4}?.let{" ($it)"}.orEmpty()
+        return when(id.substringBefore('.')){
+            "recommendations"->info(RELATED,id,"Aanbevolen na $name$year","Aanbevelingen van TMDB bij deze titel.",ListKind.DYNAMIC)
+            "similar"->info(RELATED,id,"Lijkt op $name$year","Titels met overeenkomstige genres en onderwerpen.",ListKind.DYNAMIC)
+            else->info(RELATED,id,"Met $name","Films en series waaraan deze persoon meewerkte.",ListKind.DYNAMIC)
+        }
+    }
     private fun list(id:String,language:String,token:String)=call(4,"list/$id",mapOf("language" to language,"page" to "1"),token).let{o->
         if(o.has("public") && !(o.optBoolean("public",true) || o.optInt("public",1)==1))throw Bad()
         info(LISTS,id,o.optString("name"),o.optString("description"),ListKind.LIST,(o.optInt("item_count",-1).takeIf{it>=0} ?: o.optInt("total_results",-1)).takeIf{it>=0},
@@ -152,8 +196,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
 
     private fun presets(language:String,token:String):List<ExternalListInfo>{
         val movie=genres("MOVIE",language,token);val tv=genres("SERIES",language,token)
-        val fixed=listOf("feed" to "trending","feed" to "popular","feed" to "cinema","feed" to "soon","feed" to "top","feed" to "gems").map{mapOf("kind" to "MOVIE",it)}+
-            listOf("trending","popular","airing","top","gems").map{mapOf("kind" to "SERIES","feed" to it)}
+        val fixed=listOf("feed" to "trending","feed" to "today","feed" to "popular","feed" to "cinema","feed" to "soon","feed" to "top","feed" to "gems").map{mapOf("kind" to "MOVIE",it)}+
+            listOf("trending","today","popular","airing","top","gems").map{mapOf("kind" to "SERIES","feed" to it)}
         val themed=listOf(878,53,99,16,27,80,36,10752).mapNotNull{id->movie[id]?.let{label->mapOf("kind" to "MOVIE","genre" to "$id.${tv.entries.firstOrNull{it.value==label}?.key ?: 0}","sort" to "rating")}}
         return (fixed+themed).map{dynamic(encode(it),language,token)}
     }
@@ -177,6 +221,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         when(o["feed"]){
             null->Unit
             "trending"->return "trending/$root/week" to emptyMap()
+            "today"->return "trending/$root/day" to emptyMap()
             "popular"->return "$root/popular" to regional(movie,language)
             "top"->return "$root/top_rated" to regional(movie,language)
             "cinema"->return "movie/now_playing" to regional(true,language)
@@ -207,13 +252,14 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         const val COLLECTIONS="collections"
         const val LISTS="lists"
         const val TITLES="titles"
+        const val RELATED="related"
         const val NAMESPACE="TMDB"
         const val DYNAMIC_PAGES=10
         const val NOTICE="Bron: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
         private val periods=linkedMapOf("recent" to "Afgelopen twee jaar","2020" to "Jaren 20","2010" to "Jaren 10","2000" to "Jaren 00","1990" to "Jaren 90","1980" to "Jaren 80","1970" to "Jaren 70","classic" to "Voor 1970")
         private val sorts=linkedMapOf("popular" to "Populair","rating" to "Best beoordeeld","new" to "Nieuwste eerst")
         private val both=setOf("MOVIE","SERIES")
-        private val feeds=mapOf("trending" to Triple("Trending %","Deze week het meest bekeken op TMDB.",both),"popular" to Triple("Populaire %","Nu populair op TMDB.",both),
+        private val feeds=mapOf("trending" to Triple("Trending %","Deze week het meest bekeken op TMDB.",both),"today" to Triple("Vandaag trending: %","Vandaag het meest bekeken op TMDB.",both),"popular" to Triple("Populaire %","Nu populair op TMDB.",both),
             "top" to Triple("Best beoordeelde %","Hoogste waardering van TMDB-gebruikers.",both),"cinema" to Triple("Nu in de bioscoop","Films die nu draaien.",setOf("MOVIE")),
             "soon" to Triple("Binnenkort","Films die de komende maanden uitkomen.",setOf("MOVIE")),"airing" to Triple("Nu op televisie","Series met nieuwe afleveringen.",setOf("SERIES")),
             "gems" to Triple("Verborgen parels: %","Hoge waardering, maar bij weinig mensen bekend.",both))
