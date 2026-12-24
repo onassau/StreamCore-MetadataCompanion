@@ -1,8 +1,8 @@
 # Headless metadata protocol v2
 
-Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](architecture.md).
+Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md).
 
-![Headless service and trust boundary](diagrams/headless-ipc.svg)
+![Headless service and trust boundary](https://raw.githubusercontent.com/onassau/StreamCore/develop/docs/diagrams/headless-ipc.svg)
 
 ## Setup and identity
 
