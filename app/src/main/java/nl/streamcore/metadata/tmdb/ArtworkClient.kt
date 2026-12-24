@@ -14,11 +14,11 @@ internal class ArtworkClient{
         .connectTimeout(6,TimeUnit.SECONDS).readTimeout(8,TimeUnit.SECONDS).callTimeout(12,TimeUnit.SECONDS)
         .retryOnConnectionFailure(false).build()
     fun cancel(){http.dispatcher.cancelAll()}
-    fun fetch(path:String?,landscape:Boolean):ByteArray?{
+    fun fetch(path:String?,landscape:Boolean,large:Boolean=false):ByteArray?{
         val safe=imagePath(path) ?: return null
         return runCatching{
             val url="https://image.tmdb.org/t/p/".toHttpUrl().newBuilder()
-                .addPathSegment(if(landscape)"w780" else "w342").addPathSegment(safe.removePrefix("/")).build()
+                .addPathSegment(if(landscape)"w780" else if(large)"w500" else "w342").addPathSegment(safe.removePrefix("/")).build()
             http.newCall(Request.Builder().url(url).header("Accept","image/jpeg,image/png").build()).execute().use{r->
                 if(!r.isSuccessful)return null
                 val body=r.body ?: return null

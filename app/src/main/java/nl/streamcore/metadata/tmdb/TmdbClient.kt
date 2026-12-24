@@ -113,6 +113,12 @@ internal class TmdbClient(
             ApiOutcome.Failed->SearchOutcome.Failed
         }
     }
+    /** Fixed origin, allowlisted path segments and encoded parameters only. [version] 4 is used for public lists. */
+    fun read(version:Int,path:List<String>,query:Map<String,String>,token:String):ApiOutcome=runCatching{
+        require(version in 3..4 && path.size in 1..4 && path.all{it.matches(Regex("[a-z0-9_]{1,40}"))})
+        val url=base.newBuilder().encodedPath("/$version/").apply{path.forEach(::addPathSegment);query.forEach{(k,v)->addQueryParameter(k,v)}}.build()
+        request(url,token)
+    }.getOrElse{ApiOutcome.Failed}
     fun details(match:Match,language:String,token:String):ApiOutcome=
         runCatching{request(detailUrl(match,language,base),token)}.getOrElse{ApiOutcome.Failed}
 }

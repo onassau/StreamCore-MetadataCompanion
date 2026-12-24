@@ -7,6 +7,8 @@ import nl.streamcore.ipc.MetadataWire as W
 import nl.streamcore.ipc.ExtrasProviderCodec
 import nl.streamcore.ipc.ExtrasResultCodec
 import nl.streamcore.ipc.ExtrasWire as X
+import nl.streamcore.ipc.ListsCodec
+import nl.streamcore.ipc.ListsWire as L
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -33,6 +35,14 @@ class MetadataLookupService:Service(){
     private val extrasPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
     private val extrasClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
     @Volatile private var extrasRunning:IBinder?=null
+    private val listsApi=TmdbClient()
+    private val listsArtwork=ArtworkClient()
+    private val lists by lazy{ExternalLists(listsApi,StoredListNames(applicationContext))}
+    private val listsWorker=Executors.newSingleThreadExecutor()
+    private val listsImages=Executors.newSingleThreadExecutor()
+    private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
+    private val listsClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
+    @Volatile private var listsRunning:String?=null
     private val worker=Executors.newSingleThreadExecutor()
     private val images=Executors.newFixedThreadPool(3)
     private val selectedImages=Executors.newFixedThreadPool(2)
@@ -120,6 +130,7 @@ class MetadataLookupService:Service(){
             if(b.getInt("version",-1)!=W.VERSION){respond(r,Result(W.INCOMPATIBLE));return}
             if(r.op in setOf(W.EXTRAS_STATUS,X.SEARCH,X.OPEN,X.RELEASE)){receiveExtras(r);return}
             if(!pairing.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
+            if(r.op in L.STATUS..L.CANCEL){receiveLists(r);return}
             if(r.op==W.CANCEL){
                 if(active?.let{it.uid==r.uid && it.reply.binder==reply.binder && it.id==b.getString("target")}==true){
                     cancelled=true;api.cancel();artwork.cancel();cancelImages()
@@ -190,6 +201,72 @@ class MetadataLookupService:Service(){
                 }
             }
         }catch(_:Exception){respond(r,Result(W.INVALID))}
+    }
+    /** Same authorization as metadata, but an own queue: a long list never blocks or cancels a lookup. */
+    private fun receiveLists(r:Request){
+        val client=r.reply.binder;val b=r.data
+        val language=b.getString("language").orEmpty()
+        val source=b.getString("source").orEmpty();val list=b.getString("list").orEmpty()
+        if(r.op==L.CANCEL){
+            val target=b.getString("target")
+            if(target!=null && listsPending[target]==client){listsPending.remove(target);if(listsRunning==target)listsApi.cancel()}
+            respond(r,Result(W.OK));return
+        }
+        if(r.op==L.ARTWORK){
+            val paths=b.getStringArrayList("artwork").orEmpty();val large=b.getBoolean("large");val landscape=b.getBoolean("landscape")
+            if(paths.size !in 1..L.MAX_ARTWORK || paths.any{imagePath(it)==null}){respond(r,Result(W.INVALID));return}
+            startLists(r,listsImages){Result(W.OK,Bundle().apply{paths.forEachIndexed{i,path->
+                if(listsPending.containsKey(r.id))listsArtwork.fetch(path,landscape,large)?.let{putByteArray("image$i",it)}
+            }})}
+            return
+        }
+        if(!language.matches(Regex("[a-z]{2}(-[A-Z]{2})?")) || r.op!=L.STATUS && !L.sourceId.matches(source) || r.op in setOf(L.GET,L.ITEMS) && !L.validRef(list)){respond(r,Result(W.INVALID));return}
+        val query=b.getString("query").orEmpty();val options=runCatching{ListsCodec.options(b.getString("options") ?: "{}")}.getOrNull()
+        if(!L.validText(query,L.MAX_QUERY) || options==null){respond(r,Result(W.INVALID));return}
+        val page=b.getInt("page",1)
+        startLists(r,listsWorker){
+            val token=(if(configured())credentials.read() else null) ?: return@startLists Result(W.SETUP_REQUIRED)
+            when(r.op){
+                L.STATUS->listResult(lists.sources(language,token)){putString(L.FEATURES,L.FEATURE);putString("sources",ListsCodec.sources(it))}
+                L.BROWSE->listResult(lists.browse(source,query,options,language,token)){putString("lists",ListsCodec.lists(it))}
+                L.GET->listResult(lists.get(source,list,language,token)){putString("lists",ListsCodec.lists(listOf(it)))}
+                else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
+            }
+        }
+    }
+    private fun <T> listResult(outcome:ListOutcome<T>,fill:Bundle.(T)->Unit):Result=when(outcome){
+        is ListOutcome.Data->Result(W.OK,Bundle().apply{fill(outcome.value)})
+        ListOutcome.Invalid->Result(W.INVALID)
+        is ListOutcome.Problem->when(val o=outcome.outcome){
+            is ApiOutcome.Backoff->Result(W.RATE_LIMIT,Bundle().apply{putLong("retrySeconds",o.seconds)})
+            ApiOutcome.Rejected->Result(W.REJECTED)
+            else->Result(W.FAILED)
+        }
+    }
+    private fun startLists(r:Request,on:java.util.concurrent.Executor,task:()->Result){
+        val client=r.reply.binder
+        if(listsPending.size>=8){respond(r,Result(W.BUSY));return}
+        if(client !in listsClients){
+            val recipient=IBinder.DeathRecipient{main.post{releaseLists(client)}}
+            client.linkToDeath(recipient,0);listsClients[client]=recipient
+        }
+        listsPending[r.id]=client
+        on.execute{
+            if(destroyed || !listsPending.containsKey(r.id))return@execute
+            if(on===listsWorker)listsRunning=r.id
+            val result=runCatching(task).getOrElse{Result(W.FAILED)}
+            if(on===listsWorker)listsRunning=null
+            main.post{
+                val wanted=listsPending.remove(r.id)!=null
+                if(!destroyed && wanted)respond(r,if(pairing.authorized(r.uid))result else Result(W.UNPAIRED))
+            }
+        }
+    }
+    private fun releaseLists(client:IBinder){
+        val mine=listsPending.entries.filter{it.value==client}.map{it.key}
+        if(listsRunning in mine)listsApi.cancel()
+        mine.forEach(listsPending::remove)
+        listsClients.remove(client)?.let{runCatching{client.unlinkToDeath(it,0)}}
     }
     /** Separate consent, queue and cancellation: trailers never wait for or interrupt a metadata request. */
     private fun receiveExtras(r:Request){
@@ -350,12 +427,14 @@ class MetadataLookupService:Service(){
     }
     override fun onUnbind(intent:Intent?):Boolean{
         session=null;cancelled=true;api.cancel();artwork.cancel();cancelImages();releaseAllExtras()
+        listsClients.keys.toList().forEach(::releaseLists)
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null
         return false
     }
     override fun onDestroy(){
         destroyed=true;releaseAllExtras();extrasWorker.shutdownNow()
+        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow()
         api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null
