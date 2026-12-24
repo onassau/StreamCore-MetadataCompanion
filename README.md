@@ -14,9 +14,19 @@ This optional Android add-on connects [StreamCore](https://github.com/onassau/St
 
 > **You are reading the development documentation (v0.1.8-alpha).** Trailers are not in the signed download yet and still need testing on a physical phone. For the released app, see the [main branch](https://github.com/onassau/StreamCore-MetadataCompanion/blob/main/README.md).
 
-[**Download the signed APK — v0.1.7-alpha (build 11)**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
+[**Try the development version v0.1.8-alpha (build 12)**](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) · [Signed APK v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
 
-Android 10 or later. First official signed alpha released 22 December 2026. Integration is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
+Android 10 or later. First official signed alpha released 22 December 2026. The development version is meant for StreamCore v0.6.17; trailers need at least v0.6.15. The released version is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
+
+## Versions
+
+| App | Signed release | Development version | Test build |
+| --- | --- | --- | --- |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.6.17 (build 97)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.1.8-alpha (build 12)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.5.0-alpha (build 17)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+
+A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
 
 ## How it works
 
@@ -46,7 +56,7 @@ Trailers are integrated in development and wait for physical testing. After that
 
 ## Get started
 
-1. Download the signed APK under **Assets** on the release page and install it. Install a compatible Core APK separately. Keep the two apps' signing keys independent.
+1. Choose the development version or the released version above and install the APK. Install a compatible Core APK separately. Keep the two apps' signing keys independent.
 2. Open **StreamCore – Metadata Companion** from your launcher. Follow onboarding and create your own API Read Access Token in [TMDB account API settings](https://www.themoviedb.org/settings/api). Review [API documentation](https://developer.themoviedb.org/docs/getting-started) and [attribution requirements](https://developer.themoviedb.org/docs/faq).
 3. Import an approved official logo as PNG from [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution), preserving its colors and aspect ratio (max 512 KiB). It stays on your device. Confirm that your intended use, caching and host transfer/display comply with applicable terms; otherwise leave live lookup disabled.
 4. Enter the token in the Companion's secure dialog. Never share it in chat, logs, screenshots or repository settings.
