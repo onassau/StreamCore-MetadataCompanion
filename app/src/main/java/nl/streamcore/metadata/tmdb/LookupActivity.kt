@@ -74,7 +74,7 @@ class LookupActivity:ComponentActivity(){
                     route=Triple(trailers.routed(),trailers.routeHost(),trailers.routePort()),
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
-                    theme=experience.getString("theme","system") ?: "system")
+                    theme=experience.getString("theme","system") ?: "system",demo=DemoMode.on)
             }
             CompanionExperience(snapshot,nl,busy,modernStatus,
                 CompanionActions(
@@ -99,6 +99,7 @@ class LookupActivity:ComponentActivity(){
                         val ok=if(extras)TrailerSources(this).revoke() else HostPairing(this).clear()
                         if(ok){refresh();message(tr("Toegang ingetrokken.","Access revoked."))}else message(tr("Intrekken mislukt.","Revocation failed."))
                     },
+                    demo={DemoMode.set(this,it);modernStatus="";refresh()},
                     launchCore={openCore()},
                     theme={experience.edit().putString("theme",it).apply();refresh()},
                     refresh={refresh()},
@@ -113,7 +114,7 @@ class LookupActivity:ComponentActivity(){
     }
     private fun checkToken(){
         val token=credentials.read() ?: return
-        if(!allowed()){message(tr("Rond eerst de logobeoordeling af.","Complete logo and terms review first."));return}
+        if(!configured()){message(tr("Rond eerst de logobeoordeling af.","Complete logo and terms review first."));return}
         work(tr("Verbinding testen…","Testing connection…"),{api.checkConnection(token)}){result->
             val ok=result is ApiOutcome.Data && result.json.optBoolean("success",false)
             if(ok)experience.edit().putLong("last_check",System.currentTimeMillis()).apply()
@@ -267,7 +268,7 @@ class LookupActivity:ComponentActivity(){
         }
         if(q!=null)button("Search TMDB"){
             if(!allowed()){status.text="Complete token, approved logo and terms review first.";return@button}
-            val token=credentials.read() ?: return@button
+            val token=access() ?: return@button
             work("Searching…",{api.search(q,token)}){result->
                 when(result){
                     is SearchOutcome.Results->showResults(result.matches)
@@ -279,7 +280,9 @@ class LookupActivity:ComponentActivity(){
         }
         button("Close"){finish()}
     }
-    private fun allowed()=logo.isFile && policy.getBoolean("reviewed",false) && credentials.read()!=null
+    private fun configured()=logo.isFile && policy.getBoolean("reviewed",false) && credentials.read()!=null
+    private fun access()=DemoMode.access(if(configured())credentials.read() else null)
+    private fun allowed()=access()!=null
     private fun editToken(){
         val input=EditText(this).apply{
             hint="API Read Access Token";inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -334,7 +337,7 @@ class LookupActivity:ComponentActivity(){
             if(m.overview.isNotBlank())column.addView(label(m.overview.take(240)))
             button("Choose "+m.title){
                 if(!allowed()){showHome();return@button}
-                val token=credentials.read() ?: return@button
+                val token=access() ?: return@button
                 val q=query ?: return@button
                 work("Retrieving selected details…",{
                     when(val result=api.details(m,q.language,token)){
@@ -377,7 +380,7 @@ class LookupActivity:ComponentActivity(){
         button("Return selected match"){
             if(!allowed()){showHome();return@button}
             val result=Intent().putExtra("version",1).putExtra("nonce",nonce)
-                .putExtra("provider","TMDB").putExtra("externalId",m.id).putExtra("title",m.title)
+                .putExtra("provider",DemoMetadata.namespaceOf(m.id)).putExtra("externalId",m.id).putExtra("title",m.title)
                 .putExtra("kind",m.kind).putExtra("year",m.year ?: 0).putExtra("overview",m.overview)
                 .putExtra("details",detail.details).putExtra("extended",detail.extended)
             m.rating?.let{result.putExtra("rating",it)};m.votes?.let{result.putExtra("votes",it)}

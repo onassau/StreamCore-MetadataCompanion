@@ -8,7 +8,7 @@ import java.io.IOException
  * Random access over one HTTPS file, for a player in another process. Nothing is written to storage.
  * A small block cache absorbs the reordered reads of the kernel.
  */
-internal class RangeReader(private val http:TrailerHttp,private val url:HttpUrl,private val allowed:(String)->Boolean){
+internal class RangeReader(private val http:TrailerHttp,private val url:HttpUrl,private val allowed:(String)->Boolean):MediaReader{
     private companion object{const val BLOCK=128*1024;const val CACHED=48;const val SKIP=1024L*1024}
     private val blocks=object:LinkedHashMap<Long,ByteArray>(16,.75f,true){
         override fun removeEldestEntry(eldest:MutableMap.MutableEntry<Long,ByteArray>?)=size>CACHED
@@ -16,7 +16,7 @@ internal class RangeReader(private val http:TrailerHttp,private val url:HttpUrl,
     private var response:Response?=null
     private var position=0L
     @Volatile private var closed=false
-    val size:Long
+    override val size:Long
     init{
         size=connect(0)
         if(size !in 1..MAX_TRAILER_BYTES){close();throw IOException("Unexpected size")}
@@ -50,7 +50,7 @@ internal class RangeReader(private val http:TrailerHttp,private val url:HttpUrl,
         }
         data.also{blocks[index]=it}
     }
-    @Synchronized fun read(offset:Long,length:Int,target:ByteArray):Int{
+    @Synchronized override fun read(offset:Long,length:Int,target:ByteArray):Int{
         if(closed)throw IOException("Closed")
         if(offset<0 || offset>=size)return 0
         val total=minOf(length.toLong(),size-offset,target.size.toLong()).toInt()
@@ -66,7 +66,7 @@ internal class RangeReader(private val http:TrailerHttp,private val url:HttpUrl,
         return total
     }
     /** Safe while another thread is blocked in read: cancelling the client aborts its socket. */
-    fun close(){closed=true;http.cancel();if(Thread.holdsLock(this))response?.close()}
+    override fun close(){closed=true;http.cancel();if(Thread.holdsLock(this))response?.close()}
 }
 
 /**

@@ -34,15 +34,18 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
     private fun call(version:Int,path:String,query:Map<String,String>,token:String):JSONObject=
         when(val r=api.read(version,path.split('/'),query,token)){is ApiOutcome.Data->r.json;else->throw Stop(r)}
 
+    /** Names of the demo and of the service are never mixed. */
+    private fun own(token:String)=if(token==DemoMode.TOKEN)"demo:" else ""
+    private fun notice(id:String)=if(DemoMetadata.isDemo(id))DemoMode.data?.notice ?: DEMO_NOTICE else NOTICE
     private fun genres(kind:String,language:String,token:String):Map<Int,String>{
-        val key="genre:$kind:$language"
+        val key=own(token)+"genre:$kind:$language"
         val raw=names.read(key) ?: call(3,if(kind=="MOVIE")"genre/movie/list" else "genre/tv/list",mapOf("language" to language),token).also{require(it.getJSONArray("genres").length()>0)}
             .toString().also{names.save(key,it)}
         return JSONObject(raw).rows("genres",60).mapNotNull{o->clean(o.optString("name"),60)?.let{o.optInt("id") to it}}.filter{it.first>0}.toMap()
     }
     private fun services(kind:String,language:String,token:String):List<Pair<Int,String>>{
         val region=region(language)
-        val key="service:$kind:$language"
+        val key=own(token)+"service:$kind:$language"
         val raw=names.read(key) ?: call(3,if(kind=="MOVIE")"watch/providers/movie" else "watch/providers/tv",mapOf("language" to language,"watch_region" to region),token).let{all->
             // The complete answer is large; keep only what the choice shows.
             JSONObject().put("results",JSONArray(all.rows("results",1000).sortedBy{it.optJSONObject("display_priorities")?.optInt(region,9999) ?: it.optInt("display_priority",9999)}
@@ -68,12 +71,13 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             add(ListParam("spoken","Oorspronkelijke taal",spoken.map{ListOption(it.key,it.value)}))
             if(service.isNotEmpty())add(ListParam("service","Te zien bij",service.distinctBy{it.first}.map{ListOption(it.first.toString(),it.second)}))
         }
-        listOf(
+        val all=listOf(
             ListSourceInfo(DISCOVER,"Ontdekken",ListKind.DYNAMIC,false,false,"Kies genre, periode of dienst. De inhoud van zo’n lijst verandert vanzelf mee.",if(service.isEmpty())NOTICE else "$NOTICE Streamingdiensten: JustWatch.",params),
             ListSourceInfo(COLLECTIONS,"Filmreeksen",ListKind.FRANCHISE,true,false,"Zoek een filmreeks, bijvoorbeeld op de naam van de held of de eerste film.",NOTICE),
             ListSourceInfo(LISTS,"Lijsten van gebruikers",ListKind.LIST,true,true,"Plak het adres of nummer van een openbare TMDB-lijst, of typ een film of serie om lijsten te vinden waar die in staat. TMDB kan niet op lijstnaam zoeken.",NOTICE),
             ListSourceInfo(RELATED,"Op basis van titel of persoon",ListKind.DYNAMIC,true,false,"Typ een film, serie, acteur of regisseur voor aanbevelingen, vergelijkbare titels of het werk van die persoon.",NOTICE),
             ListSourceInfo(TITLES,"Titel zoeken",ListKind.TITLES,true,false,"Zoek een losse film of serie, ook als die nog niet in je catalogus staat.",NOTICE))
+        if(token==DemoMode.TOKEN)all.map{it.copy(hint=neutral(it.hint),attribution=DemoMode.data?.notice ?: DEMO_NOTICE)} else all
     }
 
     fun browse(source:String,query:String,options:Map<String,String>,language:String,token:String):ListOutcome<List<ExternalListInfo>> =guard{
@@ -111,7 +115,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             }
             TITLES->if(q.isEmpty())emptyList() else listOfNotNull(info(TITLES,"q="+escape(q.take(100)),"Zoekresultaten: ${q.take(100)}","",ListKind.TITLES))
             else->throw Bad()
-        }.distinctBy{it.id}.take(ListsWire.MAX_LISTS)
+        }.distinctBy{it.id}.take(ListsWire.MAX_LISTS).let{all->if(token==DemoMode.TOKEN)all.map{it.copy(description=neutral(it.description))} else all}
     }
     fun get(source:String,id:String,language:String,token:String):ListOutcome<ExternalListInfo> =guard{
         when(source){
@@ -224,7 +228,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val o=call(3,"collection/$id",mapOf("language" to language),token)
         val items=map(parts(o).sortedBy{it.optString("release_date")},"MOVIE",language,token)
         if(items.size<2)return null
-        return ExternalSeries(SINGLE+id,clean(o.optString("name"),160) ?: return null,clean(o.optString("overview"),400).orEmpty(),items,emptyList(),attribution=NOTICE)
+        return ExternalSeries(SINGLE+id,clean(o.optString("name"),160) ?: return null,clean(o.optString("overview"),400).orEmpty(),items,emptyList(),attribution=notice(id))
     }
     /**
      * One franchise can span several TMDB collections, and spin-offs are often in none. Collection and film numbers are
@@ -255,7 +259,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val items=map(found.values.sortedBy{it.optString("release_date")}.take(ListsWire.MAX_ITEMS),"MOVIE",language,token)
         if(items.size<2)return null
         val present=items.map{it.externalId}.toSet()
-        return ExternalSeries(FEATURED+s.key,s.title,clean(text,400).orEmpty(),items,s.films.filter{it.id in present}.map{ExternalMoment(it.id,it.label)},s.note,complete,NOTICE)
+        return ExternalSeries(FEATURED+s.key,s.title,clean(text,400).orEmpty(),items,s.films.filter{it.id in present}.map{ExternalMoment(it.id,it.label)},s.note,complete,notice(s.films.first().id))
     }
     private fun relation(id:String)=id.split('.').takeIf{p->p.size==3 && p[0] in setOf("recommendations","similar") && p[1] in setOf("movie","tv") || p.size==2 && p[0]=="person"}?.also{number(it.last())} ?: throw Bad()
     private fun related(id:String,o:JSONObject):ExternalListInfo?{
@@ -361,6 +365,9 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         private const val MAX_BATCHES=25
         private val day=Regex("(18|19|20|21)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])")
         const val NOTICE="Bron: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+        const val DEMO_NOTICE="Fictieve demogegevens."
+        /** The same explanation without the name of a service that was not asked. */
+        fun neutral(text:String)=text.replace("TMDB-","demo-").replace("op TMDB","in de demo").replace("van TMDB","van de demo").replace("TMDB kan","De demo kan")
         const val SERVICES_NOTICE="Streaminggegevens: JustWatch, via TMDB."
         private val periods=linkedMapOf("recent" to "Afgelopen twee jaar","2020" to "Jaren 20","2010" to "Jaren 10","2000" to "Jaren 00","1990" to "Jaren 90","1980" to "Jaren 80","1970" to "Jaren 70","classic" to "Voor 1970")
         private val sorts=linkedMapOf("popular" to "Populair","rating" to "Best beoordeeld","new" to "Nieuwste eerst")
@@ -407,7 +414,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             val released=o.optString(if(movie)"release_date" else "first_air_date").takeIf{it.matches(Regex("(18|19|20|21)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])"))}
             val votes=o.optInt("vote_count",-1).takeIf{it>=0}
             val names=o.optJSONArray("genre_ids")?.let{a->(0 until minOf(a.length(),8)).mapNotNull{(if(movie)movies else series)[a.optInt(it)]}}.orEmpty()
-            return ExternalListItem(NAMESPACE,id(o) ?: return null,kind,title,clean(o.optString(if(movie)"original_title" else "original_name").ifBlank{o.optString("original_name")},200)?.takeIf{it!=title},
+            val number=id(o) ?: return null
+            return ExternalListItem(DemoMetadata.namespaceOf(number),number,kind,title,clean(o.optString(if(movie)"original_title" else "original_name").ifBlank{o.optString("original_name")},200)?.takeIf{it!=title},
                 released?.take(4)?.toInt(),released,clean(o.optString("overview"),400).orEmpty(),
                 o.optDouble("vote_average",Double.NaN).takeIf{(votes ?: 0)>0 && it.isFinite() && it in 0.0..10.0},votes,names.distinct(),
                 imagePath(o.optString("poster_path")),imagePath(o.optString("backdrop_path"))).takeIf{it.valid()}

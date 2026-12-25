@@ -97,6 +97,11 @@ internal class TrailerEngine(private val context:Context){
     /** [known]: videos that the metadata service lists for this title, only requested for a source that uses them. */
     fun search(q:TrailerQuery,known:()->JSONArray?={null}):ExtrasResult{
         val outcomes=linkedMapOf<String,String>()
+        // A title of the demo has one trailer, and no other source hears about it.
+        DemoMode.data?.takeIf{d->q.titles.any(d::knows)}?.let{d->
+            val ref=UUID.randomUUID().toString();synchronized(refs){refs[ref]=TrailerEntry(DemoMode.SOURCE,"trailer",d.trailerTitle,seconds=d.trailerSeconds,language="en")}
+            return ExtrasResult(listOf(ExtrasVideo(ref,DemoMode.SOURCE,d.trailerTitle,"trailer","en",null,d.trailerSeconds)),mapOf(DemoMode.SOURCE to "ok"))
+        }
         val found=TrailerSources.providers.filter{sources.enabled(it.id)}.flatMap{p->
             val matches=runCatching{when(p){
                 is IndexedProvider->findTrailers(q,index(p),ExtrasWire.MAX_VIDEOS/2)
@@ -119,6 +124,7 @@ internal class TrailerEngine(private val context:Context){
     data class Stream(val uri:Uri,val mime:String)
     fun open(ref:String,host:String,owner:Any):Stream?{
         val entry=synchronized(refs){refs[ref]} ?: return null
+        if(entry.source==DemoMode.SOURCE)return TrailerGrants.create(context,DemoMode.trailer(),null,host,owner)
         val provider=TrailerSources.providers.first{it.id==entry.source}
         check(sources.enabled(provider.id))
         val route=sources.route()
@@ -153,12 +159,12 @@ internal object TrailerGrants{
     const val VIDEO="video.mp4"
     const val AUDIO="audio.mp4"
     const val PLAYLIST="index.m3u8"
-    class Grant(val readers:Map<String,RangeReader>,val lists:Map<String,ByteArray>,internal val owner:Any,internal val expires:Long)
+    class Grant(val readers:Map<String,MediaReader>,val lists:Map<String,ByteArray>,internal val owner:Any,internal val expires:Long)
     private val grants=linkedMapOf<String,Grant>()
     private fun uri(context:Context,token:String,file:String):Uri=Uri.Builder().scheme("content").authority(context.packageName+".trailers").appendPath(token).appendPath(file).build()
-    fun create(context:Context,reader:RangeReader,playlist:String?,host:String,owner:Any)=
+    fun create(context:Context,reader:MediaReader,playlist:String?,host:String,owner:Any)=
         create(context,mapOf(VIDEO to reader),if(playlist==null)emptyMap() else mapOf(PLAYLIST to playlist),host,owner)
-    @Synchronized fun create(context:Context,readers:Map<String,RangeReader>,lists:Map<String,String>,host:String,owner:Any):TrailerEngine.Stream{
+    @Synchronized fun create(context:Context,readers:Map<String,MediaReader>,lists:Map<String,String>,host:String,owner:Any):TrailerEngine.Stream{
         release(context,owner)
         while(grants.size>=3)remove(context,grants.keys.first())
         val token=UUID.randomUUID().toString()

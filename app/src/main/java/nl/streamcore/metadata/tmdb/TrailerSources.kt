@@ -25,7 +25,7 @@ internal class TrailerSources(private val context:Context){
         require(registry.any{it.id==id})
         prefs.edit().putBoolean("enabled_"+id,value).apply()
     }
-    fun descriptors()=registry.map{ExtrasProviderDescriptor(it.id,it.label,enabled(it.id),enabled(it.id))}
+    fun descriptors()=(if(DemoMode.on)listOf(ExtrasProviderDescriptor(DemoMode.SOURCE,"Demo",true,true)) else emptyList())+registry.map{ExtrasProviderDescriptor(it.id,it.label,enabled(it.id),enabled(it.id))}
     /** Null means a direct connection. An invalid stored route fails closed. */
     fun route():TrailerRoute?=if(!routed())null else TrailerRoute(routeHost(),routePort()).also{require(it.valid())}
     fun routed()=prefs.getBoolean("route_enabled",false)
