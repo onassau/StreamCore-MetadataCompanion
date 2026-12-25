@@ -1,0 +1,532 @@
+# Known film series, best known first. Films are listed in the order in which their story takes place.
+# = key | title | TMDB collections | note            film: number year-of-release label | title
+# Titles are only for review; everything shown comes from TMDB. Rules and origin: docs/film-series.md
+
+= harry-potter | Harry Potter & Fantastic Beasts | 1241,435259 | 
+259316 2016 1926 | Fantastic Beasts and Where to Find Them
+338952 2018 1927 | Fantastic Beasts: The Crimes of Grindelwald
+338953 2022 1932 | Fantastic Beasts: The Secrets of Dumbledore
+671 2001 1991 | Harry Potter and the Philosopher's Stone
+672 2002 1992 | Harry Potter and the Chamber of Secrets
+673 2004 1993 | Harry Potter and the Prisoner of Azkaban
+674 2005 1994 | Harry Potter and the Goblet of Fire
+675 2007 1995 | Harry Potter and the Order of the Phoenix
+767 2009 1996 | Harry Potter and the Half-Blood Prince
+12444 2010 1997 | Harry Potter and the Deathly Hallows: Part 1
+12445 2011 1998 | Harry Potter and the Deathly Hallows: Part 2
+= middle-earth | The Lord of the Rings & The Hobbit | 119,121938 | 
+839033 2024 | The Lord of the Rings: The War of the Rohirrim
+49051 2012 | The Hobbit: An Unexpected Journey
+57158 2013 | The Hobbit: The Desolation of Smaug
+122917 2014 | The Hobbit: The Battle of the Five Armies
+120 2001 | The Lord of the Rings: The Fellowship of the Ring
+121 2002 | The Lord of the Rings: The Two Towers
+122 2003 | The Lord of the Rings: The Return of the King
+= star-wars | Star Wars | 10 | 
+1893 1999 | Star Wars: Episode I - The Phantom Menace
+1894 2002 | Star Wars: Episode II - Attack of the Clones
+12180 2008 | Star Wars: The Clone Wars
+1895 2005 | Star Wars: Episode III - Revenge of the Sith
+348350 2018 | Solo: A Star Wars Story
+330459 2016 | Rogue One: A Star Wars Story
+11 1977 | Star Wars
+1891 1980 | The Empire Strikes Back
+1892 1983 | Return of the Jedi
+140607 2015 | Star Wars: The Force Awakens
+181808 2017 | Star Wars: The Last Jedi
+181812 2019 | Star Wars: The Rise of Skywalker
+= marvel | Marvel Cinematic Universe | 86311,131292,131295,131296,284433,422834,618529,531241,529892,623911 | The Fantastic Four: First Steps speelt op een parallelle aarde en staat daarom achteraan. De exacte plek van films na Avengers: Endgame verschilt per bron.
+1771 2011 | Captain America: The First Avenger
+299537 2019 | Captain Marvel
+1726 2008 | Iron Man
+10138 2010 | Iron Man 2
+1724 2008 | The Incredible Hulk
+10195 2011 | Thor
+24428 2012 | The Avengers
+76338 2013 | Thor: The Dark World
+68721 2013 | Iron Man 3
+100402 2014 | Captain America: The Winter Soldier
+118340 2014 | Guardians of the Galaxy
+283995 2017 | Guardians of the Galaxy Vol. 2
+99861 2015 | Avengers: Age of Ultron
+102899 2015 | Ant-Man
+271110 2016 | Captain America: Civil War
+497698 2021 | Black Widow
+284054 2018 | Black Panther
+315635 2017 | Spider-Man: Homecoming
+284052 2016 | Doctor Strange
+284053 2017 | Thor: Ragnarok
+363088 2018 | Ant-Man and the Wasp
+299536 2018 | Avengers: Infinity War
+299534 2019 | Avengers: Endgame
+566525 2021 | Shang-Chi and the Legend of the Ten Rings
+429617 2019 | Spider-Man: Far From Home
+524434 2021 | Eternals
+634649 2021 | Spider-Man: No Way Home
+453395 2022 | Doctor Strange in the Multiverse of Madness
+616037 2022 | Thor: Love and Thunder
+505642 2022 | Black Panther: Wakanda Forever
+640146 2023 | Ant-Man and the Wasp: Quantumania
+447365 2023 | Guardians of the Galaxy Vol. 3
+609681 2023 | The Marvels
+533535 2024 | Deadpool & Wolverine
+822119 2025 | Captain America: Brave New World
+986056 2025 | Thunderbolts*
+617126 2025 | The Fantastic Four: First Steps
+= james-bond | James Bond 007 | 645 | De films met Daniel Craig beginnen opnieuw en vormen een eigen tijdlijn.
+646 1962 Klassieke reeks | Dr. No
+657 1963 Klassieke reeks | From Russia with Love
+658 1964 Klassieke reeks | Goldfinger
+660 1965 Klassieke reeks | Thunderball
+667 1967 Klassieke reeks | You Only Live Twice
+668 1969 Klassieke reeks | On Her Majesty's Secret Service
+681 1971 Klassieke reeks | Diamonds Are Forever
+253 1973 Klassieke reeks | Live and Let Die
+682 1974 Klassieke reeks | The Man with the Golden Gun
+691 1977 Klassieke reeks | The Spy Who Loved Me
+698 1979 Klassieke reeks | Moonraker
+699 1981 Klassieke reeks | For Your Eyes Only
+700 1983 Klassieke reeks | Octopussy
+707 1985 Klassieke reeks | A View to a Kill
+708 1987 Klassieke reeks | The Living Daylights
+709 1989 Klassieke reeks | Licence to Kill
+710 1995 Klassieke reeks | GoldenEye
+714 1997 Klassieke reeks | Tomorrow Never Dies
+36643 1999 Klassieke reeks | The World Is Not Enough
+36669 2002 Klassieke reeks | Die Another Day
+36557 2006 Daniel Craig | Casino Royale
+10764 2008 Daniel Craig | Quantum of Solace
+37724 2012 Daniel Craig | Skyfall
+206647 2015 Daniel Craig | Spectre
+370172 2021 Daniel Craig | No Time to Die
+= matrix | The Matrix | 2344 | 
+603 1999 | The Matrix
+604 2003 | The Matrix Reloaded
+605 2003 | The Matrix Revolutions
+624860 2021 | The Matrix Resurrections
+= back-to-the-future | Back to the Future | 264 | 
+105 1985 | Back to the Future
+165 1989 | Back to the Future Part II
+196 1990 | Back to the Future Part III
+= fast-furious | Fast & Furious | 9485 | 
+9799 2001 | The Fast and the Furious
+584 2003 | 2 Fast 2 Furious
+13804 2009 | Fast & Furious
+51497 2011 | Fast Five
+82992 2013 | Fast & Furious 6
+9615 2006 | The Fast and the Furious: Tokyo Drift
+168259 2015 | Furious 7
+337339 2017 | The Fate of the Furious
+384018 2019 | Fast & Furious Presents: Hobbs & Shaw
+385128 2021 | F9
+385687 2023 | Fast X
+= jurassic | Jurassic Park & Jurassic World | 328 | 
+329 1993 | Jurassic Park
+330 1997 | The Lost World: Jurassic Park
+331 2001 | Jurassic Park III
+135397 2015 | Jurassic World
+351286 2018 | Jurassic World: Fallen Kingdom
+507086 2022 | Jurassic World Dominion
+1234821 2025 | Jurassic World Rebirth
+= mission-impossible | Mission: Impossible | 87359 | 
+954 1996 | Mission: Impossible
+955 2000 | Mission: Impossible II
+956 2006 | Mission: Impossible III
+56292 2011 | Mission: Impossible - Ghost Protocol
+177677 2015 | Mission: Impossible - Rogue Nation
+353081 2018 | Mission: Impossible - Fallout
+575264 2023 | Mission: Impossible - Dead Reckoning Part One
+575265 2025 | Mission: Impossible - The Final Reckoning
+= indiana-jones | Indiana Jones | 84 | 
+87 1984 1935 | Indiana Jones and the Temple of Doom
+85 1981 1936 | Raiders of the Lost Ark
+89 1989 1938 | Indiana Jones and the Last Crusade
+217 2008 1957 | Indiana Jones and the Kingdom of the Crystal Skull
+335977 2023 1969 | Indiana Jones and the Dial of Destiny
+= pirates | Pirates of the Caribbean | 295 | 
+22 2003 | Pirates of the Caribbean: The Curse of the Black Pearl
+58 2006 | Pirates of the Caribbean: Dead Man's Chest
+285 2007 | Pirates of the Caribbean: At World's End
+1865 2011 | Pirates of the Caribbean: On Stranger Tides
+166426 2017 | Pirates of the Caribbean: Dead Men Tell No Tales
+= x-men | X-Men | 748,453993,448150 | De films spreken elkaar tegen en hebben twee tijdlijnen. Dit is de volgorde van de jaren waarin ze spelen.
+49538 2011 1962 | X-Men: First Class
+127585 2014 1973 | X-Men: Days of Future Past
+2080 2009 | X-Men Origins: Wolverine
+246655 2016 1983 | X-Men: Apocalypse
+320288 2019 | Dark Phoenix
+36657 2000 | X-Men
+36658 2003 | X2
+36668 2006 | X-Men: The Last Stand
+76170 2013 | The Wolverine
+293660 2016 | Deadpool
+383498 2018 | Deadpool 2
+340102 2020 | The New Mutants
+263115 2017 2029 | Logan
+= apes | Planet of the Apes | 1709,173710 | De moderne reeks vertelt het ontstaan opnieuw en staat los van de klassieke films.
+61791 2011 Moderne reeks | Rise of the Planet of the Apes
+119450 2014 Moderne reeks | Dawn of the Planet of the Apes
+281338 2017 Moderne reeks | War for the Planet of the Apes
+653346 2024 Moderne reeks | Kingdom of the Planet of the Apes
+871 1968 Klassieke reeks | Planet of the Apes
+1685 1970 Klassieke reeks | Beneath the Planet of the Apes
+1687 1971 Klassieke reeks | Escape from the Planet of the Apes
+1688 1972 Klassieke reeks | Conquest of the Planet of the Apes
+1705 1973 Klassieke reeks | Battle for the Planet of the Apes
+= alien | Alien | 8091,135416 | 
+70981 2012 | Prometheus
+126889 2017 2104 | Alien: Covenant
+348 1979 | Alien
+945961 2024 | Alien: Romulus
+679 1986 | Aliens
+8077 1992 | Alien³
+8078 1997 | Alien Resurrection
+= predator | Predator | 399 | Van Predators is niet bekend wanneer het precies speelt.
+766507 2022 1719 | Prey
+106 1987 1987 | Predator
+169 1990 1997 | Predator 2
+34851 2010 | Predators
+346910 2018 | The Predator
+1242898 2025 | Predator: Badlands
+= terminator | Terminator | 528 | Latere delen negeren of herschrijven eerdere delen. Ze staan in volgorde van uitkomen.
+218 1984 | The Terminator
+280 1991 | Terminator 2: Judgment Day
+296 2003 | Terminator 3: Rise of the Machines
+534 2009 | Terminator Salvation
+87101 2015 | Terminator Genisys
+290859 2019 | Terminator: Dark Fate
+= hunger-games | The Hunger Games | 131635 | 
+695721 2023 | The Hunger Games: The Ballad of Songbirds & Snakes
+70160 2012 | The Hunger Games
+101299 2013 | The Hunger Games: Catching Fire
+131631 2014 | The Hunger Games: Mockingjay - Part 1
+131634 2015 | The Hunger Games: Mockingjay - Part 2
+= twilight | The Twilight Saga | 33514 | 
+8966 2008 | Twilight
+18239 2009 | The Twilight Saga: New Moon
+24021 2010 | The Twilight Saga: Eclipse
+50619 2011 | The Twilight Saga: Breaking Dawn - Part 1
+50620 2012 | The Twilight Saga: Breaking Dawn - Part 2
+= maze-runner | The Maze Runner | 295130 | 
+198663 2014 | The Maze Runner
+294254 2015 | Maze Runner: The Scorch Trials
+336843 2018 | Maze Runner: The Death Cure
+= divergent | Divergent | 283579 | 
+157350 2014 | Divergent
+262500 2015 | Insurgent
+262504 2016 | Allegiant
+= narnia | The Chronicles of Narnia | 420 | 
+411 2005 | The Chronicles of Narnia: The Lion, the Witch and the Wardrobe
+2454 2008 | The Chronicles of Narnia: Prince Caspian
+10140 2010 | The Chronicles of Narnia: The Voyage of the Dawn Treader
+= dark-knight | The Dark Knight | 263 | 
+272 2005 | Batman Begins
+155 2008 | The Dark Knight
+49026 2012 | The Dark Knight Rises
+= dc-extended | DC Extended Universe | 468552,573693,724848 | De onderlinge plek van de films uit 2022 en 2023 verschilt per bron.
+297762 2017 1918 | Wonder Woman
+464052 2020 1984 | Wonder Woman 1984
+49521 2013 | Man of Steel
+209112 2016 | Batman v Superman: Dawn of Justice
+297761 2016 | Suicide Squad
+141052 2017 | Justice League
+297802 2018 | Aquaman
+287947 2019 | Shazam!
+495764 2020 | Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)
+436969 2021 | The Suicide Squad
+436270 2022 | Black Adam
+594767 2023 | Shazam! Fury of the Gods
+298618 2023 | The Flash
+565770 2023 | Blue Beetle
+572802 2023 | Aquaman and the Lost Kingdom
+= spider-man | Spider-Man | 556 | 
+557 2002 | Spider-Man
+558 2004 | Spider-Man 2
+559 2007 | Spider-Man 3
+= spider-verse | Spider-Man: Spider-Verse | 573436 | 
+324857 2018 | Spider-Man: Into the Spider-Verse
+569094 2023 | Spider-Man: Across the Spider-Verse
+= rocky-creed | Rocky & Creed | 1575,553717 | 
+1366 1976 | Rocky
+1367 1979 | Rocky II
+1371 1982 | Rocky III
+1374 1985 | Rocky IV
+1375 1990 | Rocky V
+1246 2006 | Rocky Balboa
+312221 2015 | Creed
+480530 2018 | Creed II
+677179 2023 | Creed III
+= rambo | Rambo | 5039 | 
+1368 1982 | First Blood
+1369 1985 | Rambo: First Blood Part II
+1370 1988 | Rambo III
+7555 2008 | Rambo
+522938 2019 | Rambo: Last Blood
+= die-hard | Die Hard | 1570 | 
+562 1988 | Die Hard
+1573 1990 | Die Hard 2
+1572 1995 | Die Hard: With a Vengeance
+1571 2007 | Live Free or Die Hard
+47964 2013 | A Good Day to Die Hard
+= lethal-weapon | Lethal Weapon | 945 | 
+941 1987 | Lethal Weapon
+942 1989 | Lethal Weapon 2
+943 1992 | Lethal Weapon 3
+944 1998 | Lethal Weapon 4
+= bourne | Bourne | 31562 | 
+2501 2002 | The Bourne Identity
+2502 2004 | The Bourne Supremacy
+2503 2007 | The Bourne Ultimatum
+49040 2012 | The Bourne Legacy
+324668 2016 | Jason Bourne
+= john-wick | John Wick | 404609 | 
+245891 2014 | John Wick
+324552 2017 | John Wick: Chapter 2
+458156 2019 | John Wick: Chapter 3 - Parabellum
+541671 2025 | Ballerina
+603692 2023 | John Wick: Chapter 4
+= taken | Taken | 135483 | 
+8681 2008 | Taken
+82675 2012 | Taken 2
+260346 2014 | Taken 3
+= equalizer | The Equalizer | 523855 | 
+156022 2014 | The Equalizer
+345887 2018 | The Equalizer 2
+926393 2023 | The Equalizer 3
+= expendables | The Expendables | 126125 | 
+27578 2010 | The Expendables
+76163 2012 | The Expendables 2
+138103 2014 | The Expendables 3
+299054 2023 | Expend4bles
+= transformers | Transformers | 8650 | 
+424783 2018 1987 | Bumblebee
+667538 2023 1994 | Transformers: Rise of the Beasts
+1858 2007 | Transformers
+8373 2009 | Transformers: Revenge of the Fallen
+38356 2011 | Transformers: Dark of the Moon
+91314 2014 | Transformers: Age of Extinction
+335988 2017 | Transformers: The Last Knight
+= men-in-black | Men in Black | 86055 | 
+607 1997 | Men in Black
+608 2002 | Men in Black II
+41154 2012 | Men in Black 3
+479455 2019 | Men in Black: International
+= ghostbusters | Ghostbusters | 2980 | 
+620 1984 | Ghostbusters
+2978 1989 | Ghostbusters II
+425909 2021 | Ghostbusters: Afterlife
+967847 2024 | Ghostbusters: Frozen Empire
+= mad-max | Mad Max | 8945 | Furiosa gaat direct vooraf aan Fury Road.
+9659 1979 | Mad Max
+8810 1981 | Mad Max 2
+9355 1985 | Mad Max Beyond Thunderdome
+786892 2024 | Furiosa: A Mad Max Saga
+76341 2015 | Mad Max: Fury Road
+= blade-runner | Blade Runner | 422837 | 
+78 1982 2019 | Blade Runner
+335984 2017 2049 | Blade Runner 2049
+= tron | Tron | 63043 | 
+97 1982 | Tron
+20526 2010 | TRON: Legacy
+533533 2025 | TRON: Ares
+= avatar | Avatar | 87096 | 
+19995 2009 | Avatar
+76600 2022 | Avatar: The Way of Water
+83533 2025 | Avatar: Fire and Ash
+= dune | Dune | 726871 | 
+438631 2021 | Dune
+693134 2024 | Dune: Part Two
+= godfather | The Godfather | 230 | 
+238 1972 | The Godfather
+240 1974 | The Godfather Part II
+242 1990 | The Godfather Part III
+= oceans | Ocean's | 304 | 
+161 2001 | Ocean's Eleven
+163 2004 | Ocean's Twelve
+298 2007 | Ocean's Thirteen
+402900 2018 | Ocean's Eight
+= star-trek | Star Trek | 151,115570,115575 | Vanaf Star Trek (2009) volgt een nieuwe tijdlijn, na een ingreep in het verleden.
+152 1979 Oorspronkelijke tijdlijn | Star Trek: The Motion Picture
+154 1982 Oorspronkelijke tijdlijn | Star Trek II: The Wrath of Khan
+157 1984 Oorspronkelijke tijdlijn | Star Trek III: The Search for Spock
+168 1986 Oorspronkelijke tijdlijn | Star Trek IV: The Voyage Home
+172 1989 Oorspronkelijke tijdlijn | Star Trek V: The Final Frontier
+174 1991 Oorspronkelijke tijdlijn | Star Trek VI: The Undiscovered Country
+193 1994 Oorspronkelijke tijdlijn | Star Trek: Generations
+199 1996 Oorspronkelijke tijdlijn | Star Trek: First Contact
+200 1998 Oorspronkelijke tijdlijn | Star Trek: Insurrection
+201 2002 Oorspronkelijke tijdlijn | Star Trek: Nemesis
+13475 2009 Nieuwe tijdlijn | Star Trek
+54138 2013 Nieuwe tijdlijn | Star Trek Into Darkness
+188927 2016 Nieuwe tijdlijn | Star Trek Beyond
+= conjuring | The Conjuring Universe | 313086,402074,968080 | De proloog van Annabelle: Creation speelt eerder dan The Nun; het verhaal zelf erna.
+439079 2018 1952 | The Nun
+396422 2017 | Annabelle: Creation
+968051 2023 1956 | The Nun II
+250546 2014 | Annabelle
+138843 2013 1971 | The Conjuring
+521029 2019 | Annabelle Comes Home
+259693 2016 1977 | The Conjuring 2
+423108 2021 1981 | The Conjuring: The Devil Made Me Do It
+1038392 2025 1986 | The Conjuring: Last Rites
+= saw | Saw | 656 | Veel films hebben terugblikken. Saw X speelt tussen het eerste en tweede deel.
+176 2004 | Saw
+951491 2023 | Saw X
+215 2005 | Saw II
+214 2006 | Saw III
+663 2007 | Saw IV
+11917 2008 | Saw V
+22804 2009 | Saw VI
+41439 2010 | Saw 3D
+298250 2017 | Jigsaw
+602734 2021 | Spiral: From the Book of Saw
+= scream | Scream | 2602 | 
+4232 1996 | Scream
+4233 1997 | Scream 2
+4234 2000 | Scream 3
+41446 2011 | Scream 4
+646385 2022 | Scream
+934433 2023 | Scream VI
+= final-destination | Final Destination | 8864 | 
+55779 2011 | Final Destination 5
+9532 2000 | Final Destination
+9358 2003 | Final Destination 2
+9286 2006 | Final Destination 3
+19912 2009 | The Final Destination
+574475 2025 | Final Destination Bloodlines
+= insidious | Insidious | 228446 | 
+280092 2015 | Insidious: Chapter 3
+406563 2018 | Insidious: The Last Key
+49018 2010 | Insidious
+91586 2013 | Insidious: Chapter 2
+614479 2023 | Insidious: The Red Door
+= purge | The Purge | 256322 | 
+442249 2018 | The First Purge
+158015 2013 | The Purge
+238636 2014 | The Purge: Anarchy
+316727 2016 | The Purge: Election Year
+602223 2021 | The Forever Purge
+= resident-evil | Resident Evil | 17255 | 
+1576 2002 | Resident Evil
+1577 2004 | Resident Evil: Apocalypse
+7737 2007 | Resident Evil: Extinction
+35791 2010 | Resident Evil: Afterlife
+71679 2012 | Resident Evil: Retribution
+173897 2016 | Resident Evil: The Final Chapter
+= underworld | Underworld | 2326 | 
+12437 2009 | Underworld: Rise of the Lycans
+277 2003 | Underworld
+834 2006 | Underworld: Evolution
+52520 2012 | Underworld: Awakening
+346672 2016 | Underworld: Blood Wars
+= quiet-place | A Quiet Place | 521226 | 
+762441 2024 | A Quiet Place: Day One
+447332 2018 | A Quiet Place
+520763 2021 | A Quiet Place Part II
+= kingsman | Kingsman | 391860 | 
+476669 2021 | The King's Man
+207703 2014 | Kingsman: The Secret Service
+343668 2017 | Kingsman: The Golden Circle
+= monsterverse | Godzilla & Kong: MonsterVerse | 535313 | 
+293167 2017 1973 | Kong: Skull Island
+124905 2014 | Godzilla
+373571 2019 | Godzilla: King of the Monsters
+399566 2021 | Godzilla vs. Kong
+823464 2024 | Godzilla x Kong: The New Empire
+= hangover | The Hangover | 86119 | 
+18785 2009 | The Hangover
+45243 2011 | The Hangover Part II
+109439 2013 | The Hangover Part III
+= night-museum | Night at the Museum | 85943 | 
+1593 2006 | Night at the Museum
+18360 2009 | Night at the Museum: Battle of the Smithsonian
+181533 2014 | Night at the Museum: Secret of the Tomb
+= sonic | Sonic the Hedgehog | 720879 | 
+454626 2020 | Sonic the Hedgehog
+675353 2022 | Sonic the Hedgehog 2
+939243 2024 | Sonic the Hedgehog 3
+= karate-kid | The Karate Kid | 8580 | 
+1885 1984 | The Karate Kid
+8856 1986 | The Karate Kid Part II
+10495 1989 | The Karate Kid Part III
+11231 1994 | The Next Karate Kid
+= beverly-hills-cop | Beverly Hills Cop | 85861 | 
+90 1984 | Beverly Hills Cop
+96 1987 | Beverly Hills Cop II
+306 1994 | Beverly Hills Cop III
+280180 2024 | Beverly Hills Cop: Axel F
+= bad-boys | Bad Boys | 14890 | 
+9737 1995 | Bad Boys
+8961 2003 | Bad Boys II
+38700 2020 | Bad Boys for Life
+573435 2024 | Bad Boys: Ride or Die
+= mummy | The Mummy | 1733 | 
+564 1999 | The Mummy
+1734 2001 | The Mummy Returns
+1735 2008 | The Mummy: Tomb of the Dragon Emperor
+= riddick | Riddick | 2794 | 
+2787 2000 | Pitch Black
+2789 2004 | The Chronicles of Riddick
+87421 2013 | Riddick
+= knives-out | Knives Out | 722971 | 
+546554 2019 | Knives Out
+661374 2022 | Glass Onion
+812583 2025 | Wake Up Dead Man
+= toy-story | Toy Story | 10194 | 
+862 1995 | Toy Story
+863 1999 | Toy Story 2
+10193 2010 | Toy Story 3
+301528 2019 | Toy Story 4
+= shrek | Shrek | 2150 | 
+808 2001 | Shrek
+809 2004 | Shrek 2
+810 2007 | Shrek the Third
+10192 2010 | Shrek Forever After
+= despicable-me | Despicable Me & Minions | 86066,544669 | 
+211672 2015 | Minions
+438148 2022 | Minions: The Rise of Gru
+20352 2010 | Despicable Me
+93456 2013 | Despicable Me 2
+324852 2017 | Despicable Me 3
+519182 2024 | Despicable Me 4
+= ice-age | Ice Age | 8354 | 
+425 2002 | Ice Age
+950 2006 | Ice Age: The Meltdown
+8355 2009 | Ice Age: Dawn of the Dinosaurs
+57800 2012 | Ice Age: Continental Drift
+278154 2016 | Ice Age: Collision Course
+= madagascar | Madagascar | 14740 | 
+953 2005 | Madagascar
+10527 2008 | Madagascar: Escape 2 Africa
+80321 2012 | Madagascar 3: Europe's Most Wanted
+270946 2014 | Penguins of Madagascar
+= kung-fu-panda | Kung Fu Panda | 77816 | 
+9502 2008 | Kung Fu Panda
+49444 2011 | Kung Fu Panda 2
+140300 2016 | Kung Fu Panda 3
+1011985 2024 | Kung Fu Panda 4
+= dragon | How to Train Your Dragon | 89137 | 
+10191 2010 | How to Train Your Dragon
+82702 2014 | How to Train Your Dragon 2
+166428 2019 | How to Train Your Dragon: The Hidden World
+= cars | Cars | 87118 | 
+920 2006 | Cars
+49013 2011 | Cars 2
+260514 2017 | Cars 3
+= incredibles | The Incredibles | 468222 | 
+9806 2004 | The Incredibles
+260513 2018 | Incredibles 2
+= frozen | Frozen | 386382 | 
+109445 2013 | Frozen
+330457 2019 | Frozen II
+= nemo | Finding Nemo | 137697 | 
+12 2003 | Finding Nemo
+127380 2016 | Finding Dory
+= monsters-inc | Monsters, Inc. | 137696 | 
+62211 2013 | Monsters University
+585 2001 | Monsters, Inc.
+= hotel-transylvania | Hotel Transylvania | 185103 | 
+76492 2012 | Hotel Transylvania
+159824 2015 | Hotel Transylvania 2
+400155 2018 | Hotel Transylvania 3: Summer Vacation
+585083 2022 | Hotel Transylvania: Transformania

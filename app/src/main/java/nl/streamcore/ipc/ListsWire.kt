@@ -24,12 +24,18 @@ object ListsWire{
     const val SERVICES=18
     /** Seasons and episodes of one known series, with their release dates. */
     const val EPISODES=19
+    /** The film series that contains one known title, or one series by its reference: contents and, if known, story order. */
+    const val SERIES=20
+    /** References of well-known film series, best known first. Contents are asked for one by one with SERIES. */
+    const val SERIES_INDEX=21
     const val MAX_SERVICES=20
     const val MAX_SEASONS=60
     const val MAX_EPISODES=2000
     const val FEATURES="features"
     const val FEATURE="lists.v1"
     const val FEATURE_EPISODES="episodes.v1"
+    const val FEATURE_SERIES="series.v1"
+    const val MAX_SERIES=200
     const val MAX_JSON=200*1024
     const val MAX_SOURCES=12
     const val MAX_LISTS=40
@@ -75,6 +81,22 @@ data class ExternalEpisode(val season:Int,val number:Int,val title:String="",val
 data class ExternalSchedule(val ended:Boolean,val complete:Boolean,val episodes:List<ExternalEpisode>){
     fun valid()=episodes.size<=ListsWire.MAX_EPISODES && episodes.all{it.valid()} && episodes.distinctBy{it.season to it.number}.size==episodes.size &&
         episodes.distinctBy{it.season}.size<=ListsWire.MAX_SEASONS
+}
+data class ExternalSeriesRef(val id:String,val title:String){
+    fun valid()=ListsWire.validRef(id) && id.length<=80 && title.isNotBlank() && ListsWire.validText(title,160)
+}
+/** One place in the story order. [label] says when or in which branch it plays, only if that is certain. */
+data class ExternalMoment(val externalId:String,val label:String="")
+/**
+ * A film series. [items] are in order of release. [timeline] is the order of the story and may be empty (unknown)
+ * or leave out titles that have no known place. [complete] is false when the source did not answer for everything.
+ */
+data class ExternalSeries(val id:String,val title:String,val description:String,val items:List<ExternalListItem>,val timeline:List<ExternalMoment>,
+    val note:String="",val complete:Boolean=true,val attribution:String=""){
+    fun valid()=ExternalSeriesRef(id,title).valid() && ListsWire.validText(description,600) && ListsWire.validText(note,300) && ListsWire.validText(attribution,300) &&
+        items.size in 1..ListsWire.MAX_ITEMS && items.all{it.valid() && it.kind=="MOVIE"} && items.distinctBy{it.namespace to it.externalId}.size==items.size &&
+        items.distinctBy{it.namespace}.size==1 && timeline.distinctBy{it.externalId}.size==timeline.size &&
+        timeline.all{t->ListsWire.validText(t.label,40) && items.any{it.externalId==t.externalId}}
 }
 data class ExternalListPage(val items:List<ExternalListItem>,val page:Int,val pages:Int,val total:Int)
 
@@ -153,6 +175,25 @@ object ListsCodec{
             (0 until rows.length()).map{i->val e=rows.getJSONArray(i);require(e.length()==3);ExternalEpisode(s.getInt("season"),e.getInt(0),e.getString(2),e.getString(1).ifBlank{null})}
         }.flatten()
         return ExternalSchedule(o.getBoolean("ended"),o.getBoolean("complete"),episodes).also{require(it.valid())}
+    }
+    fun seriesIndex(rows:List<ExternalSeriesRef>):String{
+        require(rows.size<=ListsWire.MAX_SERIES && rows.all{it.valid()} && rows.distinctBy{it.id}.size==rows.size)
+        return check(JSONArray(rows.map{JSONObject().put("id",it.id).put("title",it.title)}).toString())
+    }
+    fun seriesIndex(raw:String):List<ExternalSeriesRef> = JSONArray(check(raw)).rows(ListsWire.MAX_SERIES){o->
+        o.only("id","title");ExternalSeriesRef(o.getString("id"),o.getString("title")).also{require(it.valid())}
+    }.also{require(it.distinctBy{s->s.id}.size==it.size)}
+    fun series(s:ExternalSeries):String{
+        require(s.valid())
+        return check(JSONObject().put("id",s.id).put("title",s.title).put("description",s.description).put("items",JSONArray(s.items.map(::item)))
+            .put("timeline",JSONArray(s.timeline.map{JSONObject().put("externalId",it.externalId).put("label",it.label)})).put("note",s.note)
+            .put("complete",s.complete).put("attribution",s.attribution).toString())
+    }
+    fun series(raw:String):ExternalSeries{
+        val o=JSONObject(check(raw)).only("id","title","description","items","timeline","note","complete","attribution")
+        return ExternalSeries(o.getString("id"),o.getString("title"),o.getString("description"),o.getJSONArray("items").rows(ListsWire.MAX_ITEMS,::item),
+            o.getJSONArray("timeline").rows(ListsWire.MAX_ITEMS){t->t.only("externalId","label");ExternalMoment(t.getString("externalId"),t.getString("label"))},
+            o.getString("note"),o.getBoolean("complete"),o.getString("attribution")).also{require(it.valid())}
     }
     private fun validate(p:ExternalListPage){
         require(p.items.size<=ListsWire.MAX_ITEMS && p.pages in 0..ListsWire.MAX_PAGES && p.page in 1..ListsWire.MAX_PAGES && p.total in 0..1_000_000)

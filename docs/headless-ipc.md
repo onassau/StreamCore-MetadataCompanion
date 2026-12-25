@@ -30,11 +30,11 @@ Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation 
 
 ## Lists operations `lists.v1` (Companion v0.2.0-alpha)
 
-Operations 12–18 (`ListsWire`) use the existing metadata pairing and token. They have their own bounded queue and cancellation, and share the request guard with metadata lookups.
+Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. They have their own bounded queue and cancellation, and share the request guard with metadata lookups.
 
 | what | Operation | Request fields | Response payload |
 | --- | --- | --- | --- |
-| 12 | STATUS | language | `features` with `lists.v1` and `episodes.v1`; sources with filters and attribution |
+| 12 | STATUS | language | `features` with `lists.v1`, `episodes.v1` and `series.v1`; sources with filters and attribution |
 | 13 | BROWSE | source, query, options, language | at most 40 lists |
 | 14 | GET | source, list, language | the current definition of one list |
 | 15 | ITEMS | source, list, page, language | at most 100 titles per page, 50 pages |
@@ -42,6 +42,8 @@ Operations 12–18 (`ListsWire`) use the existing metadata pairing and token. Th
 | 17 | CANCEL | target request UUID | none |
 | 18 | SERVICES | kind, title identifier, language | names of streaming services and their attribution |
 | 19 | EPISODES (`episodes.v1`, v0.3.0-alpha) | namespace, series identifier, language | `schedule`: ended, complete, seasons with number, release date and title per episode |
+| 20 | SERIES (`series.v1`, v0.5.0-alpha) | list (series id) **or** namespace and externalId; language | `series`: films in order of release, story order, note, complete, attribution. Absent when the film is in no series |
+| 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first |
 
 Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 

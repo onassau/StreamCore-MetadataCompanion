@@ -130,7 +130,7 @@ class MetadataLookupService:Service(){
             if(b.getInt("version",-1)!=W.VERSION){respond(r,Result(W.INCOMPATIBLE));return}
             if(r.op in setOf(W.EXTRAS_STATUS,X.SEARCH,X.OPEN,X.RELEASE)){receiveExtras(r);return}
             if(!pairing.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
-            if(r.op in L.STATUS..L.EPISODES){receiveLists(r);return}
+            if(r.op in L.STATUS..L.SERIES_INDEX){receiveLists(r);return}
             if(r.op==W.CANCEL){
                 if(active?.let{it.uid==r.uid && it.reply.binder==reply.binder && it.id==b.getString("target")}==true){
                     cancelled=true;api.cancel();artwork.cancel();cancelImages()
@@ -221,17 +221,22 @@ class MetadataLookupService:Service(){
             return
         }
         if(!language.matches(Regex("[a-z]{2}(-[A-Z]{2})?")) || r.op in L.BROWSE..L.ITEMS && !L.sourceId.matches(source) || r.op in setOf(L.GET,L.ITEMS,L.SERVICES,L.EPISODES) && !L.validRef(list) || r.op==L.EPISODES && b.getString("namespace")!=ExternalLists.NAMESPACE){respond(r,Result(W.INVALID));return}
+        // One series is asked for by its reference or by a title that this extension identified, never both.
+        val external=b.getString("externalId").orEmpty()
+        if(r.op==L.SERIES && !(external.isEmpty() && L.validRef(list) || list.isEmpty() && L.validRef(external) && b.getString("namespace")==ExternalLists.NAMESPACE)){respond(r,Result(W.INVALID));return}
         val query=b.getString("query").orEmpty();val options=runCatching{ListsCodec.options(b.getString("options") ?: "{}")}.getOrNull()
         if(!L.validText(query,L.MAX_QUERY) || options==null){respond(r,Result(W.INVALID));return}
         val page=b.getInt("page",1)
         startLists(r,listsWorker){
             val token=(if(configured())credentials.read() else null) ?: return@startLists Result(W.SETUP_REQUIRED)
             when(r.op){
-                L.STATUS->listResult(lists.sources(language,token)){putString(L.FEATURES,L.FEATURE+","+L.FEATURE_EPISODES);putString("sources",ListsCodec.sources(it))}
+                L.STATUS->listResult(lists.sources(language,token)){putString(L.FEATURES,L.FEATURE+","+L.FEATURE_EPISODES+","+L.FEATURE_SERIES);putString("sources",ListsCodec.sources(it))}
                 L.BROWSE->listResult(lists.browse(source,query,options,language,token)){putString("lists",ListsCodec.lists(it))}
                 L.GET->listResult(lists.get(source,list,language,token)){putString("lists",ListsCodec.lists(listOf(it)))}
                 L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it));putString("attribution",ExternalLists.SERVICES_NOTICE)}
                 L.EPISODES->listResult(lists.episodes(list,language,token)){putString("schedule",ListsCodec.schedule(it))}
+                L.SERIES_INDEX->listResult(lists.seriesIndex()){putString("index",ListsCodec.seriesIndex(it))}
+                L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
                 else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
             }
         }

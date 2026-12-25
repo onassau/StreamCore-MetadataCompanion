@@ -26,7 +26,7 @@ internal sealed interface ListOutcome<out T>{
  * Translates official TMDB endpoints to the generic list contract. TMDB has no search over all public lists, so
  * lists are opened by ID or address, or found through a title that they contain. No website is read.
  */
-internal class ExternalLists(private val api:TmdbClient,private val names:ListNames,private val today:()->LocalDate={LocalDate.now()}){
+internal class ExternalLists(private val api:TmdbClient,private val names:ListNames,private val known:FilmSeries=FilmSeries.bundled,private val today:()->LocalDate={LocalDate.now()}){
     private class Stop(val outcome:ApiOutcome):Exception()
     private class Bad:Exception()
     private fun <T> guard(block:()->T):ListOutcome<T> =try{ListOutcome.Data(block())}
@@ -201,6 +201,62 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         // Titles of very long series would not fit; numbers and dates matter more.
         ExternalSchedule(series.optString("status") in setOf("Ended","Canceled"),complete && kept.size==all.size,if(kept.size>1000)kept.map{it.copy(title="")} else kept)
     }
+    /** Which series exist is bundled knowledge; no request is needed for it. */
+    fun seriesIndex():ListOutcome<List<ExternalSeriesRef>> =guard{known.all.map{ExternalSeriesRef(FEATURED+it.key,it.title)}}
+    /** The series of one film: a known one, otherwise the collection that TMDB itself names. Null when there is none. */
+    fun seriesOf(movie:String,language:String,token:String):ListOutcome<ExternalSeries?> =guard{
+        val id=number(movie)
+        known.ofFilm(id)?.let{return@guard featured(it,language,token)}
+        val stored=names.read("member:$id") ?: (belongs(call(3,"movie/$id",mapOf("language" to language),token)) ?: "0").also{names.save("member:$id",it)}
+        if(stored=="0")null else collection(stored,language,token)
+    }
+    fun series(id:String,language:String,token:String):ListOutcome<ExternalSeries?> =guard{
+        when{
+            id.startsWith(FEATURED)->featured(known.byKey(id.removePrefix(FEATURED)) ?: throw Bad(),language,token)
+            id.startsWith(SINGLE)->collection(number(id.removePrefix(SINGLE)),language,token)
+            else->throw Bad()
+        }
+    }
+    private fun belongs(o:JSONObject)=o.optJSONObject("belongs_to_collection")?.let(::id)
+    /** Announced films without a date have no place in a series yet. */
+    private fun parts(o:JSONObject)=o.rows("parts",ListsWire.MAX_ITEMS).filter{it.optString("release_date").matches(day)}
+    private fun collection(id:String,language:String,token:String):ExternalSeries?{
+        val o=call(3,"collection/$id",mapOf("language" to language),token)
+        val items=map(parts(o).sortedBy{it.optString("release_date")},"MOVIE",language,token)
+        if(items.size<2)return null
+        return ExternalSeries(SINGLE+id,clean(o.optString("name"),160) ?: return null,clean(o.optString("overview"),400).orEmpty(),items,emptyList(),attribution=NOTICE)
+    }
+    /**
+     * One franchise can span several TMDB collections, and spin-offs are often in none. Collection and film numbers are
+     * only used when the answer confirms them: a collection must contain a known film, a film must have the known year.
+     */
+    private fun featured(s:FilmSeries.Series,language:String,token:String):ExternalSeries?{
+        val wanted=s.films.associateBy{it.id};val found=LinkedHashMap<String,JSONObject>();val read=HashSet<String>()
+        var complete=true;var text=""
+        fun ask(path:String):JSONObject?=when(val r=api.read(3,path.split('/'),mapOf("language" to language),token)){
+            is ApiOutcome.Data->r.json;ApiOutcome.Failed->{complete=false;null};else->throw Stop(r)}
+        fun take(id:String,all:Boolean){
+            if(!read.add(id))return
+            val o=ask("collection/$id") ?: return
+            val rows=parts(o);if(rows.none{id(it) in wanted})return
+            if(text.isEmpty())text=o.optString("overview")
+            // Newer films of the same collection belong here too, before this app knows them.
+            for(r in rows)id(r)?.let{if(all || it in wanted)found.putIfAbsent(it,r)}
+        }
+        s.collections.forEach{take(it,true)}
+        for(film in s.films){
+            if(film.id in found)continue
+            val o=ask("movie/${film.id}") ?: continue
+            if(o.optString("release_date").take(4).toIntOrNull()?.let{kotlin.math.abs(it-film.year)<=1}!=true)continue
+            found[film.id]=o.put("genre_ids",JSONArray(o.rows("genres",20).map{it.optInt("id")}))
+            belongs(o)?.let{take(it,false)}
+        }
+        if(found.isEmpty())throw Stop(ApiOutcome.Failed)
+        val items=map(found.values.sortedBy{it.optString("release_date")}.take(ListsWire.MAX_ITEMS),"MOVIE",language,token)
+        if(items.size<2)return null
+        val present=items.map{it.externalId}.toSet()
+        return ExternalSeries(FEATURED+s.key,s.title,clean(text,400).orEmpty(),items,s.films.filter{it.id in present}.map{ExternalMoment(it.id,it.label)},s.note,complete,NOTICE)
+    }
     private fun relation(id:String)=id.split('.').takeIf{p->p.size==3 && p[0] in setOf("recommendations","similar") && p[1] in setOf("movie","tv") || p.size==2 && p[0]=="person"}?.also{number(it.last())} ?: throw Bad()
     private fun related(id:String,o:JSONObject):ExternalListInfo?{
         val name=clean(o.optString("title").ifBlank{o.optString("name")},120) ?: return null
@@ -298,6 +354,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         const val TITLES="titles"
         const val RELATED="related"
         const val NAMESPACE="TMDB"
+        private const val FEATURED="f."
+        private const val SINGLE="c."
         const val DYNAMIC_PAGES=10
         private const val SEASON_BATCH=60
         private const val MAX_BATCHES=25
