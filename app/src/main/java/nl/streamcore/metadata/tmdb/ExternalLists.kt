@@ -256,6 +256,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         const val NAMESPACE="TMDB"
         const val DYNAMIC_PAGES=10
         const val NOTICE="Bron: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+        const val SERVICES_NOTICE="Streaminggegevens: JustWatch, via TMDB."
         private val periods=linkedMapOf("recent" to "Afgelopen twee jaar","2020" to "Jaren 20","2010" to "Jaren 10","2000" to "Jaren 00","1990" to "Jaren 90","1980" to "Jaren 80","1970" to "Jaren 70","classic" to "Voor 1970")
         private val sorts=linkedMapOf("popular" to "Populair","rating" to "Best beoordeeld","new" to "Nieuwste eerst")
         private val both=setOf("MOVIE","SERIES")

@@ -230,7 +230,7 @@ class MetadataLookupService:Service(){
                 L.STATUS->listResult(lists.sources(language,token)){putString(L.FEATURES,L.FEATURE);putString("sources",ListsCodec.sources(it))}
                 L.BROWSE->listResult(lists.browse(source,query,options,language,token)){putString("lists",ListsCodec.lists(it))}
                 L.GET->listResult(lists.get(source,list,language,token)){putString("lists",ListsCodec.lists(listOf(it)))}
-                L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it))}
+                L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it));putString("attribution",ExternalLists.SERVICES_NOTICE)}
                 else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
             }
         }
