@@ -238,25 +238,34 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
 @Composable private fun Sources(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Text(t("Digital Digest en Internet Archive: zoeken gebeurt op dit toestel in een opgehaalde lijst; de bron ziet niet waarnaar je zoekt. Bij ophalen en afspelen ziet de bron wel je IP-adres en de gekozen trailer, tenzij je een proxy gebruikt. Beschikbaarheid en rechten verschillen per bron.",
         "Digital Digest and Internet Archive: searches run on this device in a downloaded list; the source cannot see what you look for. When fetching the list or playing, the source does see your IP address and the chosen trailer, unless you use a proxy. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
-    s.sources.forEach{(source,enabled)->
-        Panel{
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Column(Modifier.weight(1f)){
-                    Text(source.label,style=MaterialTheme.typography.titleMedium)
-                    Text(when(source.id){
-                        "digital-digest"->t("PeerTube · recente releases","PeerTube · recent releases")
-                        "internet-archive"->t("Archiefcollecties · klassieke trailers","Archive collections · classic trailers")
-                        "youtube"->t("Grootste aanbod. Alleen de videogegevens: geen YouTube-speler, account, cookies, advertenties of scripts. YouTube ziet wel je IP-adres en welke trailer je afspeelt. Met gekoppelde metadata hoeft het niet te zoeken; anders ziet het ook de titel. Dit is geen officiële YouTube-app: YouTube kan weigeren of de voorwaarden kunnen dit gebruik uitsluiten.",
-                            "Largest choice. Video data only: no YouTube player, account, cookies, advertisements or scripts. YouTube does see your IP address and which trailer you play. With metadata paired no search is needed; otherwise it also sees the title. This is not an official YouTube app: YouTube may refuse, and its terms may not allow this use.")
-                        else->source.description
-                    },style=MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy)
-            }
-            Action(if(source.id=="youtube")t("Bron testen","Test source") else t("Bron testen en lijst ophalen","Test source and fetch list"),!busy && enabled){a.testSource(source.id)}
-        }
+    s.sources.filter{!it.first.external}.forEach{(source,enabled)->
+        SourcePanel(source,enabled,when(source.id){
+            "digital-digest"->t("PeerTube · recente releases","PeerTube · recent releases")
+            "internet-archive"->t("Archiefcollecties · klassieke trailers","Archive collections · classic trailers")
+            else->source.description
+        },t("Bron testen en lijst ophalen","Test source and fetch list"),busy,a)
+    }
+    Text(t("Openen buiten StreamCore","Open outside StreamCore"),style=MaterialTheme.typography.titleMedium)
+    Text(t("Deze trailers openen in de app van de dienst als je die hebt, en anders in je browser. Daar gelden de voorwaarden, advertenties en volgsystemen van die dienst. StreamCore en deze app volgen niets en maken zelf geen verbinding met de dienst. Staat dit uit, dan toont StreamCore deze trailers niet.",
+        "These trailers open in the service's own app if you have it, and otherwise in your browser. The terms, advertisements and tracking of that service apply there. StreamCore and this app track nothing and never connect to the service themselves. When this is off, StreamCore does not show these trailers."),style=MaterialTheme.typography.bodySmall)
+    s.sources.filter{it.first.external}.forEach{(source,enabled)->
+        SourcePanel(source,enabled,t("Grootste aanbod. Vereist gekoppelde metadata: die noemt de trailers van een titel. Het linkformaat komt van Wikidata. De proxy hieronder geldt niet voor wat je buiten StreamCore opent.",
+            "Largest choice. Requires paired metadata, which names the trailers of a title. The link format comes from Wikidata. The proxy below does not apply to what you open outside StreamCore."),
+            t("Links testen","Test links"),busy,a)
     }
     Route(s,t,busy,a)
+}
+@Composable private fun SourcePanel(source:TrailerSources.Source,enabled:Boolean,detail:String,test:String,busy:Boolean,a:CompanionActions){
+    Panel{
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f)){
+                Text(source.label,style=MaterialTheme.typography.titleMedium)
+                Text(detail,style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy,modifier=Modifier.testTag("source-"+source.id))
+        }
+        Action(test,!busy && enabled){a.testSource(source.id)}
+    }
 }
 @Composable private fun Route(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     val (enabled,savedHost,savedPort)=s.route

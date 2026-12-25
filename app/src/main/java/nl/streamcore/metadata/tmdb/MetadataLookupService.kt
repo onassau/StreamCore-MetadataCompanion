@@ -275,10 +275,11 @@ class MetadataLookupService:Service(){
         val trailers=TrailerSources(this)
         if(!trailers.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
         val client=r.reply.binder
+        val links=X.FEATURE_LINK in r.data.getString(X.FEATURES).orEmpty().split(",")
         when(r.op){
             W.EXTRAS_STATUS->respond(r,Result(W.OK,Bundle().apply{
-                putString("extrasVersion","1");putString(X.FEATURES,X.FEATURE_STREAM)
-                putString("providers",ExtrasProviderCodec.encode(trailers.descriptors()))
+                putString("extrasVersion","1");putString(X.FEATURES,X.FEATURE_STREAM+","+X.FEATURE_LINK)
+                putString("providers",ExtrasProviderCodec.encode(trailers.descriptors(links)))
             }))
             X.RELEASE->{releaseExtras(client);respond(r,Result(W.OK))}
             X.SEARCH->{
@@ -289,7 +290,7 @@ class MetadataLookupService:Service(){
                 val metadata=pairing.authorized(r.uid)
                 startExtras(r){
                     val names=if(external!=null && metadata)aliases(q,external) else emptyList()
-                    Result(W.OK,Bundle().apply{putString("result",ExtrasResultCodec.encode(extras.search(q.copy(titles=(titles+names).distinct())){if(external!=null && metadata)listed(q,external) else null}))})
+                    Result(W.OK,Bundle().apply{putString("result",ExtrasResultCodec.encode(extras.search(q.copy(titles=(titles+names).distinct()),links){if(external!=null && metadata)listed(q,external) else null}))})
                 }
             }
             X.OPEN->{
@@ -297,7 +298,8 @@ class MetadataLookupService:Service(){
                 val host=trailers.pairedName()
                 if(!W.validId(ref) || host==null){respond(r,Result(W.INVALID));return}
                 startExtras(r){
-                    val stream=extras.open(ref!!,host,client)
+                    extras.external(ref!!)?.let{return@startExtras Result(W.OK,Bundle().apply{putParcelable(X.LINK,it)})}
+                    val stream=extras.open(ref,host,client)
                     if(stream==null)Result(W.EXPIRED) else Result(W.OK,Bundle().apply{putString("uri",stream.uri.toString());putString("mime",stream.mime)})
                 }
             }
@@ -341,12 +343,12 @@ class MetadataLookupService:Service(){
         return keys.map{data.optString(it,"").trim().take(200)}.filter{it.isNotBlank() && it!="null"}.distinct().also{store.save(q.kind,id,it)}
     }
     private val listedVideos=object:LinkedHashMap<String,org.json.JSONArray>(){override fun removeEldestEntry(e:MutableMap.MutableEntry<String,org.json.JSONArray>?)=size>60}
-    /** The exact videos of a recognized title, so the video service is not asked to search. In memory only. */
+    /** The exact videos of a recognized title, as the metadata service lists them. In memory only; a failure is not "no videos". */
     private fun listed(q:TrailerQuery,id:String):org.json.JSONArray?{
         synchronized(listedVideos){listedVideos[q.kind+id]}?.let{return it}
         val token=(if(configured())credentials.read() else null) ?: return null
         val languages=listOf(q.language.take(2),"en","null").distinct().joinToString(",")
-        val data=(extrasApi.read(3,listOf(if(q.kind=="MOVIE")"movie" else "tv",id,"videos"),mapOf("include_video_language" to languages),token) as? ApiOutcome.Data)?.json ?: return null
+        val data=(extrasApi.read(3,listOf(if(q.kind=="MOVIE")"movie" else "tv",id,"videos"),mapOf("include_video_language" to languages),token) as? ApiOutcome.Data)?.json ?: error("Unavailable")
         return data.optJSONArray("results")?.also{synchronized(listedVideos){listedVideos[q.kind+id]=it}}
     }
     private fun watch(binder:IBinder){

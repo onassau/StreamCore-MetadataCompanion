@@ -128,16 +128,15 @@ class LookupActivity:ComponentActivity(){
         }
     }
     private fun testSource(id:String){
-        val provider=TrailerSources.providers.first{it.id==id}
-        if(provider is SearchProvider){
-            work(tr("Bron testen…","Testing source…"),{runCatching{trailers.check(provider)}.getOrDefault(false)}){ok->
+        TrailerSources.links.firstOrNull{it.id==id}?.let{source->
+            work(tr("Linkformaat ophalen…","Fetching link format…"),{runCatching{trailers.checkLinks(source)}.isSuccess}){ok->
                 refresh()
-                message(if(ok)tr("Bron werkt: een testtrailer kan worden afgespeeld.","Source works: a test trailer can be played.")
-                    else tr("De bron weigert of is niet bereikbaar. Controleer internet, VPN of proxy.","The source refuses or is unavailable. Check internet, VPN or proxy."))
+                message(if(ok)tr("Links werken. Trailers van deze dienst openen buiten StreamCore.","Links work. Trailers of this service open outside StreamCore.")
+                    else tr("Linkformaat niet opgehaald. Controleer internet of de proxy.","Link format not fetched. Check internet or the proxy."))
             }
             return
         }
-        provider as IndexedProvider
+        val provider=TrailerSources.providers.first{it.id==id}
         work(tr("Trailerlijst ophalen…","Fetching trailer list…"),{runCatching{trailers.index(provider,true).size}.getOrNull()}){count->
             refresh()
             message(if(count!=null)tr("Bron werkt: ","Source works: ")+count+tr(" trailers in de lokale lijst."," trailers in the local list.")

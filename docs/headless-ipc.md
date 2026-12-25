@@ -26,7 +26,7 @@ No source name/ID, playback URL, history, credentials or catalog dump crosses IP
 
 ## Optional extras operations (Companion v0.1.8-alpha)
 
-Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link: OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
+Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link. Since v0.5.0-alpha a host that names `link.v1` in STATUS and SEARCH also receives results marked `external`, if the user enabled them; OPEN then returns an opaque, immutable PendingIntent in `link`. STATUS lists enabled sources only. For all other results OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
 
 ## Lists operations `lists.v1` (Companion v0.2.0-alpha)
 
