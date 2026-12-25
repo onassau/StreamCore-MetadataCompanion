@@ -34,13 +34,14 @@ Operations 12–18 (`ListsWire`) use the existing metadata pairing and token. Th
 
 | what | Operation | Request fields | Response payload |
 | --- | --- | --- | --- |
-| 12 | STATUS | language | `features` with `lists.v1`; sources with filters and attribution |
+| 12 | STATUS | language | `features` with `lists.v1` and `episodes.v1`; sources with filters and attribution |
 | 13 | BROWSE | source, query, options, language | at most 40 lists |
 | 14 | GET | source, list, language | the current definition of one list |
 | 15 | ITEMS | source, list, page, language | at most 100 titles per page, 50 pages |
 | 16 | ARTWORK | up to 6 artwork keys, landscape, large | bounded images |
 | 17 | CANCEL | target request UUID | none |
 | 18 | SERVICES | kind, title identifier, language | names of streaming services and their attribution |
+| 19 | EPISODES (`episodes.v1`, v0.3.0-alpha) | namespace, series identifier, language | `schedule`: ended, complete, seasons with number, release date and title per episode |
 
 Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 
