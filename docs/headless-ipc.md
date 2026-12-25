@@ -28,6 +28,22 @@ No source name/ID, playback URL, history, credentials or catalog dump crosses IP
 
 Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link: OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
 
+## Lists operations `lists.v1` (Companion v0.2.0-alpha)
+
+Operations 12–18 (`ListsWire`) use the existing metadata pairing and token. They have their own bounded queue and cancellation, and share the request guard with metadata lookups.
+
+| what | Operation | Request fields | Response payload |
+| --- | --- | --- | --- |
+| 12 | STATUS | language | `features` with `lists.v1`; sources with filters and attribution |
+| 13 | BROWSE | source, query, options, language | at most 40 lists |
+| 14 | GET | source, list, language | the current definition of one list |
+| 15 | ITEMS | source, list, page, language | at most 100 titles per page, 50 pages |
+| 16 | ARTWORK | up to 6 artwork keys, landscape, large | bounded images |
+| 17 | CANCEL | target request UUID | none |
+| 18 | SERVICES | kind, title identifier, language | names of streaming services and their attribution |
+
+Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
+
 ## Test evidence and next gates
 
 Existing v1 fallback unchanged. Unit/MockWebServer fixtures remain synthetic. New instrumentation tests validate candidate payload bounds and correlation, discover the separately installed actual companion, check wrong pin, and assert unpaired STATUS and SEARCH are rejected. CI checks identical wire and signer helper source files in both APKs, builds/install companion for IPC-relevant emulator runs and runs the existing regression suite. This negative cross-APK test does not prove a successful authorized live search. Positive paired live UAT, process-death/cancellation scenarios, synthetic authorized end-to-end fixture and latency measurements remain required. Core neutrality and optimized release gates run at the version boundary. No new dependency or database migration.
