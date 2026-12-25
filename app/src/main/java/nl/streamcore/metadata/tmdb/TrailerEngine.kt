@@ -66,7 +66,7 @@ internal class TrailerEngine(private val context:Context){
     fun cancel(){generation++;http?.cancel()}
 
     /** Stale data is kept when a refresh fails. A full rebuild every two weeks drops removed videos. */
-    fun index(provider:TrailerProvider,force:Boolean=false):List<TrailerEntry>{
+    fun index(provider:IndexedProvider,force:Boolean=false):List<TrailerEntry>{
         val now=System.currentTimeMillis()
         val old=memory[provider.id] ?: store.read(provider.id)?.also{memory[provider.id]=it}
         if(!force && old!=null && now-old.fetched in 0 until DAY)return old.entries
@@ -85,10 +85,24 @@ internal class TrailerEngine(private val context:Context){
             old?.entries ?: throw e
         }
     }
-    fun search(q:TrailerQuery):ExtrasResult{
+    /** Finds and opens one freely licensed film, so the test says whether playing works from here. */
+    fun check(provider:SearchProvider):Boolean{
+        val route=sources.route()
+        val lookup=TrailerHttp(route).also{http=it}
+        val entry=provider.search(lookup,TrailerQuery(listOf("Sintel"),"MOVIE",2010,"en"),1).firstOrNull()?.entry ?: TrailerEntry(provider.id,"eRsGyueVLvQ","Sintel")
+        val media=provider.resolve(lookup,entry)
+        RangeReader(TrailerHttp(route,agent=provider.agent).also{http=it},media.url,provider::allowed).close()
+        return true
+    }
+    /** [known]: videos that the metadata service lists for this title, only requested for a source that uses them. */
+    fun search(q:TrailerQuery,known:()->JSONArray?={null}):ExtrasResult{
         val outcomes=linkedMapOf<String,String>()
         val found=TrailerSources.providers.filter{sources.enabled(it.id)}.flatMap{p->
-            val matches=runCatching{findTrailers(q,index(p),ExtrasWire.MAX_VIDEOS/2)}.getOrNull()
+            val matches=runCatching{when(p){
+                is IndexedProvider->findTrailers(q,index(p),ExtrasWire.MAX_VIDEOS/2)
+                is SearchProvider->listed(p,q,known()).ifEmpty{p.search(TrailerHttp(sources.route()).also{http=it},q,ExtrasWire.MAX_VIDEOS/2)}
+                else->emptyList()
+            }}.getOrNull()
             outcomes[p.id]=when{matches==null->"failed";matches.isEmpty()->"none";else->"ok"}
             matches.orEmpty()
         }.take(ExtrasWire.MAX_VIDEOS)
@@ -98,6 +112,10 @@ internal class TrailerEngine(private val context:Context){
             ExtrasVideo(ref,m.entry.source,m.entry.name,m.type,m.entry.language,m.season,m.entry.seconds)
         },outcomes)
     }
+    private fun listed(p:SearchProvider,q:TrailerQuery,rows:JSONArray?):List<TrailerMatch>{
+        val own=q.language.take(2)
+        return rows?.let(p::known).orEmpty().filter{it.entry.language in setOf(null,"en",own)}.sortedBy{if(it.entry.language==own)0 else 1}.take(ExtrasWire.MAX_VIDEOS/2)
+    }
     data class Stream(val uri:Uri,val mime:String)
     fun open(ref:String,host:String,owner:Any):Stream?{
         val entry=synchronized(refs){refs[ref]} ?: return null
@@ -106,33 +124,54 @@ internal class TrailerEngine(private val context:Context){
         val route=sources.route()
         val lookup=TrailerHttp(route).also{http=it}
         val media=provider.resolve(lookup,entry)
+        media.tracks?.let{(video,audio)->return separate(video,audio,provider,route,host,owner)}
         val list=media.playlist?.let{runCatching{lookup.text(it,provider::allowed,256L*1024)}.getOrNull()}
         // A separate client per stream: cancelling a search does not interrupt playback.
-        val reader=RangeReader(TrailerHttp(route).also{http=it},media.url,provider::allowed)
+        val reader=RangeReader(TrailerHttp(route,agent=provider.agent).also{http=it},media.url,provider::allowed)
         http=null
         return TrailerGrants.create(context,reader,list?.let{localPlaylist(it,reader.size,TrailerGrants.VIDEO)},host,owner)
+    }
+    /** Picture and sound in two files, joined by local playlists. */
+    private fun separate(video:TrailerTrack,audio:TrailerTrack,provider:TrailerProvider,route:TrailerRoute?,host:String,owner:Any):Stream{
+        val opened=mutableListOf<RangeReader>()
+        fun reader(t:TrailerTrack)=RangeReader(TrailerHttp(route,agent=provider.agent).also{http=it},t.url,provider::allowed).also{opened+=it}
+        fun list(r:RangeReader,t:TrailerTrack,file:String):String{
+            val head=ByteArray(t.index+1);check(r.read(0,head.size,head)==head.size)
+            return checkNotNull(fragmentPlaylist(head,t.init,r.size,file))
+        }
+        try{
+            val picture=reader(video);val videoList=list(picture,video,TrailerGrants.VIDEO)
+            val sound=reader(audio);val audioList=list(sound,audio,TrailerGrants.AUDIO)
+            http=null
+            return TrailerGrants.create(context,mapOf(TrailerGrants.VIDEO to picture,TrailerGrants.AUDIO to sound),
+                mapOf(TrailerGrants.PLAYLIST to trackPlaylist(video,audio,"video.m3u8","audio.m3u8"),"video.m3u8" to videoList,"audio.m3u8" to audioList),host,owner)
+        }catch(e:Exception){opened.forEach{it.close()};throw e}
     }
 }
 /** Short-lived, unguessable streams; read access is granted to the paired host only. */
 internal object TrailerGrants{
     const val VIDEO="video.mp4"
+    const val AUDIO="audio.mp4"
     const val PLAYLIST="index.m3u8"
-    class Grant(val reader:RangeReader,val playlist:ByteArray?,internal val owner:Any,internal val expires:Long)
+    class Grant(val readers:Map<String,RangeReader>,val lists:Map<String,ByteArray>,internal val owner:Any,internal val expires:Long)
     private val grants=linkedMapOf<String,Grant>()
     private fun uri(context:Context,token:String,file:String):Uri=Uri.Builder().scheme("content").authority(context.packageName+".trailers").appendPath(token).appendPath(file).build()
-    @Synchronized fun create(context:Context,reader:RangeReader,playlist:String?,host:String,owner:Any):TrailerEngine.Stream{
+    fun create(context:Context,reader:RangeReader,playlist:String?,host:String,owner:Any)=
+        create(context,mapOf(VIDEO to reader),if(playlist==null)emptyMap() else mapOf(PLAYLIST to playlist),host,owner)
+    @Synchronized fun create(context:Context,readers:Map<String,RangeReader>,lists:Map<String,String>,host:String,owner:Any):TrailerEngine.Stream{
         release(context,owner)
         while(grants.size>=3)remove(context,grants.keys.first())
         val token=UUID.randomUUID().toString()
-        grants[token]=Grant(reader,playlist?.toByteArray(),owner,SystemClock.elapsedRealtime()+60*60_000L)
-        for(file in listOfNotNull(VIDEO,PLAYLIST.takeIf{playlist!=null}))
+        grants[token]=Grant(readers,lists.mapValues{it.value.toByteArray()},owner,SystemClock.elapsedRealtime()+60*60_000L)
+        for(file in readers.keys+lists.keys)
             context.grantUriPermission(host,uri(context,token,file),Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return if(playlist!=null)TrailerEngine.Stream(uri(context,token,PLAYLIST),"application/x-mpegURL")
+        return if(PLAYLIST in lists)TrailerEngine.Stream(uri(context,token,PLAYLIST),"application/x-mpegURL")
             else TrailerEngine.Stream(uri(context,token,VIDEO),"video/mp4")
     }
     private fun remove(context:Context,token:String){
-        grants.remove(token)?.reader?.close()
-        for(file in listOf(VIDEO,PLAYLIST))runCatching{context.revokeUriPermission(uri(context,token,file),Intent.FLAG_GRANT_READ_URI_PERMISSION)}
+        val grant=grants.remove(token) ?: return
+        grant.readers.values.forEach{it.close()}
+        for(file in grant.readers.keys+grant.lists.keys)runCatching{context.revokeUriPermission(uri(context,token,file),Intent.FLAG_GRANT_READ_URI_PERMISSION)}
     }
     @Synchronized fun release(context:Context,owner:Any?){
         grants.filterValues{owner==null || it.owner==owner}.keys.toList().forEach{remove(context,it)}
@@ -142,14 +181,18 @@ internal object TrailerGrants{
 /** Not exported. Android enforces the per-URI grant before a call reaches this class. */
 class TrailerStreamProvider:ContentProvider(){
     override fun onCreate()=true
-    override fun getType(uri:Uri)=if(uri.lastPathSegment==TrailerGrants.PLAYLIST)"application/x-mpegURL" else "video/mp4"
+    override fun getType(uri:Uri)=when{
+        uri.lastPathSegment?.endsWith(".m3u8")==true->"application/x-mpegURL"
+        uri.lastPathSegment==TrailerGrants.AUDIO->"audio/mp4"
+        else->"video/mp4"
+    }
     override fun openFile(uri:Uri,mode:String):ParcelFileDescriptor{
         val path=uri.pathSegments
         val grant=if(mode=="r" && path.size==2)TrailerGrants.find(path[0]) else null
-        val list=grant?.playlist
+        val list=grant?.lists?.get(path[1]);val reader=grant?.readers?.get(path[1])
         return when{
-            grant!=null && path[1]==TrailerGrants.VIDEO->serve(grant.reader.size,grant.reader::read)
-            list!=null && path[1]==TrailerGrants.PLAYLIST->serve(list.size.toLong()){offset,length,target->
+            reader!=null->serve(reader.size,reader::read)
+            list!=null->serve(list.size.toLong()){offset,length,target->
                 val from=offset.coerceIn(0,list.size.toLong()).toInt()
                 val n=minOf(length,list.size-from)
                 list.copyInto(target,0,from,from+n);n

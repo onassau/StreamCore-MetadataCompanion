@@ -47,6 +47,15 @@ class TrailerStreamTest {
             }
             assertTrue(runCatching{context.contentResolver.openAssetFileDescriptor(stream.uri.buildUpon().appendPath("x").build(),"r")}.isFailure)
             TrailerGrants.release(context,owner)
+            // Picture and sound apart: every file of this stream opens, and nothing else.
+            fun reader()=RangeReader(TrailerHttp(secure=false,dns=Dns.SYSTEM),server.url("/v.mp4"),{true})
+            val both=TrailerGrants.create(context,mapOf("video.mp4" to reader(),"audio.mp4" to reader()),mapOf("index.m3u8" to list,"video.m3u8" to list,"audio.m3u8" to list),context.packageName,owner)
+            fun part(name:String)=both.uri.buildUpon().path("/"+both.uri.pathSegments[0]+"/"+name).build()
+            for(name in listOf("index.m3u8","video.m3u8","audio.m3u8"))assertEquals("application/x-mpegURL",context.contentResolver.getType(part(name)))
+            for(name in listOf("video.mp4","audio.mp4","video.m3u8","audio.m3u8"))context.contentResolver.openAssetFileDescriptor(part(name),"r")!!.close()
+            assertTrue(runCatching{context.contentResolver.openAssetFileDescriptor(part("other.mp4"),"r")}.isFailure)
+            TrailerGrants.release(context,owner)
+            assertTrue(runCatching{context.contentResolver.openAssetFileDescriptor(part("audio.mp4"),"r")}.isFailure)
             assertTrue(runCatching{context.contentResolver.openAssetFileDescriptor(uri,"r")}.isFailure)
         }
     }

@@ -58,6 +58,7 @@ private fun around(tokens:List<String>,wanted:List<String>):List<String>?{
         (before+after).takeIf{tokens.subList(at,at+wanted.size)==wanted && descriptive(before) && descriptive(after)}
     }
 }
+internal fun descriptiveAround(tokens:List<String>,wanted:List<String>)=around(tokens,wanted)!=null
 /**
  * Strict identity: the complete title plus descriptive words only. A sequel, spin-off or remake is
  * rejected, and an entry without any usable year evidence is never matched automatically.

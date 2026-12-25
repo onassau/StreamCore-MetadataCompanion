@@ -289,7 +289,7 @@ class MetadataLookupService:Service(){
                 val metadata=pairing.authorized(r.uid)
                 startExtras(r){
                     val names=if(external!=null && metadata)aliases(q,external) else emptyList()
-                    Result(W.OK,Bundle().apply{putString("result",ExtrasResultCodec.encode(extras.search(q.copy(titles=(titles+names).distinct()))))})
+                    Result(W.OK,Bundle().apply{putString("result",ExtrasResultCodec.encode(extras.search(q.copy(titles=(titles+names).distinct())){if(external!=null && metadata)listed(q,external) else null}))})
                 }
             }
             X.OPEN->{
@@ -339,6 +339,15 @@ class MetadataLookupService:Service(){
         val data=(extrasApi.details(Match(id,q.titles.first(),q.kind,q.year,"",null,null),"en-US",token) as? ApiOutcome.Data)?.json ?: return emptyList()
         val keys=if(q.kind=="MOVIE")listOf("title","original_title") else listOf("name","original_name")
         return keys.map{data.optString(it,"").trim().take(200)}.filter{it.isNotBlank() && it!="null"}.distinct().also{store.save(q.kind,id,it)}
+    }
+    private val listedVideos=object:LinkedHashMap<String,org.json.JSONArray>(){override fun removeEldestEntry(e:MutableMap.MutableEntry<String,org.json.JSONArray>?)=size>60}
+    /** The exact videos of a recognized title, so the video service is not asked to search. In memory only. */
+    private fun listed(q:TrailerQuery,id:String):org.json.JSONArray?{
+        synchronized(listedVideos){listedVideos[q.kind+id]}?.let{return it}
+        val token=(if(configured())credentials.read() else null) ?: return null
+        val languages=listOf(q.language.take(2),"en","null").distinct().joinToString(",")
+        val data=(extrasApi.read(3,listOf(if(q.kind=="MOVIE")"movie" else "tv",id,"videos"),mapOf("include_video_language" to languages),token) as? ApiOutcome.Data)?.json ?: return null
+        return data.optJSONArray("results")?.also{synchronized(listedVideos){listedVideos[q.kind+id]=it}}
     }
     private fun watch(binder:IBinder){
         if(owner==binder)return

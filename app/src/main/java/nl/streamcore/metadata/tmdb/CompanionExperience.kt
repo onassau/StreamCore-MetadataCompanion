@@ -180,7 +180,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 HorizontalDivider()
                 Line("Artwork",t("Posters en achtergronden","Posters and backdrops"))
                 HorizontalDivider()
-                Line(t("Trailers & extra's","Trailers & extras"),t("Optionele bronnen, zonder YouTube of Google","Optional sources, without YouTube or Google"))
+                Line(t("Trailers & extra's","Trailers & extras"),t("Optionele bronnen, elk standaard uit en zonder volgsoftware","Optional sources, each off by default and without tracking software"))
             }
             Panel{Text(t("Privé en lokaal","Private and local"),fontWeight=FontWeight.SemiBold)
                 Text(t("Geen account bij StreamCore. Je eigen API-token blijft versleuteld op dit toestel.","No StreamCore account. Your API token stays encrypted on this device."))}
@@ -236,8 +236,8 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     if(s.logo!=null)ConfirmAction(t("Logo en beoordeling verwijderen","Remove logo and review"),t("De metadata-configuratie wordt hiermee onvolledig.","This makes metadata setup incomplete."),!busy,a.removeLogo)
 }
 @Composable private fun Sources(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
-    Text(t("Zoeken gebeurt op dit toestel in een opgehaalde trailerlijst; de bron ziet niet waarnaar je zoekt. Bij ophalen en afspelen ziet de bron wel je IP-adres en de gekozen trailer, tenzij je een proxy gebruikt. Beschikbaarheid en rechten verschillen per bron.",
-        "Searches run on this device in a downloaded trailer list; the source cannot see what you look for. When fetching the list or playing, the source does see your IP address and the chosen trailer, unless you use a proxy. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
+    Text(t("Digital Digest en Internet Archive: zoeken gebeurt op dit toestel in een opgehaalde lijst; de bron ziet niet waarnaar je zoekt. Bij ophalen en afspelen ziet de bron wel je IP-adres en de gekozen trailer, tenzij je een proxy gebruikt. Beschikbaarheid en rechten verschillen per bron.",
+        "Digital Digest and Internet Archive: searches run on this device in a downloaded list; the source cannot see what you look for. When fetching the list or playing, the source does see your IP address and the chosen trailer, unless you use a proxy. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
     s.sources.forEach{(source,enabled)->
         Panel{
             Row(verticalAlignment=Alignment.CenterVertically){
@@ -246,12 +246,14 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                     Text(when(source.id){
                         "digital-digest"->t("PeerTube · recente releases","PeerTube · recent releases")
                         "internet-archive"->t("Archiefcollecties · klassieke trailers","Archive collections · classic trailers")
+                        "youtube"->t("Grootste aanbod. Alleen de videogegevens: geen YouTube-speler, account, cookies, advertenties of scripts. YouTube ziet wel je IP-adres en welke trailer je afspeelt. Met gekoppelde metadata hoeft het niet te zoeken; anders ziet het ook de titel. Dit is geen officiële YouTube-app: YouTube kan weigeren of de voorwaarden kunnen dit gebruik uitsluiten.",
+                            "Largest choice. Video data only: no YouTube player, account, cookies, advertisements or scripts. YouTube does see your IP address and which trailer you play. With metadata paired no search is needed; otherwise it also sees the title. This is not an official YouTube app: YouTube may refuse, and its terms may not allow this use.")
                         else->source.description
                     },style=MaterialTheme.typography.bodySmall)
                 }
                 Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy)
             }
-            Action(t("Bron testen en lijst ophalen","Test source and fetch list"),!busy && enabled){a.testSource(source.id)}
+            Action(if(source.id=="youtube")t("Bron testen","Test source") else t("Bron testen en lijst ophalen","Test source and fetch list"),!busy && enabled){a.testSource(source.id)}
         }
     }
     Route(s,t,busy,a)

@@ -11,11 +11,13 @@ internal class TrailerSources(private val context:Context){
     companion object{
         val registry=listOf(
             Source("digital-digest","Digital Digest","PeerTube trailer catalog. Recent releases; coverage and usage rights vary."),
-            Source("internet-archive","Internet Archive","Curated trailer collections. Classic trailers; usage rights vary.")
+            Source("internet-archive","Internet Archive","Curated trailer collections. Classic trailers; usage rights vary."),
+            Source("youtube","YouTube","Largest choice. Video data only: no player, account, cookies, advertisements or scripts.")
         )
         val providers:List<TrailerProvider> =listOf(
             PeerTubeProvider("digital-digest","https://trailers.ddigest.com/".asUrl(),"digital_digest_trailers"),
-            ArchiveProvider("internet-archive",listOf("sabucat_trailers","movie_trailers"))
+            ArchiveProvider("internet-archive",listOf("sabucat_trailers","movie_trailers")),
+            YouTubeProvider("youtube")
         )
     }
     fun enabled(id:String)=registry.any{it.id==id} && prefs.getBoolean("enabled_"+id,false)
