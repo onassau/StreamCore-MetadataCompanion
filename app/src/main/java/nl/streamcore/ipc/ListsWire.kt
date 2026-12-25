@@ -22,9 +22,14 @@ object ListsWire{
     const val CANCEL=17
     /** Streaming services that offer one known title. Information only: it says nothing about the user's own catalog. */
     const val SERVICES=18
+    /** Seasons and episodes of one known series, with their release dates. */
+    const val EPISODES=19
     const val MAX_SERVICES=20
+    const val MAX_SEASONS=60
+    const val MAX_EPISODES=2000
     const val FEATURES="features"
     const val FEATURE="lists.v1"
+    const val FEATURE_EPISODES="episodes.v1"
     const val MAX_JSON=200*1024
     const val MAX_SOURCES=12
     const val MAX_LISTS=40
@@ -62,6 +67,14 @@ data class ExternalListItem(val namespace:String,val externalId:String,val kind:
         (year==null || year in 1800..2199) && (released==null || released.matches(Regex("(18|19|20|21)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])"))) &&
         ListsWire.validText(overview,600) && (rating==null || rating.isFinite() && rating in 0.0..10.0) && (votes==null || votes>=0) &&
         genres.size<=8 && genres.all{it.isNotBlank() && ListsWire.validText(it,60)} && listOfNotNull(poster,backdrop).all{ListsWire.validRef(it) && it.length<=200}
+}
+data class ExternalEpisode(val season:Int,val number:Int,val title:String="",val released:String?=null){
+    fun valid()=season in 1..9999 && number in 1..9999 && ListsWire.validText(title,80) && (released==null || released.matches(Regex("(18|19|20|21)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])")))
+}
+/** [ended]: no further episodes are expected. [complete] is false when the source did not answer for every season. Specials are left out. */
+data class ExternalSchedule(val ended:Boolean,val complete:Boolean,val episodes:List<ExternalEpisode>){
+    fun valid()=episodes.size<=ListsWire.MAX_EPISODES && episodes.all{it.valid()} && episodes.distinctBy{it.season to it.number}.size==episodes.size &&
+        episodes.distinctBy{it.season}.size<=ListsWire.MAX_SEASONS
 }
 data class ExternalListPage(val items:List<ExternalListItem>,val page:Int,val pages:Int,val total:Int)
 
@@ -125,6 +138,21 @@ object ListsCodec{
         return ExternalListItem(o.getString("namespace"),o.getString("externalId"),o.getString("kind"),o.getString("title"),o.text("originalTitle"),
             if(o.isNull("year"))null else o.getInt("year"),o.text("released"),o.getString("overview"),if(o.isNull("rating"))null else o.getDouble("rating"),
             if(o.isNull("votes"))null else o.getInt("votes"),(0 until genres.length()).map{genres.getString(it)},o.text("poster"),o.text("backdrop")).also{require(it.valid())}
+    }
+    /** Compact rows per season: number, release date and title. */
+    fun schedule(s:ExternalSchedule):String{
+        require(s.valid())
+        return check(JSONObject().put("ended",s.ended).put("complete",s.complete).put("seasons",JSONArray(s.episodes.groupBy{it.season}.toSortedMap().map{(season,rows)->
+            JSONObject().put("season",season).put("episodes",JSONArray(rows.sortedBy{it.number}.map{JSONArray().put(it.number).put(it.released ?: "").put(it.title)}))})).toString())
+    }
+    fun schedule(raw:String):ExternalSchedule{
+        val o=JSONObject(check(raw)).only("ended","complete","seasons")
+        val episodes=o.getJSONArray("seasons").rows(ListsWire.MAX_SEASONS){s->
+            s.only("season","episodes")
+            val rows=s.getJSONArray("episodes");require(rows.length()<=ListsWire.MAX_EPISODES)
+            (0 until rows.length()).map{i->val e=rows.getJSONArray(i);require(e.length()==3);ExternalEpisode(s.getInt("season"),e.getInt(0),e.getString(2),e.getString(1).ifBlank{null})}
+        }.flatten()
+        return ExternalSchedule(o.getBoolean("ended"),o.getBoolean("complete"),episodes).also{require(it.valid())}
     }
     private fun validate(p:ExternalListPage){
         require(p.items.size<=ListsWire.MAX_ITEMS && p.pages in 0..ListsWire.MAX_PAGES && p.page in 1..ListsWire.MAX_PAGES && p.total in 0..1_000_000)

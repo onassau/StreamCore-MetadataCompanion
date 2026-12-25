@@ -121,6 +121,31 @@ class ExternalListsTest {
             assertEquals(ListOutcome.Invalid,lists.items("related","images.movie.5",1,"nl-NL","t"))
         }
     }
+    @Test fun episodesAreReadInBoundedBatchesWithoutSpecials(){
+        fun season(n:Int,count:Int)=""""season/$n":{"episodes":[${(1..count).joinToString(","){"""{"episode_number":$it,"name":"Deel $it","air_date":"20${10+n}-01-${"%02d".format(it)}"}"""}}]}"""
+        val s=server(answer={path->if(path!="/3/tv/7")MockResponse().setResponseCode(404) else when(paths.last().requestUrl!!.queryParameter("append_to_response")){
+            null->json("""{"status":"Returning Series","seasons":[{"season_number":0,"episode_count":9},{"season_number":1,"episode_count":25},{"season_number":2,"episode_count":25},{"season_number":3,"episode_count":25},{"season_number":4,"episode_count":2}]}""")
+            "season/1,season/2"->json("{${season(1,25)},${season(2,25)}}")
+            else->json("{${season(3,25)}}")}}){data(it.episodes("7","nl-NL","t"))}
+        assertEquals(3,paths.size)
+        assertEquals("Season 4 was not answered",false,s.complete);assertFalse(s.ended)
+        assertEquals(75,s.episodes.size);assertEquals(ExternalEpisode(3,2,"Deel 2","2013-01-02"),s.episodes[51])
+        assertEquals(s,ListsCodec.schedule(ListsCodec.schedule(s)))
+        assertTrue(runCatching{ListsCodec.schedule("""{"ended":true,"complete":true,"seasons":[{"season":1,"episodes":[[1,"",""],[1,"",""]]}]}""")}.isFailure)
+        for(bad in listOf("""{"ended":false,"complete":true,"seasons":[],"url":"x"}""","""{"ended":false,"complete":true,"seasons":[{"season":0,"episodes":[[1,"",""]]}]}""","""{"ended":false,"complete":true,"seasons":[{"season":1,"episodes":[[1,"morgen",""]]}]}"""))
+            assertTrue(bad,runCatching{ListsCodec.schedule(bad)}.isFailure)
+        val long=ExternalSchedule(true,true,(1..2000).map{ExternalEpisode(1+it/40,1+it%40,"","2020-01-01")});assertEquals(long.copy(episodes=long.episodes.sortedWith(compareBy({it.season},{it.number}))),ListsCodec.schedule(ListsCodec.schedule(long)))
+    }
+    @Test fun extraFiltersAreAllowlistedAndReachTheRequest(){
+        server(answer={json("""{"total_pages":1,"total_results":0,"results":[]}""")}){lists->
+            val list=data(lists.browse("discover","",mapOf("kind" to "MOVIE","spoken" to "nl","runtime" to "short","score" to "7"),"nl-NL","t")).single()
+            assertEquals("kind=MOVIE&score=7&runtime=short&spoken=nl",list.id);assertEquals("Films · 7 of hoger · Tot 90 minuten · Nederlands",list.title)
+            data(lists.items("discover",list.id,1,"nl-NL","t"))
+            val u=paths.last{it.path!!.startsWith("/3/discover/movie")}.requestUrl!!
+            assertEquals(listOf("7","300","90","nl"),listOf("vote_average.gte","vote_count.gte","with_runtime.lte","with_original_language").map{u.queryParameter(it)})
+            for(bad in listOf("kind=MOVIE&spoken=xx","kind=MOVIE&runtime=9","kind=MOVIE&score=1"))assertEquals(ListOutcome.Invalid,lists.items("discover",bad,1,"nl-NL","t"))
+        }
+    }
     @Test fun wireRejectsUnknownFieldsAndOversizedValues(){
         val item=ExternalListItem("TMDB","1","MOVIE","Film",year=2014,released="2014-11-05")
         val raw=ListsCodec.page(ExternalListPage(listOf(item),1,1,1))

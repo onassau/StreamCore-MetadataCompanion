@@ -63,6 +63,9 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             if(genre.isNotEmpty())add(ListParam("genre","Genre",genre))
             add(ListParam("period","Periode",periods.map{ListOption(it.key,it.value)}))
             add(ListParam("sort","Volgorde",sorts.map{ListOption(it.key,it.value)}))
+            add(ListParam("score","Waardering",scores.map{ListOption(it.key,it.value)}))
+            add(ListParam("runtime","Speelduur",runtimes.map{ListOption(it.key,it.value.first)}))
+            add(ListParam("spoken","Oorspronkelijke taal",spoken.map{ListOption(it.key,it.value)}))
             if(service.isNotEmpty())add(ListParam("service","Te zien bij",service.distinctBy{it.first}.map{ListOption(it.first.toString(),it.second)}))
         }
         listOf(
@@ -167,6 +170,37 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val o=call(3,"${when(kind){"MOVIE"->"movie";"SERIES"->"tv";else->throw Bad()}}/${number(id)}/watch/providers",emptyMap(),token).optJSONObject("results")?.optJSONObject(region(language))
         listOf("flatrate","free","ads").flatMap{o?.rows(it,20).orEmpty()}.mapNotNull{clean(it.optString("provider_name"),60)}.distinct().take(ListsWire.MAX_SERVICES)
     }
+    /** Every regular season with its release dates. Seasons are read together where the bounded answer allows it. */
+    fun episodes(id:String,language:String,token:String):ListOutcome<ExternalSchedule> =guard{
+        val series=call(3,"tv/${number(id)}",mapOf("language" to language),token)
+        val seasons=series.rows("seasons",200).map{it.optInt("season_number") to it.optInt("episode_count")}.filter{it.first in 1..9999 && it.second>0}.distinctBy{it.first}.sortedBy{it.first}
+        val batches=mutableListOf<MutableList<Pair<Int,Int>>>()
+        for(s in seasons.take(ListsWire.MAX_SEASONS)){
+            val last=batches.lastOrNull()
+            if(last==null || last.size>=20 || last.sumOf{it.second}+s.second>SEASON_BATCH)batches+=mutableListOf(s) else last+=s
+        }
+        var complete=seasons.size<=ListsWire.MAX_SEASONS && batches.size<=MAX_BATCHES
+        val found=mutableListOf<ExternalEpisode>()
+        for(batch in batches.take(MAX_BATCHES)){
+            val answer=api.read(3,listOf("tv",id),mapOf("language" to language,"append_to_response" to batch.joinToString(","){"season/${it.first}"}),token)
+            if(answer !is ApiOutcome.Data){
+                // One season that is too large or missing does not hide the rest; a limit or rejection does stop.
+                if(answer!=ApiOutcome.Failed)throw Stop(answer)
+                complete=false;continue
+            }
+            for((season,_) in batch){
+                val rows=answer.json.optJSONObject("season/$season")
+                if(rows==null)complete=false
+                else found+=rows.rows("episodes",ListsWire.MAX_EPISODES).mapNotNull{o->
+                    ExternalEpisode(season,o.optInt("episode_number"),clean(o.optString("name"),80).orEmpty(),o.optString("air_date").takeIf{it.matches(day)}).takeIf{it.valid()}}
+            }
+        }
+        if(found.isEmpty() && seasons.isNotEmpty())throw Stop(ApiOutcome.Failed)
+        val all=found.distinctBy{it.season to it.number}
+        val kept=all.take(ListsWire.MAX_EPISODES)
+        // Titles of very long series would not fit; numbers and dates matter more.
+        ExternalSchedule(series.optString("status") in setOf("Ended","Canceled"),complete && kept.size==all.size,if(kept.size>1000)kept.map{it.copy(title="")} else kept)
+    }
     private fun relation(id:String)=id.split('.').takeIf{p->p.size==3 && p[0] in setOf("recommendations","similar") && p[1] in setOf("movie","tv") || p.size==2 && p[0]=="person"}?.also{number(it.last())} ?: throw Bad()
     private fun related(id:String,o:JSONObject):ExternalListInfo?{
         val name=clean(o.optString("title").ifBlank{o.optString("name")},120) ?: return null
@@ -196,8 +230,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
 
     private fun presets(language:String,token:String):List<ExternalListInfo>{
         val movie=genres("MOVIE",language,token);val tv=genres("SERIES",language,token)
-        val fixed=listOf("feed" to "trending","feed" to "today","feed" to "popular","feed" to "cinema","feed" to "soon","feed" to "top","feed" to "gems").map{mapOf("kind" to "MOVIE",it)}+
-            listOf("trending","today","popular","airing","top","gems").map{mapOf("kind" to "SERIES","feed" to it)}
+        val fixed=listOf("feed" to "trending","feed" to "today","feed" to "popular","feed" to "cinema","feed" to "soon","feed" to "home","feed" to "fresh","feed" to "top","feed" to "acclaimed","feed" to "gems").map{mapOf("kind" to "MOVIE",it)}+
+            listOf("trending","today","popular","tonight","airing","fresh","top","acclaimed","ended","gems").map{mapOf("kind" to "SERIES","feed" to it)}
         val themed=listOf(878,53,99,16,27,80,36,10752).mapNotNull{id->movie[id]?.let{label->mapOf("kind" to "MOVIE","genre" to "$id.${tv.entries.firstOrNull{it.value==label}?.key ?: 0}","sort" to "rating")}}
         return (fixed+themed).map{dynamic(encode(it),language,token)}
     }
@@ -212,7 +246,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val genre=o["genre"]?.let{value->genres(kind,language,token)[genreId(value,kind)] ?: throw Bad()}
         val service=o["service"]?.let{value->runCatching{services(kind,language,token)+services("MOVIE",language,token)}.getOrDefault(emptyList()).firstOrNull{it.first.toString()==value}?.second ?: "gekozen dienst"}
         val period=o["period"]?.let{periods.getValue(it)}
-        val title=listOfNotNull(genre ?: if(kind=="MOVIE")"Films" else "Series",if(genre!=null && kind=="SERIES")"series" else null,period,service).joinToString(" · ")
+        val extra=listOfNotNull(o["score"]?.let(scores::getValue),o["runtime"]?.let{runtimes.getValue(it).first},o["spoken"]?.let(spoken::getValue))
+        val title=(listOfNotNull(genre ?: if(kind=="MOVIE")"Films" else "Series",if(genre!=null && kind=="SERIES")"series" else null,period,service)+extra).joinToString(" · ")
         return info(DISCOVER,id,title,"Wisselende selectie van $what, "+sorts.getValue(o["sort"] ?: "popular").lowercase()+".",ListKind.DYNAMIC) ?: throw Bad()
     }
     private fun request(o:Map<String,String>,kind:String,language:String):Pair<String,Map<String,String>>{
@@ -227,6 +262,12 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             "cinema"->return "movie/now_playing" to regional(true,language)
             "soon"->return "discover/movie" to mapOf("primary_release_date.gte" to now.plusDays(1).toString(),"primary_release_date.lte" to now.plusMonths(9).toString(),"sort_by" to "popularity.desc","include_adult" to "false")
             "airing"->return "tv/on_the_air" to emptyMap()
+            "tonight"->return "tv/airing_today" to emptyMap()
+            // Digital, disc and television releases in the user's region; not every release is registered.
+            "home"->return "discover/movie" to mapOf("with_release_type" to "4|5|6","release_date.gte" to now.minusDays(60).toString(),"release_date.lte" to now.toString(),"region" to region(language),"sort_by" to "popularity.desc","include_adult" to "false")
+            "fresh"->return "discover/$root" to mapOf("$date.gte" to now.minusDays(90).toString(),"$date.lte" to now.toString(),"sort_by" to "popularity.desc","include_adult" to "false")
+            "acclaimed"->return "discover/$root" to mapOf("vote_average.gte" to "8","vote_count.gte" to if(movie)"5000" else "1500","sort_by" to "vote_average.desc","include_adult" to "false")
+            "ended"->return "discover/tv" to mapOf("with_status" to "3","vote_count.gte" to "300","sort_by" to "popularity.desc","include_adult" to "false")
             "gems"->return "discover/$root" to mapOf("vote_average.gte" to "7.4","vote_count.gte" to "150","vote_count.lte" to "1500","sort_by" to "vote_average.desc","include_adult" to "false")
             else->throw Bad()
         }
@@ -234,13 +275,16 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             put("include_adult","false")
             put("sort_by",when(o["sort"] ?: "popular"){"popular"->"popularity.desc";"rating"->"vote_average.desc";"new"->"$date.desc";else->throw Bad()})
             // An average over a handful of votes says nothing.
-            if(o["sort"]=="rating")put("vote_count.gte","300") else if(o["sort"]=="new"){put("vote_count.gte","10");put("$date.lte",now.toString())}
+            if(o["sort"]=="rating" || o["score"]!=null)put("vote_count.gte","300") else if(o["sort"]=="new"){put("vote_count.gte","10");put("$date.lte",now.toString())}
             o["genre"]?.let{put("with_genres",genreId(it,kind).toString())}
             o["period"]?.let{p->
                 val (from,to)=when(p){"recent"->now.minusYears(2).toString() to now.toString();"classic"->"1900-01-01" to "1969-12-31"
                     else->{val y=p.toIntOrNull()?.takeIf{p in periods} ?: throw Bad();"$y-01-01" to "${y+9}-12-31"}}
                 put("$date.gte",from);put("$date.lte",minOf(to,if(o["sort"]=="new")now.toString() else to))
             }
+            o["score"]?.let{put("vote_average.gte",it)}
+            o["runtime"]?.let{r->val (_,from,to)=runtimes.getValue(r);if(from>0)put("with_runtime.gte","$from");if(to>0)put("with_runtime.lte","$to")}
+            o["spoken"]?.let{put("with_original_language",it)}
             o["service"]?.let{put("with_watch_providers",number(it));put("watch_region",region(language))}
         }
     }
@@ -255,16 +299,24 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         const val RELATED="related"
         const val NAMESPACE="TMDB"
         const val DYNAMIC_PAGES=10
+        private const val SEASON_BATCH=60
+        private const val MAX_BATCHES=25
+        private val day=Regex("(18|19|20|21)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])")
         const val NOTICE="Bron: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
         const val SERVICES_NOTICE="Streaminggegevens: JustWatch, via TMDB."
         private val periods=linkedMapOf("recent" to "Afgelopen twee jaar","2020" to "Jaren 20","2010" to "Jaren 10","2000" to "Jaren 00","1990" to "Jaren 90","1980" to "Jaren 80","1970" to "Jaren 70","classic" to "Voor 1970")
         private val sorts=linkedMapOf("popular" to "Populair","rating" to "Best beoordeeld","new" to "Nieuwste eerst")
+        private val scores=linkedMapOf("6" to "6 of hoger","7" to "7 of hoger","8" to "8 of hoger")
+        private val runtimes=linkedMapOf("short" to Triple("Tot 90 minuten",1,90),"normal" to Triple("90 tot 120 minuten",90,120),"long" to Triple("Langer dan 2 uur",120,0))
+        private val spoken=linkedMapOf("nl" to "Nederlands","en" to "Engels","de" to "Duits","fr" to "Frans","es" to "Spaans","it" to "Italiaans","da" to "Deens","sv" to "Zweeds","no" to "Noors","pl" to "Pools","tr" to "Turks","ja" to "Japans","ko" to "Koreaans","hi" to "Hindi")
         private val both=setOf("MOVIE","SERIES")
         private val feeds=mapOf("trending" to Triple("Trending %","Deze week het meest bekeken op TMDB.",both),"today" to Triple("Vandaag trending: %","Vandaag het meest bekeken op TMDB.",both),"popular" to Triple("Populaire %","Nu populair op TMDB.",both),
             "top" to Triple("Best beoordeelde %","Hoogste waardering van TMDB-gebruikers.",both),"cinema" to Triple("Nu in de bioscoop","Films die nu draaien.",setOf("MOVIE")),
             "soon" to Triple("Binnenkort","Films die de komende maanden uitkomen.",setOf("MOVIE")),"airing" to Triple("Nu op televisie","Series met nieuwe afleveringen.",setOf("SERIES")),
-            "gems" to Triple("Verborgen parels: %","Hoge waardering, maar bij weinig mensen bekend.",both))
-        private val allowed=listOf("kind","feed","genre","period","sort","service")
+            "tonight" to Triple("Vandaag een nieuwe aflevering","Series met een aflevering vandaag.",setOf("SERIES")),"ended" to Triple("Afgeronde series","Series waarvan alle afleveringen zijn uitgebracht.",setOf("SERIES")),
+            "home" to Triple("Nieuw om thuis te kijken","Films die de afgelopen twee maanden digitaal, op schijf of op televisie uitkwamen.",setOf("MOVIE")),"fresh" to Triple("Nieuwe %","Uitgekomen in de afgelopen drie maanden.",both),
+            "acclaimed" to Triple("Hooggewaardeerde %","Een 8 of hoger, van veel stemmers.",both),"gems" to Triple("Verborgen parels: %","Hoge waardering, maar bij weinig mensen bekend.",both))
+        private val allowed=listOf("kind","feed","genre","period","sort","service","score","runtime","spoken")
         fun region(language:String)=language.substringAfter('-',"").takeIf{it.matches(Regex("[A-Z]{2}"))} ?: "US"
         /** Stable text for one selection, so the same choice is always the same list. */
         fun encode(o:Map<String,String>):String{if(!o.keys.all{it in allowed})throw Bad();return allowed.mapNotNull{k->o[k]?.let{"$k=$it"}}.joinToString("&").also{options(it)}}
@@ -272,7 +324,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             val rows=id.split('&').map{it.substringBefore('=') to it.substringAfter('=',"")}
             if(rows.size>allowed.size || rows.map{it.first}.distinct().size!=rows.size || rows.any{it.first !in allowed || !it.second.matches(Regex("[A-Za-z0-9.]{1,32}"))})throw Bad()
             val o=rows.toMap()
-            if(o["kind"]!=null && o["kind"] !in both || o["period"]!=null && o["period"] !in periods || o["sort"]!=null && o["sort"] !in sorts)throw Bad()
+            if(o["kind"]!=null && o["kind"] !in both || o["period"]!=null && o["period"] !in periods || o["sort"]!=null && o["sort"] !in sorts || o["score"]!=null && o["score"] !in scores || o["runtime"]!=null && o["runtime"] !in runtimes || o["spoken"]!=null && o["spoken"] !in spoken)throw Bad()
             return o
         }
         /** The number itself, or an address of a list on the official website; nothing else is opened. */
