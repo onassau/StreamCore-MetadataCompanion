@@ -5,6 +5,8 @@ import nl.streamcore.ipc.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Genre and streaming service names. They change rarely; one refresh per 30 days and language. */
 internal interface ListNames{
@@ -26,7 +28,7 @@ internal sealed interface ListOutcome<out T>{
  * Translates official TMDB endpoints to the generic list contract. TMDB has no search over all public lists, so
  * lists are opened by ID or address, or found through a title that they contain. No website is read.
  */
-internal class ExternalLists(private val api:TmdbClient,private val names:ListNames,private val known:FilmSeries=FilmSeries.bundled,private val dutch:Boolean=true,private val today:()->LocalDate={LocalDate.now()}){
+internal class ExternalLists(private val api:TmdbClient,private val names:ListNames,private val known:FilmSeries=FilmSeries.bundled,private val dutch:Boolean=true,private val writers:List<Writers.Writer> =Writers.bundled,private val today:()->LocalDate={LocalDate.now()}){
     private fun w(text:String)=ListWords.of(text,dutch)
     private class Stop(val outcome:ApiOutcome):Exception()
     private class Bad:Exception()
@@ -74,6 +76,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         }
         val all=listOf(
             ListSourceInfo(DISCOVER,w("Ontdekken"),ListKind.DYNAMIC,false,false,w("Kies genre, periode of dienst. De inhoud van zo’n lijst verandert vanzelf mee."),if(service.isEmpty())w(NOTICE) else w(NOTICE)+w(" Streamingdiensten: JustWatch."),params),
+            ListSourceInfo(BIRTHDAY,w("Vandaag jarig"),ListKind.DYNAMIC,false,false,w("Films die vandaag precies 10, 25 of 50 jaar geleden uitkwamen. Elke dag een andere lijst."),w(NOTICE)),
+            ListSourceInfo(BOOKS,w("Van boek naar film"),ListKind.DYNAMIC,true,false,w("Kies een schrijver en zie de verfilmingen, of zoek een andere schrijver op naam."),w(NOTICE)),
             ListSourceInfo(COLLECTIONS,w("Filmreeksen"),ListKind.FRANCHISE,true,false,w("Zoek een filmreeks, bijvoorbeeld op de naam van de held of de eerste film."),w(NOTICE)),
             ListSourceInfo(LISTS,w("Lijsten van gebruikers"),ListKind.LIST,true,true,w("Plak het adres of nummer van een openbare TMDB-lijst, of typ een film of serie om lijsten te vinden waar die in staat. TMDB kan niet op lijstnaam zoeken."),w(NOTICE)),
             ListSourceInfo(RELATED,w("Op basis van titel of persoon"),ListKind.DYNAMIC,true,false,w("Typ een film, serie, acteur of regisseur voor aanbevelingen, vergelijkbare titels of het werk van die persoon."),w(NOTICE)),
@@ -85,6 +89,15 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val q=query.trim()
         when(source){
             DISCOVER->if(options.isEmpty())presets(language,token) else listOf(dynamic(encode(options),language,token))
+            BIRTHDAY->(listOf(ALL_YEARS)+anniversaries.map(Int::toString)).map(::birthday)
+            BOOKS->{
+                if(q.isEmpty())return@guard writers.mapNotNull{adaptations(it.id,it.name)}
+                val wanted=titleTokens(q)
+                val known=writers.filter{o->titleTokens(o.name).let{name->wanted.isNotEmpty() && wanted.all{t->name.any{it.startsWith(t)}}}}
+                val found=call(3,"search/person",mapOf("query" to q,"language" to language,"include_adult" to "false","page" to "1"),token).rows("results",20)
+                    .filter{!it.optBoolean("adult") && it.optString("known_for_department")=="Writing"}.mapNotNull{o->id(o)?.let{Writers.Writer(it,o.optString("name"))}}
+                (known+found).mapNotNull{adaptations(it.id,it.name)}
+            }
             COLLECTIONS->{
                 if(q.isEmpty())return@guard emptyList()
                 call(3,"search/collection",mapOf("query" to q,"language" to language,"include_adult" to "false","page" to "1"),token).rows("results",20).mapNotNull{o->
@@ -121,6 +134,8 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
     fun get(source:String,id:String,language:String,token:String):ListOutcome<ExternalListInfo> =guard{
         when(source){
             DISCOVER->dynamic(id,language,token)
+            BIRTHDAY->birthday(id)
+            BOOKS->(writers.firstOrNull{it.id==id}?.name ?: call(3,"person/${number(id)}",mapOf("language" to language),token).optString("name")).let{adaptations(id,it)} ?: throw Bad()
             COLLECTIONS->call(3,"collection/${number(id)}",mapOf("language" to language),token).let{o->
                 info(COLLECTIONS,number(id),o.optString("name"),o.optString("overview"),ListKind.FRANCHISE,o.optJSONArray("parts")?.length()) ?: throw Bad()}
             LISTS->list(number(id),language,token)
@@ -138,6 +153,19 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
             LISTS->{
                 val o=call(4,"list/${number(id)}",mapOf("language" to language,"page" to "$page"),token)
                 paged(o,page,ListsWire.MAX_PAGES,null,language,token,o.optInt("item_count",-1).takeIf{it>=0})
+            }
+            BIRTHDAY->if(id!=ALL_YEARS)paged(released(years(id),page,language,token),page,BIRTHDAY_PAGES,"MOVIE",language,token) else{
+                // The best known films of each year together; one busy year does not push the others out.
+                val all=if(page>1)emptyList() else map(anniversaries.flatMap{released(it,1,language,token).rows("results",20)}.sortedByDescending{it.optInt("vote_count")},"MOVIE",language,token)
+                ExternalListPage(all,page,1,all.size)
+            }
+            BOOKS->{
+                val o=call(3,"person/${number(id)}/combined_credits",mapOf("language" to language),token)
+                // Famous writers have hundreds of student films; what many people know comes first.
+                val rows=o.rows("crew",5000).filter{it.optString("job") in Writers.jobs}
+                val all=map(rows.sortedByDescending{it.optInt("vote_count")}.distinctBy{it.optString("media_type") to it.optLong("id")}.take(200),null,language,token)
+                val chunks=all.chunked(ListsWire.MAX_ITEMS)
+                ExternalListPage(chunks.getOrNull(page-1).orEmpty(),page,chunks.size,all.size)
             }
             COLLECTIONS->{
                 val o=call(3,"collection/${number(id)}",mapOf("language" to language),token)
@@ -263,6 +291,21 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val present=items.map{it.externalId}.toSet()
         return ExternalSeries(FEATURED+s.key,s.title,clean(text,400).orEmpty(),items,s.films.filter{it.id in present}.map{ExternalMoment(it.id,it.label)},s.note,complete,notice(s.films.first().id))
     }
+    private fun adaptations(id:String,name:String)=clean(name,120)?.let{info(BOOKS,id,w("Naar het werk van ")+it,w("Films en series naar een boek, verhaal of toneelstuk van deze schrijver."),ListKind.DYNAMIC)}
+    private fun years(id:String)=id.toIntOrNull()?.takeIf{it in anniversaries && id==it.toString()} ?: throw Bad()
+    /** The date is part of the text, so a list that was stored yesterday says so itself. */
+    private fun birthday(id:String):ExternalListInfo{
+        val day=today().format(DateTimeFormatter.ofPattern("d MMMM",if(dutch)Locale("nl") else Locale.ENGLISH))
+        val title=if(id==ALL_YEARS)w("Vandaag jarig") else w("Vandaag % jaar geleden").replace("%","${years(id)}")
+        val text=if(id==ALL_YEARS)w("Films die op % precies 10, 25 of 50 jaar geleden uitkwamen.") else w("Films die op % uitkwamen.").replace("%","% ${today().year-years(id)}")
+        return info(BIRTHDAY,id,title,text.replace("%",day),ListKind.DYNAMIC) ?: throw Bad()
+    }
+    private fun released(years:Int,page:Int,language:String,token:String):JSONObject{
+        val now=today();val day=now.minusYears(years.toLong())
+        // Films of 29 February have their birthday on the 28th in a year without that day.
+        val last=if(now.monthValue==2 && now.dayOfMonth==28 && !now.isLeapYear && day.isLeapYear)day.plusDays(1) else day
+        return call(3,"discover/movie",mapOf("primary_release_date.gte" to day.toString(),"primary_release_date.lte" to last.toString(),"vote_count.gte" to "5","sort_by" to "vote_count.desc","include_adult" to "false","language" to language,"page" to "$page"),token)
+    }
     private fun relation(id:String)=id.split('.').takeIf{p->p.size==3 && p[0] in setOf("recommendations","similar") && p[1] in setOf("movie","tv") || p.size==2 && p[0]=="person"}?.also{number(it.last())} ?: throw Bad()
     private fun related(id:String,o:JSONObject):ExternalListInfo?{
         val name=clean(o.optString("title").ifBlank{o.optString("name")},120) ?: return null
@@ -359,7 +402,12 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         const val LISTS="lists"
         const val TITLES="titles"
         const val RELATED="related"
+        const val BOOKS="books"
+        const val BIRTHDAY="birthday"
         const val NAMESPACE="TMDB"
+        private const val ALL_YEARS="all"
+        private const val BIRTHDAY_PAGES=3
+        private val anniversaries=listOf(10,25,50)
         private const val FEATURED="f."
         private const val SINGLE="c."
         const val DYNAMIC_PAGES=10

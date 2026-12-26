@@ -2,6 +2,7 @@ package nl.streamcore.metadata.tmdb
 
 import android.content.Context
 import android.content.res.AssetFileDescriptor
+import nl.streamcore.ipc.ListsWire
 import okhttp3.HttpUrl
 import java.io.FileInputStream
 import java.io.IOException
@@ -36,6 +37,7 @@ internal object DemoMode{
     fun trailer():MediaReader=AssetReader(checkNotNull(app).assets.openFd(checkNotNull(data).trailerFile))
     /** With the demo alone, only its own series can be opened. */
     fun series(token:String?,own:FilmSeries=FilmSeries.bundled):FilmSeries=data?.let{FilmSeries(it.filmSeries+if(token==TOKEN)emptyList() else own.all)} ?: own
+    fun writers(token:String?)=data?.let{(it.writers+if(token==TOKEN)emptyList() else Writers.bundled).take(ListsWire.MAX_LISTS)} ?: Writers.bundled
 }
 /** Random access over something that a player in another process reads. */
 internal interface MediaReader{
