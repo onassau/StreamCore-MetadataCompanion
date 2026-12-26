@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -400,7 +401,7 @@ private const val SUPPORT_PAGE="https://github.com/onassau/StreamCore/blob/devel
         }
         Text(t("Ik heb Metadata Companion met veel plezier ontwikkeld en hoop dat jij er net zoveel plezier van hebt. Geen reclame, geen abonnement, geen gedoe. Heeft het je avond een beetje leuker gemaakt? Dan mag je me trakteren op een koffie.","I had a lot of fun building Metadata Companion and hope you have just as much fun using it. No ads, no subscription, no nonsense. Did it make your evening a little better? Then you are welcome to buy me a coffee."),style=MaterialTheme.typography.bodyMedium)
         Text("— oNassau",style=MaterialTheme.typography.bodyMedium,fontStyle=FontStyle.Italic)
-        Button(onClick={a.openOfficial(SUPPORT_PAGE)},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("support-open")){Text(t("Trakteer op een koffie","Buy me a coffee"))}
+        Button(onClick={a.openOfficial(SUPPORT_PAGE)},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("support-open")){Icon(Icons.Default.Favorite,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp));Text(t("Trakteer op een koffie","Buy me a coffee"))}
         Text(t("Opent de steunpagina in je browser. Helemaal vrijwillig: de app blijft compleet, ook zonder.","Opens the support page in your browser. Entirely voluntary: the app stays complete without it."),style=MaterialTheme.typography.bodySmall)
     }
 }
