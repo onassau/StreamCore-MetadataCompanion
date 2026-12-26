@@ -1,123 +1,169 @@
-<img src="docs/images/showcase/addon.webp" alt="Works alone, shines together. The same film in StreamCore without and with the Metadata Companion." width="100%">
+<img src="docs/images/showcase/hero.webp" alt="From file name to film. A list with anniversaries, a film page and the dashboard of the Companion." width="100%">
 
-# StreamCore — Metadata Companion
+# StreamCore Metadata Companion
+
+**Your provider sends a file name. This add-on brings the film.**
 
 [![Android CI (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml)
 [![Companion integration (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml)
-[![Signed release workflow](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/release.yml/badge.svg?branch=release%2Fv0.8.0)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0)
+[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0)
+[![Development version](docs/badges/development.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop)
 
-**Richer IPTV, without the noise.**
+An optional add-on for [StreamCore](https://github.com/onassau/StreamCore), the IPTV Media Library for Android. It adds artwork, ratings, cast, stories, film series, lists and trailers. You choose what it may look up, and StreamCore works without it too.
 
-**IPTV, the way it should be. Powerful. No ads. No nonsense.**
+[**Download the signed release v0.8.0**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0) · [What’s new](docs/releases/v0.8.0.md) · [Architecture](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md)
 
-Your provider sends a file name. This add-on brings the film: artwork, ratings, cast, the story, the rest of the series and the trailer. You decide what it may look up, and StreamCore works without it too.
-
-[**Try the demo**](#try-it-without-a-token) · [How the apps work together: architecture](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md) · [StreamCore](https://github.com/onassau/StreamCore)
+Android 10 or later. Free and open source. No ads, no tracking, no StreamCore account. In Dutch and English.
 
 | | |
 | --- | --- |
-| **From file name to film** | Posters, backdrops, plot, genres, ratings, cast, crew and related titles |
+| **From file name to film** | Posters, backdrops, story, genres, ratings, cast, crew and related titles |
 | **The whole series** | Films by year or by the timeline of the story, seasons with release dates |
-| **Trailers** | Played inside StreamCore; every source is off until you turn it on |
+| **Something to watch tonight** | Books that became films, anniversaries, popular, new and your own lists |
 | **Careful with your data** | Never receives stream addresses, passwords or viewing history |
 
-This optional Android add-on connects [StreamCore](https://github.com/onassau/StreamCore) to TMDB using your own API token. It is an optional independently installed service integration for the IPTV Media Library, not an IPTV provider, downloader or self-hosted media server. StreamCore remains usable without it. The modular architecture is designed around local-first operation and F-Droid AntiFeatures separation; no F-Droid approval or classification is claimed.
+<img src="docs/images/showcase/film.webp" alt="Works alone, shines together. The same film in StreamCore without and with the Metadata Companion." width="100%">
 
-> **This page describes v0.8.0.** Lists, film series and trailers are checked on emulators and still need testing on a physical phone.
+### The same film, but now you know it
 
-[**Signed APK v0.8.0 (build 21)**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.8.0.md)
+Your provider sends little more than a name. The Companion finds the film behind it and brings the poster, the story, the score and the people who made it. In doubt? StreamCore shows the candidates and remembers what you choose.
 
-Android 10 or later. v0.8.0 is meant for [StreamCore v0.8.0](https://github.com/onassau/StreamCore/releases/tag/v0.8.0); film series need at least v0.7.8; season schedules need v0.7.1, lists v0.7.0 and trailers at least v0.6.15. Compatibility with older Core versions is not guaranteed.
+![Left the file name from a provider. Right the same film with poster, year, rating, cast and story.](docs/diagrams/tour/film.svg)
 
-## Try it without a token
-
-The Companion contains its own [demo data](Demo-data/README.md): 49 films and 15 series with ratings, cast, film series, lists and a trailer. All of it is fictional and nothing goes over the internet.
-
-1. Install StreamCore and the Companion.
-2. Open StreamCore and choose **Laat me de app zien**. The tour uses the demo provider.
-3. Pair the Companion on the add-ons page. Its demo is switched on already.
-
-StreamCore then has streams from one app and knowledge from the other, connected exactly as with real data. With your own token as well, demo titles stay on your device and all others are looked up as usual. The demo starts in v0.6.0-alpha and is not yet tested on a physical phone. [How the demo provider works](https://github.com/onassau/StreamCore/blob/develop/docs/demo-provider.md)
+[How a match is made](docs/intelligent-matching.md)
 
 <img src="docs/images/showcase/order.webp" alt="The whole story in the right order. A film series by release and by the timeline of the story." width="100%">
 
+### The whole series, in the order of the story
+
+Winter came out first, but the story starts in spring. For 79 well-known series the Companion knows both orders; every other film series works by year. The list of timelines keeps itself up to date, and one switch turns that off.
+
+![Four films by release and the same four by the timeline of the story.](docs/diagrams/tour/order.svg)
+
+[Where the order comes from](docs/film-series.md)
+
+<img src="docs/images/showcase/books.webp" alt="From book to film. A list of writers, and the films and series based on the work of one of them." width="100%">
+
+### From book to film
+
+Pick one of 40 well-known writers, or search for another, and see what was made from their work. StreamCore marks what you already have.
+
+![A writer and a shelf of books, and the films and series that came from them.](docs/diagrams/tour/books.svg)
+
+[How the list is made](docs/lists.md)
+
+<img src="docs/images/showcase/birthday.webp" alt="Out on this very day. Lists with films that turn ten, twenty-five or fifty today." width="100%">
+
+### Anniversaries today
+
+Films that came out exactly 10, 25 or 50 years ago today. Every day a different list, and a reason to finally watch that one classic. More to choose from: popular, new, upcoming, top rated, by genre, period or streaming service, and public lists by address.
+
+![A calendar page of 26 December points to films of 2016, 2001 and 1976.](docs/diagrams/tour/birthday.svg)
+
+[Lists](docs/lists.md) · [Lists in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/external-discovery-collections.md)
+
+<img src="docs/images/showcase/trailers.webp" alt="Trailers on your terms. The trailer sources, each with its own switch, and the optional proxy." width="100%">
+
+### Trailers without the circus
+
+Digital Digest and Internet Archive play inside StreamCore. The search runs in a list on your own device, so nobody sees what you look for. An optional SOCKS proxy such as Tor also hides your address. YouTube trailers open outside StreamCore, and only if you switch that on; its own terms, ads and tracking apply there.
+
+![Fetch the list, search on the device, play one.](docs/diagrams/tour/trailers.svg)
+
+[Trailers, privacy and coverage](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md)
+
+<img src="docs/images/showcase/privacy.webp" alt="You decide what it may look up. One setup page with a switch per source, and the page for your own token." width="100%">
+
+### You hold the switches
+
+Metadata and trailers have separate permissions, and every trailer source starts switched off. The Companion shows which app asks for access before you allow it, and you can take that back at any time. Your token is stored encrypted and never leaves for StreamCore.
+
+![StreamCore asks with a title, the Companion asks the service, and stream addresses, passwords and history stay home.](docs/diagrams/tour/privacy.svg)
+
+[Privacy in detail](#privacy-and-network) · [Connection between the apps](docs/headless-ipc.md)
+
+<img src="docs/images/showcase/demo.webp" alt="No token? Try it anyway. The demo switch in the Companion and the filled catalog in StreamCore." width="100%">
+
+### Try it without a token
+
+The Companion holds its own [demo data](Demo-data/README.md): 49 films and 15 series with cast, film series, lists and a trailer. All of it is fictional, and nothing goes over the internet. The panels on this page show exactly that demo.
+
+![No token and no internet, and still 49 films and 15 series.](docs/diagrams/tour/demo.svg)
+
+With your own token as well, demo titles stay on your device and all others are looked up as usual. [How the demo works](https://github.com/onassau/StreamCore/blob/develop/docs/demo-provider.md)
+
+## And there is more
+
+| | |
+| --- | --- |
+| [Season schedules](docs/headless-ipc.md) | Seasons, episodes and release dates, so StreamCore shows what is missing and what is coming |
+| [Setup with StreamCore](docs/headless-ipc.md) | One short page during the first start: identity, metadata and trailers |
+| [Careful with the service](docs/headless-ipc.md) | At least 300 ms between requests, at most 240 a minute, slower at once when the service asks |
+| Dashboard | What is ready and what is not; light, dark or system theme |
+
+## Get started
+
+![Install next to StreamCore, confirm once who is asking, use your own token or the demo.](docs/diagrams/tour/start.svg)
+
+1. Install [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.8.0) and this [Companion](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0). Choose the tour in StreamCore, or open Settings → Add-ons → Metadata and pair. Check the app and signature that the Companion shows.
+2. For your own catalog, create a free API Read Access Token in your [TMDB account settings](https://www.themoviedb.org/settings/api) and enter it in the Companion. Never share it in a chat, log or screenshot.
+3. Add the official logo as PNG from [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution) (at most 512 KiB) and confirm that your use fits the [terms](https://developer.themoviedb.org/docs/faq). Without this, live lookup stays off.
+4. Open a film, or switch on automatic metadata in StreamCore. Trailers are paired separately under Add-ons → Trailers.
+
+You can revoke the pairing or delete the token in the Companion. Metadata that StreamCore already saved is removed in StreamCore.
+
 ## Versions
 
+<!-- versions -->
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
 | [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.0 (build 112)](https://github.com/onassau/StreamCore/releases/tag/v0.8.0) | **v0.8.0 (build 112)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.0 (build 21)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.0) | **v0.8.0 (build 21)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.0 (build 21)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.0) | **v0.8.0 (build 21)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+<!-- /versions -->
+
+![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
 
 A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
 
-## How it works
+**Latest signed release: v0.8.0 (build 21), 26 December 2026.** Signing, certificate check, emulator upgrade and security scans succeeded. Lists, film series and trailers still need testing on a physical phone. [Release notes](docs/releases/v0.8.0.md) · [All releases](https://github.com/onassau/StreamCore-MetadataCompanion/releases)
 
-![StreamCore asks, the Companion looks it up, your catalog stays private](docs/diagrams/overview.svg)
+Made for StreamCore v0.8.0. Older StreamCore versions miss features: film series need v0.7.8, season schedules v0.7.1, lists v0.7.0 and trailers v0.6.15.
 
-<table><tr>
-<td align="center"><img src="docs/images/welcome.webp" alt="Welcome step that explains the companion" width="200"><br><sub>Guided start</sub></td>
-<td align="center"><img src="docs/images/metadata.webp" alt="Step for your own API token and attribution" width="200"><br><sub>Your own token</sub></td>
-<td align="center"><img src="docs/images/trailers.webp" alt="Step with optional trailer sources" width="200"><br><sub>Trailer sources</sub></td>
-<td align="center"><img src="docs/images/dashboard.webp" alt="Dashboard with readiness and settings" width="200"><br><sub>Dashboard</sub></td>
-</tr></table>
-
-Real app screens from the development version, v0.1.8-alpha, in English. The app also has Dutch and a light theme.
-
-## What does it do?
-
-- Add posters, backdrops, plot descriptions, genres, ratings, runtime, original language, cast and crew, and related titles where available.
-- Find a movie or series by title in Core, review candidates and remember a confirmed match. A paired compatible Core can request metadata automatically if enabled; manual review is still available.
-- **Set up with StreamCore (v0.7.0-alpha):** one short page during the first start of StreamCore covers identity, metadata and trailers. Every source stays off until you switch it on, one by one or all together.
-- Dutch or English, following StreamCore or your own choice under **Voorkeuren**.
-- Requests start at 300 ms apart and at most 240 a minute; a refusal by the service slows them down at once.
-- Guided onboarding walks through your own token, attribution, optional trailer source preferences, secure pairing and readiness.
-- An expandable Material 3 dashboard shows configuration and readiness; choose system, light or dark theme, Dutch or English.
-- Adaptive API pacing starts conservatively, adjusts within limits and respects actual rate-limit responses and Retry-After. A manual interval is available. The add-on does not promise unlimited requests.
-- **From book to film (v0.8.0):** choose one of 40 well-known writers, or search for another, and see the films and series based on their work.
-- **Anniversaries today (v0.8.0):** films that came out exactly 10, 25 or 50 years ago today. A different list every day; StreamCore refreshes a saved one at its own interval, daily by default. [How both lists are made](docs/lists.md).
-- Lists: browse popular, new, upcoming and top rated titles, filter by genre, period and streaming service, open film series, and add public lists by address or number. StreamCore turns them into categories and compares them with your catalog on the device. The Companion only receives the search or list, never your catalog. [Design and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/external-discovery-collections.md).
-- Film series: the films of a series by year of release or by the timeline of the story, for 79 well-known series. All other TMDB collections work by year. [Where the order comes from](docs/film-series.md). Since v0.6.1-alpha the list of timelines updates itself from this repository, without an app update; one switch turns that off.
-- Season schedules: seasons, episodes and release dates of one series, so StreamCore can show what is missing and what is coming. More list filters: score, length and spoken language.
-- Trailers: Digital Digest and Internet Archive, each off by default. They are searched on the device in a downloaded list, StreamCore plays through a temporary stream, and an optional SOCKS proxy such as Tor hides your IP address.
-- YouTube trailers open outside StreamCore, in the YouTube app or your browser, only if you choose that here. Off by default, and then StreamCore does not show them. This app contains no YouTube address and never contacts YouTube; the way a link is written comes from Wikidata. YouTube's own terms, ads and tracking apply after opening. [Privacy, IPC, coverage and what is not proven](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
-
-## Roadmap — planned, not shipped
-
-Trailers and lists wait for physical testing. After that: richer metadata and discovery. Synced Devices Mesh and Distributed Stream Intelligence aim to reuse validated metadata and technical stream observations across explicitly paired devices, avoiding redundant API calls and honoring per-account rate limits and consent. The Companion is designed to evolve within that generic capability boundary; cross-device orchestration is not implemented. [Core roadmap](https://github.com/onassau/StreamCore/blob/develop/docs/project-plan.md).
-
-## Get started
-
-1. Install the signed APK above. Install a compatible Core APK separately. Keep the two apps' signing keys independent.
-2. Open **StreamCore – Metadata Companion** from your launcher. Follow onboarding and create your own API Read Access Token in [TMDB account API settings](https://www.themoviedb.org/settings/api). Review [API documentation](https://developer.themoviedb.org/docs/getting-started) and [attribution requirements](https://developer.themoviedb.org/docs/faq).
-3. Import an approved official logo as PNG from [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution), preserving its colors and aspect ratio (max 512 KiB). It stays on your device. Confirm that your intended use, caching and host transfer/display comply with applicable terms; otherwise leave live lookup disabled.
-4. Enter the token in the Companion's secure dialog. Never share it in chat, logs, screenshots or repository settings.
-5. In StreamCore, open Settings → Add-ons → Metadata (v0.6.7: Metadata-instellingen) or a movie/series detail, select the Companion and pair. Trailers are paired separately under Add-ons → Trailers. Confirm the calling package and signer displayed by Companion. Return to Core and search or enable optional automatic metadata.
-6. Review a proposed match when necessary. Your metadata is stored locally by Core. You can revoke pairing or delete the token in Companion; cached metadata can be removed separately in Core.
-
-If Android rejects an upgrade because a debug installation uses a different signer, do not remove an existing app unless you understand the consequences: uninstalling deletes its local settings. Never replace a signing key to force an upgrade.
+> The panels show the real apps on a test system, with demo data; the drawn pictures are illustrations.
 
 ## Privacy and network
 
-The Companion holds your API token locally using AES-256-GCM and Android Keystore. It sends metadata search fields (title/type/year/language) and selected external IDs to the service, not IPTV addresses, credentials or watch history. Poster and backdrop requests are bounded and use the designated HTTPS CDN. Provider requests obey the Companion's rolling request guard and upstream cooldown; Core decides when and whether optional enrichment runs. There is no live API token in CI and no telemetry implemented by this add-on. The service itself is external and has its own terms and privacy practices. With *Film series → Update timelines over the internet* on (the default), the app also fetches one public text file from GitHub, at most once a day. Nothing is sent along; GitHub sees your IP address.
+The Companion holds your API token with AES-256-GCM and the Android Keystore. It sends title, kind, year and language, and the numbers of chosen titles, to the service. Never stream addresses, passwords or viewing history. Artwork comes from the service's own image server over HTTPS. There is no telemetry, and no live token in the automated tests.
 
-## Release verification
+With *Film series → Update timelines over the internet* on (the default), the app also fetches one public text file from GitHub, at most once a day. Nothing is sent along; GitHub sees your IP address. External services have their own terms and privacy practices.
 
-Every release passes the protected signing workflow: green checks on the exact commit, certificate pin, checksum, and an upgrade from the previous signed release on an emulator. The assets include the APK, SHA256SUMS, certificate fingerprint and source commit. A physical test of v0.8.0 has not been done. [Evidence of the first release](docs/releases/v0.1.7-alpha.md).
+## Where the Companion is going — roadmap
+
+![Now: lists, series and trailers. Next: tests on real phones. Later: devices share the lookups.](docs/diagrams/tour/roadmap.svg)
+
+First tests on physical phones, then richer details and discovery. Later, paired devices should share what they looked up, so the service gets fewer requests. These are plans, not claims about the released APK. [Roadmap of all apps](https://github.com/onassau/StreamCore/blob/develop/docs/roadmap.md)
 
 ## For developers
 
-Independent Android application (package `nl.streamcore.metadata.tmdb`, v0.8.0, versionCode 21). JDK 17, Android SDK 35, Gradle 8.9:
+Independent Android application, package `nl.streamcore.metadata.tmdb`. JDK 17, Android SDK 35, Gradle 8.9:
+
 ```sh
 gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `437dc448115cde03ea6d38c2406fb4135ad8acc6`.
+Tests use synthetic data and need no token. Everything that knows TMDB lives here, outside StreamCore. Integration tests are pinned to StreamCore source `437dc448115cde03ea6d38c2406fb4135ad8acc6`.
 
-[Trailers: privacy and IPC](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md) · [How the apps work together](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md) · [Headless IPC](docs/headless-ipc.md) · [Intelligent matching](docs/intelligent-matching.md) · [Migration and release policy](docs/migration.md) · [Maintainer guide](AGENTS.md) · [Report an issue](https://github.com/onassau/StreamCore-MetadataCompanion/issues)
+[Headless IPC](docs/headless-ipc.md) · [Matching](docs/intelligent-matching.md) · [Lists](docs/lists.md) · [Film series](docs/film-series.md) · [Release policy](docs/migration.md) · [Screens and pictures](tools/render/README.md) · [Maintainer guide](AGENTS.md)
 
 ## Attribution and distribution
 
-The owner reviewed provider rights and attribution and authorized public source/APK distribution on 22 December 2026. This is the owner's documented decision, not an independent legal assessment or provider endorsement. Official TMDB branding is not bundled; use the approved locally imported logo and required notices. If separate host attribution or other rights are required and not satisfied, do not enable live lookup. F-Droid submission/classification requires a separate review.
+This product uses the TMDB API but is not endorsed or certified by TMDB. The owner reviewed provider rights and attribution and authorized public source and APK distribution on 22 December 2026. This is the owner's documented decision, not an independent legal assessment or provider endorsement. Official TMDB branding is not bundled; use the approved logo that you import yourself. The separation from StreamCore is designed with F-Droid AntiFeatures in mind; no F-Droid approval or classification is claimed.
 
-TMDB references: [authentication](https://developer.themoviedb.org/docs/authentication-application) · [search and query details](https://developer.themoviedb.org/docs/search-and-query-for-details).
+TMDB references: [authentication](https://developer.themoviedb.org/docs/authentication-application) · [search and details](https://developer.themoviedb.org/docs/search-and-query-for-details)
+
+## Help
+
+[Report a problem](https://github.com/onassau/StreamCore-MetadataCompanion/issues) · [StreamCore](https://github.com/onassau/StreamCore) · [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh)
+
+Made by **oNassau**.

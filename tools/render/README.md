@@ -9,7 +9,20 @@ gradle -I ../StreamCore-MetadataCompanion/tools/render/render.init.gradle.kts \
   :app:testDebugUnitTest --tests '*RenderTest'
 ```
 
-The pictures appear in `StreamCore/build/render/`, at twice the density of a 411 dp wide phone.
+Add `-Drender.language=en` for the English app. The pictures appear in `StreamCore/build/render/`, at twice the density of a 411 dp wide phone.
+
+## The screens of this app itself
+
+```sh
+gradle -I tools/render/own/own.init.gradle.kts -Drender.own="$PWD/tools/render/own" \
+  :app:testDebugUnitTest --tests '*OwnRenderTest'
+```
+
+The pictures appear in `build/render/`. The state is invented: no token, no paired app and no network. `SyncRenderTest` above also makes the dialogs for the README of Synced Devices Mesh.
+
+## Panels and drawings
+
+`node tools/showcase.mjs <folder with @fontsource/inter> <folder with all pictures>` makes the panels of the README, `python3 tools/explain.py` the drawings.
 
 This lives here because Core must not know any add-on by name. It is an init script: neither app build changes, and nothing of it reaches an APK.
 
