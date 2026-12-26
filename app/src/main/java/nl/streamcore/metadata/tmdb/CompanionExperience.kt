@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -388,6 +390,21 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         if(open)Column(Modifier.padding(start=16.dp,end=16.dp,bottom=16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
     }
 }
+/** The project's own page; ways to donate stand there, so the app names no payment service. Same address in every app. */
+private const val SUPPORT_PAGE="https://github.com/onassau/StreamCore/blob/develop/SUPPORT.md"
+/** A personal note at the end of the overview. It never appears elsewhere, counts nothing and unlocks nothing. */
+@Composable private fun SupportNote(t:Copy,busy:Boolean,a:CompanionActions){
+    Panel{
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Image(painterResource(R.drawable.coffee_cup),null,Modifier.size(40.dp))
+            Text(t("Met veel plezier gemaakt","Made with joy"),style=MaterialTheme.typography.titleMedium)
+        }
+        Text(t("Ik heb Metadata Companion met veel plezier ontwikkeld en hoop dat jij er net zoveel plezier van hebt. Geen reclame, geen abonnement, geen gedoe. Heeft het je avond een beetje leuker gemaakt? Dan mag je me trakteren op een koffie.","I had a lot of fun building Metadata Companion and hope you have just as much fun using it. No ads, no subscription, no nonsense. Did it make your evening a little better? Then you are welcome to buy me a coffee."),style=MaterialTheme.typography.bodyMedium)
+        Text("— oNassau",style=MaterialTheme.typography.bodyMedium,fontStyle=FontStyle.Italic)
+        Button(onClick={a.openOfficial(SUPPORT_PAGE)},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("support-open")){Icon(Icons.Default.Favorite,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp));Text(t("Trakteer op een koffie","Buy me a coffee"))}
+        Text(t("Opent de steunpagina in je browser. Helemaal vrijwillig: de app blijft compleet, ook zonder.","Opens the support page in your browser. Entirely voluntary: the app stays complete without it."),style=MaterialTheme.typography.bodySmall)
+    }
+}
 @Composable private fun Dashboard(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Heading(t("Overzicht","Overview"),t("Beheer je verbindingen en mogelijkheden.","Manage your connections and capabilities."))
     ElevatedCard(colors=CardDefaults.elevatedCardColors(containerColor=MaterialTheme.colorScheme.primaryContainer),modifier=Modifier.fillMaxWidth()){
@@ -441,6 +458,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Text("Metadata Companion · "+s.version,style=MaterialTheme.typography.labelMedium)
         Attribution(s,t,busy,a)
     }
+    SupportNote(t,busy,a)
 }
 @Composable private fun ConfirmAction(label:String,detail:String,enabled:Boolean,confirm:()->Unit){
     var show by remember{mutableStateOf(false)}
