@@ -110,7 +110,7 @@ Independent Android application (package `nl.streamcore.metadata.tmdb`, current 
 gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `fd25fb784e834b21e4e34d0e0f1f998c414d63d5`.
+Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `b2a63d7fb534d8d2bceca129bac9c40a58b475b5`.
 
 [Trailers: privacy and IPC](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md) · [How the apps work together](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md) · [Headless IPC](docs/headless-ipc.md) · [Intelligent matching](docs/intelligent-matching.md) · [Migration and release policy](docs/migration.md) · [Maintainer guide](AGENTS.md) · [Report an issue](https://github.com/onassau/StreamCore-MetadataCompanion/issues)
 
