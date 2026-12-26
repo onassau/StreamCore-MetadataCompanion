@@ -26,7 +26,8 @@ internal sealed interface ListOutcome<out T>{
  * Translates official TMDB endpoints to the generic list contract. TMDB has no search over all public lists, so
  * lists are opened by ID or address, or found through a title that they contain. No website is read.
  */
-internal class ExternalLists(private val api:TmdbClient,private val names:ListNames,private val known:FilmSeries=FilmSeries.bundled,private val today:()->LocalDate={LocalDate.now()}){
+internal class ExternalLists(private val api:TmdbClient,private val names:ListNames,private val known:FilmSeries=FilmSeries.bundled,private val dutch:Boolean=true,private val today:()->LocalDate={LocalDate.now()}){
+    private fun w(text:String)=ListWords.of(text,dutch)
     private class Stop(val outcome:ApiOutcome):Exception()
     private class Bad:Exception()
     private fun <T> guard(block:()->T):ListOutcome<T> =try{ListOutcome.Data(block())}
@@ -36,7 +37,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
 
     /** Names of the demo and of the service are never mixed. */
     private fun own(token:String)=if(token==DemoMode.TOKEN)"demo:" else ""
-    private fun notice(id:String)=if(DemoMetadata.isDemo(id))DemoMode.data?.notice ?: DEMO_NOTICE else NOTICE
+    private fun notice(id:String)=if(DemoMetadata.isDemo(id))DemoMode.data?.notice ?: w(DEMO_NOTICE) else w(NOTICE)
     private fun genres(kind:String,language:String,token:String):Map<Int,String>{
         val key=own(token)+"genre:$kind:$language"
         val raw=names.read(key) ?: call(3,if(kind=="MOVIE")"genre/movie/list" else "genre/tv/list",mapOf("language" to language),token).also{require(it.getJSONArray("genres").length()>0)}
@@ -62,22 +63,22 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         // Streaming services are optional: the other choices keep working without them.
         val service=runCatching{services("MOVIE",language,token)}.getOrDefault(emptyList())
         val params=buildList{
-            add(ListParam("kind","Soort",listOf(ListOption("MOVIE","Films"),ListOption("SERIES","Series"))))
+            add(ListParam("kind",w("Soort"),listOf(ListOption("MOVIE",w("Films")),ListOption("SERIES",w("Series")))))
             if(genre.isNotEmpty())add(ListParam("genre","Genre",genre))
-            add(ListParam("period","Periode",periods.map{ListOption(it.key,it.value)}))
-            add(ListParam("sort","Volgorde",sorts.map{ListOption(it.key,it.value)}))
-            add(ListParam("score","Waardering",scores.map{ListOption(it.key,it.value)}))
-            add(ListParam("runtime","Speelduur",runtimes.map{ListOption(it.key,it.value.first)}))
-            add(ListParam("spoken","Oorspronkelijke taal",spoken.map{ListOption(it.key,it.value)}))
-            if(service.isNotEmpty())add(ListParam("service","Te zien bij",service.distinctBy{it.first}.map{ListOption(it.first.toString(),it.second)}))
+            add(ListParam("period",w("Periode"),periods.map{ListOption(it.key,w(it.value))}))
+            add(ListParam("sort",w("Volgorde"),sorts.map{ListOption(it.key,w(it.value))}))
+            add(ListParam("score",w("Waardering"),scores.map{ListOption(it.key,w(it.value))}))
+            add(ListParam("runtime",w("Speelduur"),runtimes.map{ListOption(it.key,w(it.value.first))}))
+            add(ListParam("spoken",w("Oorspronkelijke taal"),spoken.map{ListOption(it.key,w(it.value))}))
+            if(service.isNotEmpty())add(ListParam("service",w("Te zien bij"),service.distinctBy{it.first}.map{ListOption(it.first.toString(),it.second)}))
         }
         val all=listOf(
-            ListSourceInfo(DISCOVER,"Ontdekken",ListKind.DYNAMIC,false,false,"Kies genre, periode of dienst. De inhoud van zo’n lijst verandert vanzelf mee.",if(service.isEmpty())NOTICE else "$NOTICE Streamingdiensten: JustWatch.",params),
-            ListSourceInfo(COLLECTIONS,"Filmreeksen",ListKind.FRANCHISE,true,false,"Zoek een filmreeks, bijvoorbeeld op de naam van de held of de eerste film.",NOTICE),
-            ListSourceInfo(LISTS,"Lijsten van gebruikers",ListKind.LIST,true,true,"Plak het adres of nummer van een openbare TMDB-lijst, of typ een film of serie om lijsten te vinden waar die in staat. TMDB kan niet op lijstnaam zoeken.",NOTICE),
-            ListSourceInfo(RELATED,"Op basis van titel of persoon",ListKind.DYNAMIC,true,false,"Typ een film, serie, acteur of regisseur voor aanbevelingen, vergelijkbare titels of het werk van die persoon.",NOTICE),
-            ListSourceInfo(TITLES,"Titel zoeken",ListKind.TITLES,true,false,"Zoek een losse film of serie, ook als die nog niet in je catalogus staat.",NOTICE))
-        if(token==DemoMode.TOKEN)all.map{it.copy(hint=neutral(it.hint),attribution=DemoMode.data?.notice ?: DEMO_NOTICE)} else all
+            ListSourceInfo(DISCOVER,w("Ontdekken"),ListKind.DYNAMIC,false,false,w("Kies genre, periode of dienst. De inhoud van zo’n lijst verandert vanzelf mee."),if(service.isEmpty())w(NOTICE) else w(NOTICE)+w(" Streamingdiensten: JustWatch."),params),
+            ListSourceInfo(COLLECTIONS,w("Filmreeksen"),ListKind.FRANCHISE,true,false,w("Zoek een filmreeks, bijvoorbeeld op de naam van de held of de eerste film."),w(NOTICE)),
+            ListSourceInfo(LISTS,w("Lijsten van gebruikers"),ListKind.LIST,true,true,w("Plak het adres of nummer van een openbare TMDB-lijst, of typ een film of serie om lijsten te vinden waar die in staat. TMDB kan niet op lijstnaam zoeken."),w(NOTICE)),
+            ListSourceInfo(RELATED,w("Op basis van titel of persoon"),ListKind.DYNAMIC,true,false,w("Typ een film, serie, acteur of regisseur voor aanbevelingen, vergelijkbare titels of het werk van die persoon."),w(NOTICE)),
+            ListSourceInfo(TITLES,w("Titel zoeken"),ListKind.TITLES,true,false,w("Zoek een losse film of serie, ook als die nog niet in je catalogus staat."),w(NOTICE)))
+        if(token==DemoMode.TOKEN)all.map{it.copy(hint=neutral(it.hint),attribution=DemoMode.data?.notice ?: w(DEMO_NOTICE))} else all
     }
 
     fun browse(source:String,query:String,options:Map<String,String>,language:String,token:String):ListOutcome<List<ExternalListInfo>> =guard{
@@ -113,7 +114,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
                     }.filterNotNull()
                 }
             }
-            TITLES->if(q.isEmpty())emptyList() else listOfNotNull(info(TITLES,"q="+escape(q.take(100)),"Zoekresultaten: ${q.take(100)}","",ListKind.TITLES))
+            TITLES->if(q.isEmpty())emptyList() else listOfNotNull(info(TITLES,"q="+escape(q.take(100)),w("Zoekresultaten: ")+q.take(100),"",ListKind.TITLES))
             else->throw Bad()
         }.distinctBy{it.id}.take(ListsWire.MAX_LISTS).let{all->if(token==DemoMode.TOKEN)all.map{it.copy(description=neutral(it.description))} else all}
     }
@@ -127,7 +128,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
                 val parts=relation(id)
                 related(id,call(3,if(parts.size==2)"person/${parts[1]}" else "${parts[1]}/${parts[2]}",mapOf("language" to language),token)) ?: throw Bad()
             }
-            TITLES->info(TITLES,id,"Zoekresultaten: ${search(id)}","",ListKind.TITLES) ?: throw Bad()
+            TITLES->info(TITLES,id,w("Zoekresultaten: ")+search(id),"",ListKind.TITLES) ?: throw Bad()
             else->throw Bad()
         }
     }
@@ -267,9 +268,9 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         val name=clean(o.optString("title").ifBlank{o.optString("name")},120) ?: return null
         val year=o.optString("release_date").ifBlank{o.optString("first_air_date")}.take(4).takeIf{it.length==4}?.let{" ($it)"}.orEmpty()
         return when(id.substringBefore('.')){
-            "recommendations"->info(RELATED,id,"Aanbevolen na $name$year","Aanbevelingen van TMDB bij deze titel.",ListKind.DYNAMIC)
-            "similar"->info(RELATED,id,"Lijkt op $name$year","Titels met overeenkomstige genres en onderwerpen.",ListKind.DYNAMIC)
-            else->info(RELATED,id,"Met $name","Films en series waaraan deze persoon meewerkte.",ListKind.DYNAMIC)
+            "recommendations"->info(RELATED,id,w("Aanbevolen na ")+name+year,w("Aanbevelingen van TMDB bij deze titel."),ListKind.DYNAMIC)
+            "similar"->info(RELATED,id,w("Lijkt op ")+name+year,w("Titels met overeenkomstige genres en onderwerpen."),ListKind.DYNAMIC)
+            else->info(RELATED,id,w("Met ")+name,w("Films en series waaraan deze persoon meewerkte."),ListKind.DYNAMIC)
         }
     }
     private fun list(id:String,language:String,token:String)=call(4,"list/$id",mapOf("language" to language,"page" to "1"),token).let{o->
@@ -298,18 +299,18 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
     }
     private fun dynamic(id:String,language:String,token:String):ExternalListInfo{
         val o=options(id);val kind=o["kind"] ?: "MOVIE"
-        val what=if(kind=="MOVIE")"films" else "series"
+        val what=w(if(kind=="MOVIE")"films" else "series")
         o["feed"]?.let{feed->
             val (title,text)=feeds[feed]?.takeIf{kind in it.third}?.let{it.first to it.second} ?: throw Bad()
-            return info(DISCOVER,id,title.replace("%",what),text.replace("%",what),ListKind.DYNAMIC) ?: throw Bad()
+            return info(DISCOVER,id,w(title).replace("%",what),w(text).replace("%",what),ListKind.DYNAMIC) ?: throw Bad()
         }
         request(o,kind,language)
         val genre=o["genre"]?.let{value->genres(kind,language,token)[genreId(value,kind)] ?: throw Bad()}
-        val service=o["service"]?.let{value->runCatching{services(kind,language,token)+services("MOVIE",language,token)}.getOrDefault(emptyList()).firstOrNull{it.first.toString()==value}?.second ?: "gekozen dienst"}
-        val period=o["period"]?.let{periods.getValue(it)}
-        val extra=listOfNotNull(o["score"]?.let(scores::getValue),o["runtime"]?.let{runtimes.getValue(it).first},o["spoken"]?.let(spoken::getValue))
-        val title=(listOfNotNull(genre ?: if(kind=="MOVIE")"Films" else "Series",if(genre!=null && kind=="SERIES")"series" else null,period,service)+extra).joinToString(" · ")
-        return info(DISCOVER,id,title,"Wisselende selectie van $what, "+sorts.getValue(o["sort"] ?: "popular").lowercase()+".",ListKind.DYNAMIC) ?: throw Bad()
+        val service=o["service"]?.let{value->runCatching{services(kind,language,token)+services("MOVIE",language,token)}.getOrDefault(emptyList()).firstOrNull{it.first.toString()==value}?.second ?: w("gekozen dienst")}
+        val period=o["period"]?.let{w(periods.getValue(it))}
+        val extra=listOfNotNull(o["score"]?.let(scores::getValue),o["runtime"]?.let{runtimes.getValue(it).first},o["spoken"]?.let(spoken::getValue)).map(::w)
+        val title=(listOfNotNull(genre ?: w(if(kind=="MOVIE")"Films" else "Series"),if(genre!=null && kind=="SERIES")w("series") else null,period,service)+extra).joinToString(" · ")
+        return info(DISCOVER,id,title,w("Wisselende selectie van %, ").replace("%",what)+w(sorts.getValue(o["sort"] ?: "popular")).lowercase()+".",ListKind.DYNAMIC) ?: throw Bad()
     }
     private fun request(o:Map<String,String>,kind:String,language:String):Pair<String,Map<String,String>>{
         val movie=kind=="MOVIE";val root=if(movie)"movie" else "tv"
@@ -369,6 +370,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         const val DEMO_NOTICE="Fictieve demogegevens."
         /** The same explanation without the name of a service that was not asked. */
         fun neutral(text:String)=text.replace("TMDB-","demo-").replace("op TMDB","in de demo").replace("van TMDB","van de demo").replace("TMDB kan","De demo kan")
+            .replace("public TMDB list","public demo list").replace("on TMDB","in the demo").replace("from TMDB","from the demo").replace("TMDB users","demo users").replace("TMDB cannot","The demo cannot")
         const val SERVICES_NOTICE="Streaminggegevens: JustWatch, via TMDB."
         private val periods=linkedMapOf("recent" to "Afgelopen twee jaar","2020" to "Jaren 20","2010" to "Jaren 10","2000" to "Jaren 00","1990" to "Jaren 90","1980" to "Jaren 80","1970" to "Jaren 70","classic" to "Voor 1970")
         private val sorts=linkedMapOf("popular" to "Populair","rating" to "Best beoordeeld","new" to "Nieuwste eerst")

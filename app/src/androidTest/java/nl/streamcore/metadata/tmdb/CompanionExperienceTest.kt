@@ -37,6 +37,19 @@ class CompanionExperienceTest {
             check(resolver.update(uri,ContentValues().apply{put(MediaStore.MediaColumns.IS_PENDING,0)},null,null)==1)
         }finally{image.recycle()}
     }
+    /** Without an app that asks, extras alone must not open the short page, choose a language or switch the demo on. */
+    @Test fun extrasWithoutACallerDoNothing(){
+        val context=instrumentation.targetContext
+        context.getSharedPreferences("companion_experience",0).edit().clear().commit()
+        val before=DemoMode.on
+        val intent=Intent(Intent.ACTION_MAIN).setClass(context,LookupActivity::class.java)
+            .putExtra("nl.streamcore.extra.ONBOARDING",true).putExtra("nl.streamcore.extra.APP_LANGUAGE","nl").putExtra("nl.streamcore.extra.DEMO_CATALOG",true)
+        ActivityScenario.launch<LookupActivity>(intent).use{
+            compose.onNodeWithTag("onboarding-next").assertIsDisplayed()
+            compose.onNodeWithTag("together-allow").assertDoesNotExist()
+        }
+        check(DemoMode.on==before && !context.getSharedPreferences("companion_experience",0).contains("language"))
+    }
     @Test fun onboardingPersistsAndDashboardIsReachableWithoutProviders(){
         val context=instrumentation.targetContext
         context.getSharedPreferences("companion_experience",0).edit().clear().commit()

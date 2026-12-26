@@ -20,6 +20,12 @@ import java.util.concurrent.Executors
 
 /** Private owner-acceptance companion. Every network operation requires explicit user interaction. */
 class LookupActivity:ComponentActivity(){
+    private companion object{
+        const val EXTRA_LANGUAGE="nl.streamcore.extra.APP_LANGUAGE"
+        const val EXTRA_ONBOARDING="nl.streamcore.extra.ONBOARDING"
+        const val EXTRA_DEMO="nl.streamcore.extra.DEMO_CATALOG"
+        val LANGUAGES=setOf("nl","en")
+    }
     private lateinit var column:LinearLayout
     private lateinit var status:TextView
     private lateinit var credentials:CredentialStore
@@ -41,7 +47,10 @@ class LookupActivity:ComponentActivity(){
     private var revision by mutableStateOf(0)
     private var modernShown=false
     private var modernStatus by mutableStateOf("")
-    private val nl get()=resources.configuration.locales[0].language=="nl"
+    /** The choice made in StreamCore or here; without one the language of the device. */
+    private val nl get()=(experience.getString("language",null) ?: resources.configuration.locales[0].language)=="nl"
+    /** StreamCore sets up everything in one go: one page, both permissions, every choice still explicit. */
+    private val together get()=intent.action==MetadataWire.SETUP && intent.getBooleanExtra(EXTRA_ONBOARDING,false) && !intent.getBooleanExtra("extrasOnly",false)
     private fun tr(n:String,e:String)=if(nl)n else e
     private fun message(value:String){
         if(query==null)modernStatus=value else if(::status.isInitialized)status.text=value
@@ -74,7 +83,7 @@ class LookupActivity:ComponentActivity(){
                     route=Triple(trailers.routed(),trailers.routeHost(),trailers.routePort()),
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
-                    theme=experience.getString("theme","system") ?: "system",
+                    theme=experience.getString("theme","system") ?: "system",together=together,
                     series=SeriesList(this).state(),version=packageManager.getPackageInfo(packageName,0).versionName.orEmpty(),demo=DemoMode.on)
             }
             CompanionExperience(snapshot,nl,busy,modernStatus,
@@ -106,7 +115,9 @@ class LookupActivity:ComponentActivity(){
                     refresh={refresh()},
                     close={finish()},
                     updateSeries={SeriesList(this).enabled=it;refresh()},
-                    checkSeries={checkSeries()}
+                    checkSeries={checkSeries()},
+                    allSources={TrailerSources.registry.forEach{TrailerSources(this).setEnabled(it.id,true)};SeriesList(this).enabled=true;refresh()},
+                    language={experience.edit().putString("language",it).apply();modernStatus="";refresh()}
                 ))
         }
     }
@@ -163,7 +174,13 @@ class LookupActivity:ComponentActivity(){
         val pin=SigningIdentity.fingerprint(this,caller) ?: return
         if(caller!=displayedCaller || pin!=displayedPin){refresh();message(tr("Identiteit gewijzigd. Controleer opnieuw.","Identity changed. Verify again."));return}
         if(!extras && !allowed()){message(tr("Configureer eerst token, logo en voorwaarden.","Configure token, logo and terms first."));return}
-        val ok=if(extras)TrailerSources(this).authorize(caller,pin) else HostPairing(this).pair(caller,pin)
+        val ok=when{
+            extras->TrailerSources(this).authorize(caller,pin)
+            together->HostPairing(this).pair(caller,pin) && TrailerSources(this).authorize(caller,pin)
+            else->HostPairing(this).pair(caller,pin)
+        }
+        // Whoever came through here has seen the choices; the own introduction would only repeat them.
+        if(ok && together)experience.edit().putInt("step",5).apply()
         if(ok){setResult(RESULT_OK);finish()}else message(tr("Identiteit kon niet worden bevestigd.","Host identity could not be verified."))
     }
     private fun openCore(){
@@ -191,6 +208,9 @@ class LookupActivity:ComponentActivity(){
         }else if(intent.action==MetadataWire.SETUP){
             val caller=callingPackage
             if(caller==null || SigningIdentity.fingerprint(this,caller)==null){finish();return}
+            intent.getStringExtra(EXTRA_LANGUAGE)?.takeIf{it in LANGUAGES}?.let{experience.edit().putString("language",it).apply()}
+            // The demo is bundled and sends nothing, so it needs no permission to be ready for use.
+            if(savedInstanceState==null && together && intent.getBooleanExtra(EXTRA_DEMO,false) && !allowed())DemoMode.set(this,true)
         }else if(intent.action!=null && intent.action!=Intent.ACTION_MAIN){finish();return}
         showHome()
     }
@@ -211,7 +231,7 @@ class LookupActivity:ComponentActivity(){
         column.addView(status)
     }
     private fun attribution(){
-        column.addView(label("About / Credits",20f))
+        column.addView(label(tr("Over en bronvermelding","About / Credits"),20f))
         if(logo.isFile){
             BitmapFactory.decodeFile(logo.absolutePath)?.let{bitmap->
                 column.addView(ImageView(this).apply{
@@ -223,9 +243,9 @@ class LookupActivity:ComponentActivity(){
             }
         }
         column.addView(label("This product uses the TMDB API but is not endorsed or certified by TMDB."))
-        column.addView(label("Data and artwork source: The Movie Database (TMDB). Private acceptance only."))
-        button("Official logos and attribution"){openOfficial("https://www.themoviedb.org/about/logos-attribution")}
-        button("API terms and registration"){openOfficial("https://developer.themoviedb.org/docs/getting-started")}
+        column.addView(label(tr("Bron van gegevens en afbeeldingen: The Movie Database (TMDB). Alleen voor privégebruik.","Data and artwork source: The Movie Database (TMDB). Private acceptance only.")))
+        button(tr("Officiële logo's en bronvermelding","Official logos and attribution")){openOfficial("https://www.themoviedb.org/about/logos-attribution")}
+        button(tr("API-voorwaarden en aanmelden","API terms and registration")){openOfficial("https://developer.themoviedb.org/docs/getting-started")}
     }
     private fun openOfficial(url:String){
         try{startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)))}
@@ -236,61 +256,47 @@ class LookupActivity:ComponentActivity(){
         selected=null;poster=null;backdrop=null
         screen("Metadata Companion")
         val q=query
-        column.addView(label(if(q==null)"Configure the independent add-on, then start a lookup in StreamCore." else
+        column.addView(label(if(q==null)tr("Stel deze add-on in en start daarna een zoekopdracht in StreamCore.","Configure the independent add-on, then start a lookup in StreamCore.") else
             q.title+(q.year?.let{" ($it)"} ?: "")+" · "+q.kind+" · "+q.language))
-        column.addView(label(if(credentials.read()!=null)"API Read Access Token stored locally." else "No API token configured."))
-        button("Set / replace API Read Access Token"){editToken()}
-        button("Delete API token"){runCatching{credentials.clear()}.onSuccess{showHome()}.onFailure{status.text="Credential deletion failed."}}
+        column.addView(label(if(credentials.read()!=null)tr("API Read Access Token staat op dit toestel.","API Read Access Token stored locally.") else tr("Geen API-token ingesteld.","No API token configured.")))
+        button(tr("API Read Access Token instellen of vervangen","Set / replace API Read Access Token")){editToken()}
+        button(tr("API-token verwijderen","Delete API token")){runCatching{credentials.clear()}.onSuccess{showHome()}.onFailure{status.text=tr("Token verwijderen mislukt.","Credential deletion failed.")}}
         attribution()
-        button(if(logo.isFile)"Replace approved logo PNG" else "Import approved logo PNG"){
+        button(if(logo.isFile)tr("Goedgekeurd PNG-logo vervangen","Replace approved logo PNG") else tr("Goedgekeurd PNG-logo importeren","Import approved logo PNG")){
             try{startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="image/png"
-            },importCode)}catch(_:Exception){status.text="No file picker available."}
+            },importCode)}catch(_:Exception){status.text=tr("Geen bestandskiezer beschikbaar.","No file picker available.")}
         }
-        if(logo.isFile)button("Remove logo and review confirmation"){
+        if(logo.isFile)button(tr("Logo en beoordeling verwijderen","Remove logo and review confirmation")){
             logo.delete();policy.edit().clear().apply();showHome()
         }
         val confirm=CheckBox(this).apply{
-            text="I have reviewed the API terms and approved logo, and confirmed that my private use, local caching and return of data to the Core app are permitted with attribution in this add-on. If host-side attribution is required, I will not enable this integration."
+            text=tr("Ik heb de API-voorwaarden en het goedgekeurde logo beoordeeld en bevestigd dat mijn privégebruik, lokale opslag en doorgifte aan StreamCore met bronvermelding in deze add-on zijn toegestaan. Is bronvermelding in StreamCore zelf verplicht, dan zet ik dit niet aan.","I have reviewed the API terms and approved logo, and confirmed that my private use, local caching and return of data to the Core app are permitted with attribution in this add-on. If host-side attribution is required, I will not enable this integration.")
             isChecked=policy.getBoolean("reviewed",false) && logo.isFile
             isEnabled=logo.isFile
             setOnCheckedChangeListener{_,checked->policy.edit().putBoolean("reviewed",checked).apply()}
         }
         column.addView(confirm)
-        column.addView(label("Only the selected title, type, year and language are sent to TMDB when you press Search. No IPTV account, source URL or watch history is sent. Artwork is downloaded separately without the token."))
-        if(intent.action==MetadataWire.SETUP){
-            val caller=callingPackage
-            val pin=caller?.let{SigningIdentity.fingerprint(this,it)}
-            if(caller!=null && pin!=null){
-                column.addView(label("Authorize headless access",20f))
-                column.addView(label("Host: "+caller+"\nSigning SHA-256: "+pin))
-                column.addView(label("Allow this installed app to request metadata and artwork without reopening this screen. You can revoke access here at any time."))
-                button("Authorize and return"){
-                    if(!allowed()){status.text="Complete token, approved logo and review first.";return@button}
-                    if(HostPairing(this).pair(caller,pin)){setResult(RESULT_OK);finish()}
-                    else status.text="Host identity changed or could not be verified."
-                }
-            }
-        }
+        column.addView(label(tr("Alleen titel, soort, jaar en taal gaan naar TMDB wanneer je op Zoeken drukt. Geen IPTV-account, bronadres of kijkgeschiedenis. Afbeeldingen worden apart opgehaald, zonder token.","Only the selected title, type, year and language are sent to TMDB when you press Search. No IPTV account, source URL or watch history is sent. Artwork is downloaded separately without the token.")))
         HostPairing(this).pairedName()?.let{host->
-            column.addView(label("Authorized host: "+host))
-            button("Revoke headless access"){
-                if(HostPairing(this).clear())showHome() else status.text="Revocation failed."
+            column.addView(label(tr("Gekoppelde app: ","Authorized host: ")+host))
+            button(tr("Toegang intrekken","Revoke headless access")){
+                if(HostPairing(this).clear())showHome() else status.text=tr("Intrekken mislukt.","Revocation failed.")
             }
         }
-        if(q!=null)button("Search TMDB"){
-            if(!allowed()){status.text="Complete token, approved logo and terms review first.";return@button}
+        if(q!=null)button(tr("Zoeken bij TMDB","Search TMDB")){
+            if(!allowed()){status.text=tr("Rond eerst token, logo en voorwaarden af.","Complete token, approved logo and terms review first.");return@button}
             val token=access() ?: return@button
-            work("Searching…",{api.search(q,token)}){result->
+            work(tr("Zoeken…","Searching…"),{api.search(q,token)}){result->
                 when(result){
                     is SearchOutcome.Results->showResults(result.matches)
-                    is SearchOutcome.Backoff->status.text="Rate limit. Retry after "+result.seconds+" seconds."
-                    SearchOutcome.Rejected->status.text="Request rejected. Check API token and access."
-                    SearchOutcome.Failed->status.text="Search failed. Check connectivity and retry."
+                    is SearchOutcome.Backoff->status.text=tr("Limiet bereikt. Probeer over ","Rate limit. Retry in ")+result.seconds+" s."
+                    SearchOutcome.Rejected->status.text=tr("Verzoek geweigerd. Controleer je API-token.","Request rejected. Check API token and access.")
+                    SearchOutcome.Failed->status.text=tr("Zoeken mislukt. Controleer internet en probeer opnieuw.","Search failed. Check connectivity and retry.")
                 }
             }
         }
-        button("Close"){finish()}
+        button(tr("Sluiten","Close")){finish()}
     }
     private fun configured()=logo.isFile && policy.getBoolean("reviewed",false) && credentials.read()!=null
     private fun access()=DemoMode.access(if(configured())credentials.read() else null)
@@ -340,30 +346,30 @@ class LookupActivity:ComponentActivity(){
         }){ok->showHome();message(if(ok)tr("Logo geïmporteerd. Bevestig de beoordeling.","Logo imported. Confirm the review.") else tr("Import mislukt. Gebruik een goedgekeurde PNG van maximaal 512 KiB.","Import failed. Use an approved PNG, maximum 512 KiB."))}
     }
     private fun showResults(results:List<Match>){
-        screen("Choose TMDB match")
+        screen(tr("Kies de juiste titel","Choose TMDB match"))
         attribution()
-        if(results.isEmpty())column.addView(label("No matches. Return to Core and adjust title or year."))
+        if(results.isEmpty())column.addView(label(tr("Niets gevonden. Ga terug naar StreamCore en pas titel of jaar aan.","No matches. Return to Core and adjust title or year.")))
         results.forEach{m->
-            column.addView(label(m.title+" · "+(m.year?.toString() ?: "Unknown year")+
+            column.addView(label(m.title+" · "+(m.year?.toString() ?: tr("Jaar onbekend","Unknown year"))+
                 (m.rating?.let{" · "+it+"/10"} ?: ""),19f))
             if(m.overview.isNotBlank())column.addView(label(m.overview.take(240)))
-            button("Choose "+m.title){
+            button(tr("Kies ","Choose ")+m.title){
                 if(!allowed()){showHome();return@button}
                 val token=access() ?: return@button
                 val q=query ?: return@button
-                work("Retrieving selected details…",{
+                work(tr("Details ophalen…","Retrieving selected details…"),{
                     when(val result=api.details(m,q.language,token)){
                         is ApiOutcome.Data->runCatching{mapDetails(m,result.json,q.language)}.getOrNull()
                         else->null
                     }
                 }){detail->
-                    if(detail==null){status.text="Details unavailable or rate limited. No match returned."}
+                    if(detail==null){status.text=tr("Details niet beschikbaar of limiet bereikt. Er is niets teruggegeven.","Details unavailable or rate limited. No match returned.")}
                     else showDetail(detail)
                 }
             }
         }
-        button("Back"){showHome()}
-        button("Cancel"){finish()}
+        button(tr("Terug","Back")){showHome()}
+        button(tr("Annuleren","Cancel")){finish()}
     }
     private fun showDetail(detail:EnrichedMatch){
         selected=detail;poster=null;backdrop=null
@@ -372,24 +378,24 @@ class LookupActivity:ComponentActivity(){
     private fun renderDetail(){
         val detail=selected ?: return
         val m=detail.match
-        screen("Review selected match")
-        column.addView(label(m.title+" · "+(m.year?.toString() ?: "Unknown year"),22f))
+        screen(tr("Gekozen titel controleren","Review selected match"))
+        column.addView(label(m.title+" · "+(m.year?.toString() ?: tr("Jaar onbekend","Unknown year")),22f))
         column.addView(label(m.overview))
-        m.rating?.let{column.addView(label("Rating: "+it+"/10 · "+(m.votes?.toString() ?: "unknown")+" votes"))}
+        m.rating?.let{column.addView(label(tr("Waardering: ","Rating: ")+it+"/10 · "+(m.votes?.toString() ?: tr("onbekend","unknown"))+tr(" stemmen"," votes")))}
         val preview=poster
         if(preview!=null)BitmapFactory.decodeByteArray(preview,0,preview.size)?.let{bitmap->
-            column.addView(ImageView(this).apply{setImageBitmap(bitmap);adjustViewBounds=true;maxHeight=(220*resources.displayMetrics.density).toInt();contentDescription="Selected poster"})
+            column.addView(ImageView(this).apply{setImageBitmap(bitmap);adjustViewBounds=true;maxHeight=(220*resources.displayMetrics.density).toInt();contentDescription=tr("Gekozen poster","Selected poster")})
         }
         attribution()
-        if(detail.posterPath!=null || detail.backdropPath!=null)button("Download optional artwork"){
+        if(detail.posterPath!=null || detail.backdropPath!=null)button(tr("Afbeeldingen ophalen","Download optional artwork")){
             if(!allowed()){showHome();return@button}
-            work("Downloading bounded artwork…",{
+            work(tr("Afbeeldingen ophalen…","Downloading bounded artwork…"),{
                 artwork.fetch(detail.posterPath,false) to artwork.fetch(detail.backdropPath,true)
             }){images->poster=images.first;backdrop=images.second;renderDetail()
-                status.text=if(poster==null && backdrop==null)"Artwork unavailable; text metadata still usable." else "Artwork ready."}
+                status.text=if(poster==null && backdrop==null)tr("Afbeeldingen niet beschikbaar; de tekst is wel bruikbaar.","Artwork unavailable; text metadata still usable.") else tr("Afbeeldingen klaar.","Artwork ready.")}
         }
-        column.addView(label("Return this selected metadata to Core? Core will ask you to approve the match before storing it."))
-        button("Return selected match"){
+        column.addView(label(tr("Deze gegevens teruggeven aan StreamCore? StreamCore vraagt je de match te bevestigen voordat die wordt opgeslagen.","Return this selected metadata to Core? Core will ask you to approve the match before storing it.")))
+        button(tr("Gekozen titel teruggeven","Return selected match")){
             if(!allowed()){showHome();return@button}
             val result=Intent().putExtra("version",1).putExtra("nonce",nonce)
                 .putExtra("provider",DemoMetadata.namespaceOf(m.id)).putExtra("externalId",m.id).putExtra("title",m.title)
@@ -399,7 +405,7 @@ class LookupActivity:ComponentActivity(){
             poster?.let{result.putExtra("poster",it)};backdrop?.let{result.putExtra("backdrop",it)}
             setResult(RESULT_OK,result);finish()
         }
-        button("Cancel"){finish()}
+        button(tr("Annuleren","Cancel")){finish()}
     }
     private fun <T> work(message:String,task:()->T,done:(T)->Unit){
         if(busy)return

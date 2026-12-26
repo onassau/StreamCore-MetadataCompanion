@@ -43,6 +43,22 @@ class ExternalListsTest {
         assertEquals("Names are cached",3,paths.size)
         assertTrue(sources.all{"TMDB" in it.attribution})
     }
+    @Test fun namesOfListsFollowTheLanguageOfTheApp(){
+        val names=Names()
+        server(names,{MockResponse().setResponseCode(404)}){dutch->
+            // The names were stored by the first request, so the second needs no server.
+            val sources=data(dutch.sources("nl-NL","t"));val lists=data(dutch.browse("discover","",emptyMap(),"nl-NL","t"))
+            val other=ExternalLists(TmdbClient(),names,dutch=false){LocalDate.of(2026,12,24)}
+            val english=data(other.sources("nl-NL","t"));val listed=data(other.browse("discover","",emptyMap(),"nl-NL","t"))
+            assertEquals(sources.map{it.id to it.params.map{p->p.id to p.options.map{o->o.id}}},english.map{it.id to it.params.map{p->p.id to p.options.map{o->o.id}}})
+            assertEquals(lists.map{it.id},listed.map{it.id})
+            assertEquals("Lists by users",english.first{it.id=="lists"}.label)
+            assertEquals("Popular movies",listed.first{it.id=="kind=MOVIE&feed=popular"}.title)
+            for(s in sources){val e=english.first{it.id==s.id};assertNotEquals(s.label,e.label);assertNotEquals(s.hint,e.hint);assertNotEquals(s.attribution,e.attribution)}
+            for(l in lists)assertNotEquals(l.title,l.description,listed.first{it.id==l.id}.description)
+        }
+        assertTrue(ListWords.english.keys.none{it!=it.trim() && ListWords.english.getValue(it).trim()==ListWords.english.getValue(it)})
+    }
     @Test fun publicListUsesVersionFourWithMixedKindsAndPages(){
         val page=server(answer={path->if(path=="/4/list/42")json("""{"item_count":41,"total_pages":3,"results":[${movie(1,"Film")},{"id":1,"name":"Serie","media_type":"tv","first_air_date":"2020-01-02","genre_ids":[10765]},${movie(1,"Film")},${movie(3,"Adult",",\"adult\":true")},{"id":7,"media_type":"person","name":"Iemand"}]}""") else MockResponse().setResponseCode(404)}){data(it.items("lists","42",2,"nl-NL","t"))}
         assertEquals(listOf("MOVIE" to "1","SERIES" to "1"),page.items.map{it.kind to it.externalId})

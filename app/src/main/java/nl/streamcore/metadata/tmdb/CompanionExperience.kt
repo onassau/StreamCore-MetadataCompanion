@@ -44,7 +44,7 @@ internal data class CompanionSnapshot(
     val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
     val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
     val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String,
-    val series:SeriesListState, val version:String, val demo:Boolean=false
+    val series:SeriesListState, val version:String, val demo:Boolean=false, val together:Boolean=false
 ){
     val accountReady get()=token && logo!=null && reviewed
     val metadataConfigured get()=demo || accountReady
@@ -56,7 +56,7 @@ internal data class CompanionActions(
     val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
     val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
     val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit,
-    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}
+    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}, val allSources:()->Unit={}, val language:(String)->Unit={}
 )
 private val darkColors=darkColorScheme(
     primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
@@ -71,6 +71,7 @@ private val lightColors=lightColorScheme(
     onSurface=Color(0xFF17271D), onBackground=Color(0xFF17271D), onSurfaceVariant=Color(0xFF43564A)
 )
 private class Copy(private val nl:Boolean){
+    val dutch get()=nl
     operator fun invoke(n:String,e:String)=if(nl)n else e
 }
 
@@ -112,11 +113,16 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                     Column(Modifier.weight(1f).widthIn(max=620.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
                         verticalArrangement=Arrangement.spacedBy(12.dp)){
                         when{
+                            s.caller!=null && s.together->Together(s,t,busy,a)
                             s.caller!=null->Setup(s,t,busy,a)
                             s.step<5->Wizard(s,t,busy,a)
                             else->Dashboard(s,t,busy,a)
                         }
                     }
+                }
+                if(s.caller!=null && s.together)Button(onClick={a.authorize(false)},enabled=!busy && s.pin!=null && s.metadataConfigured,
+                    modifier=Modifier.widthIn(max=620.dp).fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp).heightIn(min=48.dp).testTag("together-allow")){
+                    Text(t("Toestaan en terug","Authorize and return"))
                 }
                 if(s.caller==null && s.step<5){
                     Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,
@@ -319,6 +325,40 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     if(s.series.checkedAt>0)Text(t("Laatst gecontroleerd: ","Last checked: ")+DateFormat.getDateTimeInstance().format(Date(s.series.checkedAt)),style=MaterialTheme.typography.bodySmall)
     Action(t("Nu controleren","Check now"),!busy && s.series.enabled,a.checkSeries)
 }
+/** During the first start of StreamCore: both permissions and every choice on one page. */
+@Composable private fun Together(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Heading(t("Koppelen met StreamCore","Pair with StreamCore"),
+        t("Je geeft deze app toegang tot metadata, afbeeldingen en trailers. Intrekken kan altijd in deze add-on.","You give this app access to metadata, artwork and trailers. You can always revoke it in this add-on."))
+    Panel{
+        Text(s.caller.orEmpty(),style=MaterialTheme.typography.titleMedium)
+        Text("SHA-256 "+(s.pin?:t("Niet beschikbaar","Not available")),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if(s.demo || !s.accountReady)DemoPanel(s,t,busy,a)
+    if(!s.metadataConfigured){Panel{Credentials(s,t,busy,a)};Panel{Attribution(s,t,busy,a)}}
+    Panel{
+        Text(t("Wat mag deze add-on ophalen?","What may this add-on fetch?"),style=MaterialTheme.typography.titleMedium)
+        Text(t("Alles staat uit tot jij het aanzet. De bron ziet bij ophalen en afspelen je IP-adres.","Everything is off until you switch it on. A source sees your IP address when fetching and playing."),
+            style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        s.sources.forEach{(source,enabled)->
+            Choice(t("Trailers van ","Trailers from ")+source.label,when{
+                source.external->t("Opent buiten StreamCore, met de voorwaarden, advertenties en volgsystemen van die dienst","Opens outside StreamCore, with the terms, advertisements and tracking of that service")
+                source.id=="internet-archive"->t("Klassieke trailers","Classic trailers")
+                else->t("Recente releases","Recent releases")
+            },enabled,busy,"source-"+source.id){a.enableSource(source.id,it)}
+        }
+        Choice(t("Filmreeksen bijwerken","Update film series"),t("Haalt af en toe een nieuwe lijst met tijdlijnen op bij GitHub","Occasionally fetches a new list of timelines from GitHub"),s.series.enabled,busy,"series-updates",a.updateSeries)
+        if(!s.series.enabled || s.sources.any{!it.second})OutlinedButton(onClick=a.allSources,enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("together-all")){Text(t("Alles aanzetten","Switch everything on"))}
+    }
+}
+@Composable private fun Choice(title:String,detail:String,on:Boolean,busy:Boolean,tag:String,change:(Boolean)->Unit){
+    Row(Modifier.fillMaxWidth().toggleable(on,enabled=!busy,role=Role.Switch,onValueChange=change).testTag(tag),verticalAlignment=Alignment.CenterVertically){
+        Column(Modifier.weight(1f).padding(end=12.dp)){
+            Text(title,style=MaterialTheme.typography.titleSmall)
+            Text(detail,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(on,null,enabled=!busy)
+    }
+}
 @Composable private fun Setup(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Heading(if(s.extrasOnly)t("Trailer-toegang bevestigen","Authorize trailer access") else t("Metadata-toegang bevestigen","Authorize metadata access"),
         t("Controleer de identiteit van de app die verbinding vraagt.","Verify the identity of the requesting app."))
@@ -367,13 +407,19 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
     Section(t("Filmreeksen","Film series"),tag="section-series"){SeriesUpdates(s,t,busy,a)}
     Section(t("Voorkeuren","Preferences")){
+        Text(t("Taal van de app","App language"),fontWeight=FontWeight.SemiBold)
+        listOf("nl" to "🇳🇱 Nederlands","en" to "🇬🇧 English").forEach{(id,label)->
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable(enabled=!busy,role=Role.RadioButton){a.language(id)}.testTag("language-"+id),verticalAlignment=Alignment.CenterVertically){
+                RadioButton(selected=t.dutch==(id=="nl"),onClick=null,enabled=!busy,modifier=Modifier.padding(horizontal=12.dp));Text(label)
+            }
+        }
         Text(t("Weergave","Appearance"),fontWeight=FontWeight.SemiBold)
         listOf("system" to t("Systeem","System"),"light" to t("Licht","Light"),"dark" to t("Donker","Dark")).forEach{(id,label)->
             Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable(enabled=!busy,role=Role.RadioButton){a.theme(id)},verticalAlignment=Alignment.CenterVertically){
                 RadioButton(selected=s.theme==id,onClick=null,enabled=!busy,modifier=Modifier.padding(horizontal=12.dp));Text(label)
             }
         }
-        Text(t("Taal, bronvolgorde, kwaliteit en achtergrondzoeken beheer je in StreamCore.","Manage language, source order, quality and background discovery in StreamCore."),style=MaterialTheme.typography.bodySmall)
+        Text(t("Taal van de metadata, bronvolgorde, kwaliteit en achtergrondzoeken beheer je in StreamCore.","Manage metadata language, source order, quality and background discovery in StreamCore."),style=MaterialTheme.typography.bodySmall)
         Action(t("Onboarding opnieuw bekijken","Review onboarding"),!busy){a.step(0)}
     }
     Section(t("Activiteit & diagnostiek","Activity & diagnostics"),Icons.Default.Info){
@@ -401,5 +447,5 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     TextButton(onClick={show=true},enabled=enabled,modifier=Modifier.heightIn(min=48.dp)){Text(label,color=MaterialTheme.colorScheme.error)}
     if(show)AlertDialog(onDismissRequest={show=false},title={Text(label)},text={Text(detail)},
         confirmButton={TextButton(onClick={show=false;confirm()}){Text(label)}},
-        dismissButton={TextButton(onClick={show=false}){Icon(Icons.Default.Close,contentDescription="Cancel")}})
+        dismissButton={TextButton(onClick={show=false}){Icon(Icons.Default.Close,contentDescription=null)}})
 }

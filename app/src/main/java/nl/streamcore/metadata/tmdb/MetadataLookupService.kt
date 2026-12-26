@@ -39,7 +39,7 @@ class MetadataLookupService:Service(){
     private val listsArtwork=ArtworkClient()
     private val seriesList by lazy{SeriesList(applicationContext)}
     private val listNames by lazy{StoredListNames(applicationContext)}
-    private fun lists(token:String)=ExternalLists(listsApi,listNames,DemoMode.series(token,seriesList.current()))
+    private fun lists(token:String,dutch:Boolean=true)=ExternalLists(listsApi,listNames,DemoMode.series(token,seriesList.current()),dutch)
     private val listsWorker=Executors.newSingleThreadExecutor()
     private val listsImages=Executors.newSingleThreadExecutor()
     private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
@@ -66,7 +66,7 @@ class MetadataLookupService:Service(){
         super.onCreate()
         pairing=HostPairing(this)
         credentials=CredentialStore(this)
-        api.restore(getSharedPreferences("api_pacing",MODE_PRIVATE).getInt("learned_interval",2000))
+        api.restore(getSharedPreferences("api_pacing",MODE_PRIVATE).getInt("learned_interval_v2",API_INTERVAL))
     }
     override fun onBind(intent:Intent?):IBinder?=if(intent?.action==W.SERVICE)messenger.binder else null
     private fun configured()=File(filesDir,"approved_logo.png").isFile &&
@@ -85,7 +85,7 @@ class MetadataLookupService:Service(){
                     traffic.lastStatus?.let{putInt(W.API_LAST_STATUS,it)}
                     putLong(W.API_COOLDOWN,traffic.cooldown)
                     putInt(W.API_INTERVAL,if(demoOnly)100 else traffic.intervalMs)
-                    getSharedPreferences("api_pacing",MODE_PRIVATE).edit().putInt("learned_interval",traffic.intervalMs).apply()
+                    getSharedPreferences("api_pacing",MODE_PRIVATE).edit().putInt("learned_interval_v2",traffic.intervalMs).apply()
                 }
             }
             r.reply.send(Message.obtain(null,W.RESPONSE).apply{this.data=data})
@@ -234,12 +234,14 @@ class MetadataLookupService:Service(){
         val page=b.getInt("page",1)
         startLists(r,listsWorker){
             val token=access() ?: return@startLists Result(W.SETUP_REQUIRED)
-            val lists=lists(token)
+            // Optional field: the language of the app that asks; an older one was Dutch.
+            val dutch=b.getString("appLanguage","nl")!="en"
+            val lists=lists(token,dutch)
             when(r.op){
                 L.STATUS->listResult(lists.sources(language,token)){putString(L.FEATURES,L.FEATURE+","+L.FEATURE_EPISODES+","+L.FEATURE_SERIES);putString("sources",ListsCodec.sources(it))}
                 L.BROWSE->listResult(lists.browse(source,query,options,language,token)){putString("lists",ListsCodec.lists(it))}
                 L.GET->listResult(lists.get(source,list,language,token)){putString("lists",ListsCodec.lists(listOf(it)))}
-                L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it));putString("attribution",if(DemoMetadata.isDemo(list))DemoMode.data?.notice.orEmpty() else ExternalLists.SERVICES_NOTICE)}
+                L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it));putString("attribution",if(DemoMetadata.isDemo(list))DemoMode.data?.notice.orEmpty() else ListWords.of(ExternalLists.SERVICES_NOTICE,dutch))}
                 L.EPISODES->listResult(lists.episodes(list,language,token)){putString("schedule",ListsCodec.schedule(it))}
                 L.SERIES_INDEX->{
                     seriesList.refresh()

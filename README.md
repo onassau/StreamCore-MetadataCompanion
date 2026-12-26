@@ -23,19 +23,19 @@ Your provider sends a file name. This add-on brings the film: artwork, ratings, 
 
 This optional Android add-on connects [StreamCore](https://github.com/onassau/StreamCore) to TMDB using your own API token. It is an optional independently installed service integration for the IPTV Media Library, not an IPTV provider, downloader or self-hosted media server. StreamCore remains usable without it. The modular architecture is designed around local-first operation and F-Droid AntiFeatures separation; no F-Droid approval or classification is claimed.
 
-> **You are reading the development documentation (v0.6.2-alpha).** Lists and trailers are not in the signed download yet and still need testing on a physical phone. For the released app, see the [main branch](https://github.com/onassau/StreamCore-MetadataCompanion/blob/main/README.md).
+> **You are reading the development documentation (v0.7.0-alpha).** Lists and trailers are not in the signed download yet and still need testing on a physical phone. For the released app, see the [main branch](https://github.com/onassau/StreamCore-MetadataCompanion/blob/main/README.md).
 
-[**Try the development version v0.6.2-alpha (build 19)**](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) · [Signed APK v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
+[**Try the development version v0.7.0-alpha (build 20)**](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) · [Signed APK v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) · [Release history](https://github.com/onassau/StreamCore-MetadataCompanion/releases) · [Release notes](docs/releases/v0.1.7-alpha.md)
 
-Android 10 or later. First official signed alpha released 22 December 2026. The development version is meant for StreamCore v0.7.10; film series need at least v0.7.8; season schedules need v0.7.1, lists v0.7.0 and trailers at least v0.6.15. The released version is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
+Android 10 or later. First official signed alpha released 22 December 2026. The development version is meant for StreamCore v0.8.0; film series need at least v0.7.8; season schedules need v0.7.1, lists v0.7.0 and trailers at least v0.6.15. The released version is tested against [Core v0.6.7 build 86](https://github.com/onassau/StreamCore/releases/tag/v0.6.7), now officially signed and published. Compatibility with older Core versions is not guaranteed.
 
 ## Try it without a token
 
 The Companion contains its own [demo data](Demo-data/README.md): 49 films and 15 series with ratings, cast, film series, lists and a trailer. All of it is fictional and nothing goes over the internet.
 
 1. Install both development versions.
-2. In StreamCore, tap **Demo provider inschakelen**.
-3. In the Companion, tap **Demo gebruiken** and pair the two apps.
+2. Open StreamCore and choose **Laat me de app zien**. The tour uses the demo provider.
+3. Pair the Companion on the add-ons page. Its demo is switched on already.
 
 StreamCore then has streams from one app and knowledge from the other, connected exactly as with real data. With your own token as well, demo titles stay on your device and all others are looked up as usual. The demo starts in v0.6.0-alpha and is not yet tested on a physical phone. [How the demo provider works](https://github.com/onassau/StreamCore/blob/develop/docs/demo-provider.md)
 
@@ -45,9 +45,9 @@ StreamCore then has streams from one app and knowledge from the other, connected
 
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.7.11 (build 111)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.6.2-alpha (build 19)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.7.0-alpha (build 19)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.6.7 (build 86)](https://github.com/onassau/StreamCore/releases/tag/v0.6.7) | **v0.8.0 (build 112)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.1.7-alpha (build 11)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.1.7-alpha) | **v0.7.0-alpha (build 20)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | none yet | **v0.8.0-alpha (build 20)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 
 A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. Every test build has its own temporary signature, so Android will not install it over the release or over another test build. Removing the installed app also deletes its local data.
 
@@ -68,6 +68,9 @@ Real app screens from the development version, v0.1.8-alpha, in English. The app
 
 - Add posters, backdrops, plot descriptions, genres, ratings, runtime, original language, cast and crew, and related titles where available.
 - Find a movie or series by title in Core, review candidates and remember a confirmed match. A paired compatible Core can request metadata automatically if enabled; manual review is still available.
+- **Set up with StreamCore (v0.7.0-alpha):** one short page during the first start of StreamCore covers identity, metadata and trailers. Every source stays off until you switch it on, one by one or all together.
+- Dutch or English, following StreamCore or your own choice under **Voorkeuren**.
+- Requests start at 300 ms apart and at most 240 a minute; a refusal by the service slows them down at once.
 - Guided onboarding walks through your own token, attribution, optional trailer source preferences, secure pairing and readiness.
 - An expandable Material 3 dashboard shows configuration and readiness; choose system, light or dark theme, Dutch or English.
 - Adaptive API pacing starts conservatively, adjusts within limits and respects actual rate-limit responses and Retry-After. A manual interval is available. The add-on does not promise unlimited requests.
@@ -102,12 +105,12 @@ The first official signed alpha passed the protected signing workflow, certifica
 
 ## For developers
 
-Independent Android application (package `nl.streamcore.metadata.tmdb`, current development build v0.6.2-alpha, versionCode 19). JDK 17, Android SDK 35, Gradle 8.9:
+Independent Android application (package `nl.streamcore.metadata.tmdb`, current development build v0.7.0-alpha, versionCode 20). JDK 17, Android SDK 35, Gradle 8.9:
 ```sh
 gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `b85c886cf4232b55abc4b79370d21a5504b5e1b2`.
+Synthetic tests and integration CI do not need a live token. Generic v2 IPC keeps TMDB-specific implementation outside Core. Core integration is pinned to source `fd25fb784e834b21e4e34d0e0f1f998c414d63d5`.
 
 [Trailers: privacy and IPC](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md) · [How the apps work together](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md) · [Headless IPC](docs/headless-ipc.md) · [Intelligent matching](docs/intelligent-matching.md) · [Migration and release policy](docs/migration.md) · [Maintainer guide](AGENTS.md) · [Report an issue](https://github.com/onassau/StreamCore-MetadataCompanion/issues)
 
