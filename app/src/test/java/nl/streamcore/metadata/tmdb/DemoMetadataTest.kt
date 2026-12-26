@@ -1,0 +1,90 @@
+package nl.streamcore.metadata.tmdb
+
+import nl.streamcore.ipc.*
+import okhttp3.HttpUrl
+import okhttp3.OkHttpClient
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+
+/** The bundled demo through the real client, mapper and list translation. A request that leaves the device fails the test. */
+class DemoMetadataTest{
+    private val root=listOf(File("../Demo-data"),File("Demo-data")).first{it.isDirectory}
+    private var today=LocalDate.of(2027,3,10)
+    private val json=File(root,"metadata.json").readText()
+    private val demo=DemoMetadata(json){today}
+    private val outside=mutableListOf<HttpUrl>()
+    private val http=OkHttpClient.Builder().addInterceptor{outside+=it.request().url;throw java.io.IOException("Network")}.build()
+    private val api=TmdbClient(http=http,traffic=ApiTraffic(),demo={url,token->val only=token==DemoMode.TOKEN;demo.answer(url,only)?.let{ApiOutcome.Data(it)} ?: ApiOutcome.Failed.takeIf{only}})
+    private val names=object:ListNames{val all=HashMap<String,String>();override fun read(key:String)=all[key];override fun save(key:String,value:String){all[key]=value}}
+    private val lists=ExternalLists(api,names,FilmSeries(demo.filmSeries)){today}
+    private val token=DemoMode.TOKEN
+    private val nl="nl-NL"
+    private fun <T> ListOutcome<T>.value()=(this as? ListOutcome.Data<T> ?: throw AssertionError(toString())).value
+    private fun rows(name:String)=JSONObject(json).getJSONArray(name).let{a->(0 until a.length()).map(a::getJSONObject)}
+    private fun matches(title:String,year:Int?,kind:String="MOVIE",access:String=token)=api.search(Lookup(title,kind,year,nl),access)
+
+    @Test fun everyTitleIsFoundByItsNamesAndHasCompleteDetails(){
+        for((table,kind) in listOf("movies" to "MOVIE","series" to "SERIES"))for(o in rows(table)){
+            val id=o.getLong("id").toString();val year=o.getString(if(kind=="MOVIE")"released" else "firstAired").take(4).toInt()
+            for(language in listOf("nl","en")){
+                val title=o.getJSONObject("title").getString(language);val hits=(matches(title,year,kind) as SearchOutcome.Results).matches
+                assertEquals(title,id,hits.first().id)
+                assertTrue(demo.knows(title));assertTrue(DemoMetadata.isDemo(id))
+            }
+            val match=Match(id,"x",kind,year,"",null,null)
+            val detail=mapDetails(match,checkNotNull(demo.answer(detailUrl(match,nl),true)){id+kind},nl)
+            assertEquals(o.getJSONObject("title").getString("nl"),detail.match.title);val announced=o.optInt("votes")==0;assertEquals(announced,detail.match.rating==null);assertTrue(detail.match.overview.isNotBlank())
+            val facts=JSONObject(detail.details);assertTrue(facts.getJSONArray("genres").length()>0);assertTrue(announced || facts.optInt("runtime")>0);assertTrue(announced || facts.optString("certificationRegion")=="NL")
+            val extended=JSONObject(detail.extended);for(key in listOf("cast","crew","related","trailers"))assertTrue("$id $key",extended.getJSONArray(key).length()>0)
+            for((path,folder) in listOf(detail.posterPath to "posters",detail.backdropPath to "backdrops")){
+                assertTrue(id,DemoMode.isPicture(path!!));assertTrue(path,File(root,"$folder/${path.removePrefix(DemoMetadata.PICTURE)}").isFile)
+            }
+        }
+        assertTrue(outside.isEmpty())
+    }
+    @Test fun everyCollectionHasAStoryOrder(){
+        val index=lists.seriesIndex().value();assertEquals(rows("collections").size,index.size)
+        for(ref in index){
+            val s=lists.series(ref.id,nl,token).value()!!
+            assertTrue(s.title,s.complete && s.items.all{it.namespace=="DEMO" && it.valid()});assertEquals(s.items.map{it.externalId}.toSet(),s.timeline.map{it.externalId}.toSet())
+            assertEquals(s.items.map{it.released},s.items.map{it.released}.sortedBy{it})
+            assertEquals(s,lists.seriesOf(s.items.first().externalId,nl,token).value());assertFalse(s.attribution.contains("endorsed"))
+            assertNotNull(ListsCodec.series(s))
+        }
+        // The seasons were made in another order than they take place.
+        val time=index.first{it.title=="Time Examples"}.let{lists.series(it.id,nl,token).value()!!}
+        assertNotEquals(time.items.map{it.externalId},time.timeline.map{it.externalId})
+    }
+    @Test fun everyListAndChoiceAnswers(){
+        val sources=lists.sources(nl,token).value();assertTrue(sources.all{it.valid()});assertTrue(sources.none{"endorsed" in it.attribution || "op TMDB" in it.hint})
+        val presets=lists.browse(ExternalLists.DISCOVER,"",emptyMap(),nl,token).value();assertTrue(presets.size>=20)
+        val filled=presets.count{lists.items(it.source,it.id,1,nl,token).value().items.isNotEmpty()};assertTrue("$filled of ${presets.size}",filled>=presets.size-6)
+        for(source in listOf(ExternalLists.COLLECTIONS to "lattice",ExternalLists.LISTS to "Interstellar Dawn",ExternalLists.RELATED to "Asfaltkoning",ExternalLists.RELATED to "Mira Valkenhorst",ExternalLists.TITLES to "time examples")){
+            val found=lists.browse(source.first,source.second,emptyMap(),nl,token).value();assertTrue(source.toString(),found.isNotEmpty())
+            for(l in found){assertNotNull(lists.get(l.source,l.id,nl,token).value());val page=lists.items(l.source,l.id,1,nl,token).value();assertTrue(l.title,page.items.isNotEmpty() && page.items.all{it.namespace=="DEMO"})}
+        }
+        assertEquals(listOf("Demoflix"),lists.services("SERIES","9900002001",nl,token).value());assertTrue(names.all.keys.all{it.startsWith("demo:")});assertTrue(outside.isEmpty())
+    }
+    @Test fun aRunningSeriesHasDatesAroundToday(){
+        val running=rows("series").first{s->(0 until s.getJSONArray("seasons").length()).any{s.getJSONArray("seasons").getJSONObject(it).has("weekly")}}
+        fun dates()=lists.episodes(running.getLong("id").toString(),nl,token).value().also{assertTrue(it.complete && !it.ended)}.episodes.filter{it.season==2}.map{LocalDate.parse(it.released)}
+        val before=dates();assertTrue(before.any{it<=today} && before.any{it>today});assertTrue(before.all{it.dayOfWeek.value==4})
+        today=today.plusWeeks(5);assertEquals(before.map{it.plusWeeks(5)},dates())
+        // The same example as in the test of the demo provider in Core.
+        assertEquals(LocalDate.of(2027,3,11),DemoMetadata.weeklyDate(0,4,0,LocalDate.of(2027,3,8)));assertEquals(LocalDate.of(2027,3,18),DemoMetadata.weeklyDate(-1,4,2,LocalDate.of(2027,3,8)))
+    }
+    @Test fun withAnAccountOnlyDemoTitlesStayHere(){
+        assertEquals(1,(matches("Asfaltkoning",2024,access="own-token") as SearchOutcome.Results).matches.size);assertTrue(outside.isEmpty())
+        assertEquals(SearchOutcome.Failed,matches("Some Real Film",2020,access="own-token"));assertEquals("api.themoviedb.org",outside.single().host)
+        assertTrue(api.details(Match("603","x","MOVIE",1999,"",null,null),nl,"own-token") is ApiOutcome.Failed);assertEquals(2,outside.size)
+        assertFalse(DemoMetadata.isDemo("603"));assertEquals("TMDB",DemoMetadata.namespaceOf("603"))
+    }
+    @Test fun theStandInForATokenNeverLeavesTheDevice(){
+        val off=TmdbClient(http=http,traffic=ApiTraffic(),demo={_,_->null})
+        assertEquals(ApiOutcome.Rejected,off.checkConnection(DemoMode.TOKEN));assertTrue(outside.isEmpty())
+        assertTrue(api.checkConnection(token) is ApiOutcome.Data)
+    }
+}

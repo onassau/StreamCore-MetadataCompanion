@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -42,10 +44,11 @@ internal data class CompanionSnapshot(
     val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
     val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
     val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String,
-    val series:SeriesListState, val version:String
+    val series:SeriesListState, val version:String, val demo:Boolean=false
 ){
-    val metadataConfigured get()=token && logo!=null && reviewed
-    val trailersReady get()=trailerPaired && sources.any{it.second}
+    val accountReady get()=token && logo!=null && reviewed
+    val metadataConfigured get()=demo || accountReady
+    val trailersReady get()=trailerPaired && (demo || sources.any{it.second})
     val metadataReady get()=metadataConfigured && metadataPaired
 }
 internal data class CompanionActions(
@@ -53,7 +56,7 @@ internal data class CompanionActions(
     val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
     val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
     val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit,
-    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit
+    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}
 )
 private val darkColors=darkColorScheme(
     primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
@@ -184,10 +187,12 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 HorizontalDivider()
                 Line(t("Trailers & extra's","Trailers & extras"),t("Optionele bronnen, elk standaard uit en zonder volgsoftware","Optional sources, each off by default and without tracking software"))
             }
+            DemoPanel(s,t,busy,a)
             Panel{Text(t("Privé en lokaal","Private and local"),fontWeight=FontWeight.SemiBold)
                 Text(t("Geen account bij StreamCore. Je eigen API-token blijft versleuteld op dit toestel.","No StreamCore account. Your API token stays encrypted on this device."))}
         }
         1->{
+            if(s.demo)DemoPanel(s,t,busy,a)
             Heading(t("Verbind je TMDB-account","Connect your TMDB account"),
                 t("Gebruik je eigen Read Access Token. Deze stap is optioneel voor trailers.","Use your own Read Access Token. This step is optional for trailers."))
             Panel{Credentials(s,t,busy,a)}
@@ -212,11 +217,26 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         }
     }
 }
+/** The bundled catalogue: the same screens and requests, answered from this app. */
+@Composable private fun DemoPanel(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Panel{
+        Row(Modifier.fillMaxWidth().toggleable(s.demo,enabled=!busy,role=Role.Switch,onValueChange=a.demo).testTag("demo-mode"),verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f).padding(end=12.dp)){
+                Text(t("Demo gebruiken","Use the demo"),style=MaterialTheme.typography.titleMedium)
+                Text(t("Metadata, posters, filmreeksen en trailers bij de demo provider van StreamCore. Zonder token en zonder internet.",
+                    "Metadata, posters, film series and trailers for the StreamCore demo provider. No token and no internet needed."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(s.demo,null,enabled=!busy)
+        }
+        if(s.demo)Text(if(s.accountReady)t("Demotitels komen uit deze app, alle andere titels van TMDB.","Demo titles come from this app, all other titles from TMDB.")
+            else t("Alleen de demotitels worden herkend. Voeg een token toe voor je eigen catalogus.","Only demo titles are recognized. Add a token for your own catalog."),style=MaterialTheme.typography.bodySmall)
+    }
+}
 @Composable private fun Credentials(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Line(t("API-token","API token"),if(s.token)t("Versleuteld opgeslagen","Encrypted on this device") else t("Niet ingesteld","Not configured"),s.token)
     Action(t("TMDB API-instellingen","TMDB API settings"),!busy){a.openOfficial("https://www.themoviedb.org/settings/api")}
     Action(if(s.token)t("Token vervangen","Replace token") else t("Token toevoegen","Add token"),!busy,a.token)
-    Action(t("Verbinding testen","Test connection"),!busy && s.metadataConfigured,a.checkToken)
+    Action(t("Verbinding testen","Test connection"),!busy && s.accountReady,a.checkToken)
     if(s.lastCheck>0 && s.token)Text(t("Laatste geslaagde test: ","Last successful test: ")+DateFormat.getDateTimeInstance().format(Date(s.lastCheck)),style=MaterialTheme.typography.bodySmall)
     if(s.token)ConfirmAction(t("Token verwijderen","Remove token"),t("Metadata-opvragen stopt totdat je een nieuw token configureert.","Metadata lookups stop until you configure a new token."),!busy,a.removeToken)
 }
@@ -302,6 +322,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Button(onClick={a.authorize(s.extrasOnly)},enabled=!busy && s.pin!=null && (s.extrasOnly || s.metadataConfigured),
             modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(t("Toestaan en terug","Authorize and return"))}
     }
+    if(s.demo || !s.metadataConfigured || s.extrasOnly && !s.trailersReady)DemoPanel(s,t,busy,a)
     if(s.extrasOnly)Sources(s,t,busy,a)
     else if(!s.metadataConfigured){Panel{Credentials(s,t,busy,a)};Panel{Attribution(s,t,busy,a)}}
 }
@@ -332,6 +353,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         }
     }
     Readiness(s,t)
+    DemoPanel(s,t,busy,a)
     Section(t("Verbindingen & API-token","Connections & API token")){Credentials(s,t,busy,a)}
     Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
     Section(t("Filmreeksen","Film series"),tag="section-series"){SeriesUpdates(s,t,busy,a)}

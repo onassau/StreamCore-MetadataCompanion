@@ -1,0 +1,2556 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "namespace": "DEMO",
+  "notice": {"nl": "Fictieve demogegevens uit de Metadata Companion. Niet afkomstig van TMDB.", "en": "Fictional demo data from the Metadata Companion. Not sourced from TMDB."},
+  "trailer": {"file": "video/bbb-trailer.mp4", "title": "Big Buck Bunny – trailer", "seconds": 33},
+  "genres": {
+    "movie": [
+      {
+        "id": 28,
+        "name": {"nl": "Actie", "en": "Action"}
+      },
+      {
+        "id": 12,
+        "name": {"nl": "Avontuur", "en": "Adventure"}
+      },
+      {
+        "id": 16,
+        "name": {"nl": "Animatie", "en": "Animation"}
+      },
+      {
+        "id": 35,
+        "name": {"nl": "Komedie", "en": "Comedy"}
+      },
+      {
+        "id": 80,
+        "name": {"nl": "Misdaad", "en": "Crime"}
+      },
+      {
+        "id": 99,
+        "name": {"nl": "Documentaire", "en": "Documentary"}
+      },
+      {
+        "id": 18,
+        "name": {"nl": "Drama", "en": "Drama"}
+      },
+      {
+        "id": 10751,
+        "name": {"nl": "Familie", "en": "Family"}
+      },
+      {
+        "id": 14,
+        "name": {"nl": "Fantasy", "en": "Fantasy"}
+      },
+      {
+        "id": 27,
+        "name": {"nl": "Horror", "en": "Horror"}
+      },
+      {
+        "id": 9648,
+        "name": {"nl": "Mysterie", "en": "Mystery"}
+      },
+      {
+        "id": 10749,
+        "name": {"nl": "Romantiek", "en": "Romance"}
+      },
+      {
+        "id": 878,
+        "name": {"nl": "Sciencefiction", "en": "Science Fiction"}
+      },
+      {
+        "id": 53,
+        "name": {"nl": "Thriller", "en": "Thriller"}
+      },
+      {
+        "id": 10752,
+        "name": {"nl": "Oorlog", "en": "War"}
+      }
+    ],
+    "tv": [
+      {
+        "id": 10759,
+        "name": {"nl": "Actie & Avontuur", "en": "Action & Adventure"}
+      },
+      {
+        "id": 16,
+        "name": {"nl": "Animatie", "en": "Animation"}
+      },
+      {
+        "id": 35,
+        "name": {"nl": "Komedie", "en": "Comedy"}
+      },
+      {
+        "id": 80,
+        "name": {"nl": "Misdaad", "en": "Crime"}
+      },
+      {
+        "id": 99,
+        "name": {"nl": "Documentaire", "en": "Documentary"}
+      },
+      {
+        "id": 18,
+        "name": {"nl": "Drama", "en": "Drama"}
+      },
+      {
+        "id": 10751,
+        "name": {"nl": "Familie", "en": "Family"}
+      },
+      {
+        "id": 10762,
+        "name": {"nl": "Kids", "en": "Kids"}
+      },
+      {
+        "id": 9648,
+        "name": {"nl": "Mysterie", "en": "Mystery"}
+      },
+      {
+        "id": 10764,
+        "name": {"nl": "Reality", "en": "Reality"}
+      },
+      {
+        "id": 10765,
+        "name": {"nl": "Sciencefiction & Fantasy", "en": "Sci-Fi & Fantasy"}
+      }
+    ]
+  },
+  "services": [
+    {"id": 9901, "name": "Demoflix"},
+    {"id": 9902, "name": "Popcorn Plaza"},
+    {"id": 9903, "name": "Kijkhuis Plus"}
+  ],
+  "people": [
+    {"id": 9900004001, "name": "Mira Valkenhorst"},
+    {"id": 9900004002, "name": "Joris Aldenbrug"},
+    {"id": 9900004003, "name": "Noor Zandmeester"},
+    {"id": 9900004004, "name": "Elias Stormhoek"},
+    {"id": 9900004005, "name": "Femke Lantaarn"},
+    {"id": 9900004006, "name": "Ravi Duinhart"},
+    {"id": 9900004007, "name": "Cato Nachtegaal"},
+    {"id": 9900004008, "name": "Bram IJzerling"},
+    {"id": 9900004009, "name": "Yara Klokkenist"},
+    {"id": 9900004010, "name": "Otto Vuurwater"},
+    {"id": 9900004011, "name": "Lieve Sterrenberg"},
+    {"id": 9900004012, "name": "Milo Harborne"},
+    {"id": 9900004013, "name": "Iris Quillfeather"},
+    {"id": 9900004014, "name": "Jasper Northway"},
+    {"id": 9900004015, "name": "Wren Ashgrove"},
+    {"id": 9900004016, "name": "Theo Marlowe-Finch"},
+    {"id": 9900004017, "name": "Saskia Ebbestroom"},
+    {"id": 9900004018, "name": "Idris Lanternwood"},
+    {"id": 9900004019, "name": "Hanna Lichtveld"},
+    {"id": 9900004020, "name": "Ruben Kompas"},
+    {"id": 9900004021, "name": "Ada Winterbourne"},
+    {"id": 9900004022, "name": "Felix Grauwacke"},
+    {"id": 9900004023, "name": "Odette Zeewind"},
+    {"id": 9900004024, "name": "Casper Bliksemaar"}
+  ],
+  "collections": [
+    {
+      "id": 9900003001,
+      "key": "demo-lighthouse",
+      "title": {"nl": "De Vuurtorenkronieken", "en": "The Lighthouse Chronicles"},
+      "overview": {"nl": "Negentig jaar rond één vuurtoren, verteld in acht films die kriskras door de tijd springen.", "en": "Ninety years around a single lighthouse, told in eight films that jump back and forth in time."},
+      "note": "De labels zijn het jaar waarin het verhaal speelt.",
+      "poster": "de-wachter-van-kaap-noord",
+      "story": [
+        {"movie": 9900001028, "label": "1912"},
+        {"movie": 9900001027, "label": "1938"},
+        {"movie": 9900001029, "label": "1940"},
+        {"movie": 9900001032, "label": "1953"},
+        {"movie": 9900001026, "label": "1961"},
+        {"movie": 9900001031, "label": "1962"},
+        {"movie": 9900001030, "label": "1984"},
+        {"movie": 9900001033, "label": "2001"}
+      ]
+    },
+    {
+      "id": 9900003002,
+      "key": "demo-northlight",
+      "title": {"nl": "Noorderlicht-trilogie", "en": "Northern Light Trilogy"},
+      "overview": {"nl": "Siri en het licht dat zoekraakte: drie films, één lange winter.", "en": "Siri and the light that went missing: three films, one long winter."},
+      "note": "",
+      "poster": "noorderlicht",
+      "story": [
+        {"movie": 9900001034},
+        {"movie": 9900001035},
+        {"movie": 9900001036}
+      ]
+    },
+    {
+      "id": 9900003003,
+      "key": "demo-sandsea",
+      "title": {"nl": "Zandzee", "en": "Sand Sea"},
+      "overview": {"nl": "Schepen op duinen en een kaart die elke nacht verandert.", "en": "Ships on dunes and a map that changes every night."},
+      "note": "",
+      "poster": "zandzee",
+      "story": [
+        {"movie": 9900001037},
+        {"movie": 9900001038},
+        {"movie": 9900001039}
+      ]
+    },
+    {
+      "id": 9900003004,
+      "key": "demo-crowns",
+      "title": {"nl": "The Game of Crowns", "en": "The Game of Crowns"},
+      "overview": {"nl": "Vijf huizen strijden om één troon, terwijl achter de noordelijke muur de lange nacht ontwaakt. Elke film heeft een eigen titel.", "en": "Five houses fight over one throne while the long night wakes beyond the northern wall. Every film has its own title."},
+      "note": "De proloog House of the First Flame kwam als laatste uit, maar speelt tweehonderd jaar eerder.",
+      "poster": "house-of-the-first-flame",
+      "story": [
+        {"movie": 9900001048, "label": "200 jaar eerder"},
+        {"movie": 9900001040, "label": "Jaar 1"},
+        {"movie": 9900001041, "label": "Jaar 2"},
+        {"movie": 9900001042, "label": "Jaar 3"},
+        {"movie": 9900001043, "label": "Jaar 4"},
+        {"movie": 9900001044, "label": "Jaar 5"},
+        {"movie": 9900001045, "label": "Jaar 6"},
+        {"movie": 9900001046, "label": "Jaar 7"},
+        {"movie": 9900001047, "label": "Jaar 8"}
+      ]
+    },
+    {
+      "id": 9900003005,
+      "key": "demo-lattice",
+      "title": {"nl": "The Lattice", "en": "The Lattice"},
+      "overview": {"nl": "De werkelijkheid is een rooster. Een genummerde reeks: de titel vertelt meteen de volgorde.", "en": "Reality is a lattice. A numbered series: the title gives away the order."},
+      "note": "",
+      "poster": "the-lattice",
+      "story": [
+        {"movie": 9900001049},
+        {"movie": 9900001050},
+        {"movie": 9900001051},
+        {"movie": 9900001052},
+        {"movie": 9900001053}
+      ]
+    },
+    {
+      "id": 9900003006,
+      "key": "demo-time",
+      "title": {"nl": "Time Examples", "en": "Time Examples"},
+      "overview": {"nl": "Eén straat, vier seizoenen. Uitgebracht als winter, zomer, lente, herfst; het verhaal begint in de lente.", "en": "One street, four seasons. Released as winter, summer, spring, autumn; the story starts in spring."},
+      "note": "Kies Jaartal voor de volgorde van uitbrengen en Tijdlijn voor de volgorde van de seizoenen.",
+      "poster": "time-examples-leap-day",
+      "story": [
+        {"movie": 9900001058, "label": "0 · Schrikkeldag"},
+        {"movie": 9900001056, "label": "1 · Lente"},
+        {"movie": 9900001055, "label": "2 · Zomer"},
+        {"movie": 9900001057, "label": "3 · Herfst"},
+        {"movie": 9900001054, "label": "4 · Winter"}
+      ]
+    }
+  ],
+  "movies": [
+    {
+      "id": 9900001001,
+      "title": {"nl": "Asfaltkoning", "en": "Asphalt King"},
+      "originalTitle": "Asfaltkoning",
+      "originalLanguage": "nl",
+      "aliases": [
+        "Le Roi de l'asphalte"
+      ],
+      "released": "2024-03-14",
+      "overview": {"nl": "Een oud-coureur bezorgt nog één keer een pakket dwars door een stad die 's nachts van niemand is. Halverwege ontdekt hij dat hijzelf de lading is.", "en": "A retired racer makes one last delivery across a city that belongs to nobody at night. Halfway there he learns that he is the cargo."},
+      "genres": [28, 80, 53],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.8,
+      "votes": 4210,
+      "poster": "asfaltkoning",
+      "backdrop": "asfaltkoning",
+      "cast": [
+        {"person": 9900004004, "character": "Dex Moreau"},
+        {"person": 9900004001, "character": "Commissaris Vos"},
+        {"person": 9900004018, "character": "De Monteur"}
+      ],
+      "crew": [
+        {"person": 9900004020, "job": "Director"}
+      ],
+      "services": [9901, 9902],
+      "scenario": "Zes streams: 4K, 1080p, ondertiteld, Engels, multi-audio en een Franse titel.",
+      "runtime": 118
+    },
+    {
+      "id": 9900001002,
+      "title": {"nl": "Blauwdruk", "en": "Blueprint"},
+      "originalTitle": "Blauwdruk",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2023-10-05",
+      "overview": {"nl": "Een architect vindt in de tekeningen van haar overleden vader een kamer die in geen enkel gebouw bestaat. Tot ze er zelf binnenstapt.", "en": "An architect finds a room in her late father's drawings that exists in no building. Until she walks into it."},
+      "genres": [53, 9648],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 8.6,
+      "votes": 2874,
+      "poster": "blauwdruk",
+      "backdrop": "blauwdruk",
+      "cast": [
+        {"person": 9900004007, "character": "Architect Lena Brandt"},
+        {"person": 9900004016, "character": "Opdrachtgever"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 104
+    },
+    {
+      "id": 9900001003,
+      "title": {"nl": "Neonrivier", "en": "Neon River"},
+      "originalTitle": "Neonrivier",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2016-09-22",
+      "overview": {"nl": "In een ondergelopen stad wordt licht als betaalmiddel gebruikt. Een rivierpolitieman volgt een spoor van gestolen kleuren.", "en": "In a flooded city, light is currency. A river cop follows a trail of stolen colours."},
+      "genres": [878, 80],
+      "certification": {"NL": "14", "US": "PG-13"},
+      "rating": 7.2,
+      "votes": 1930,
+      "poster": "neonrivier",
+      "backdrop": "neonrivier",
+      "cast": [
+        {"person": 9900004006, "character": "Inspecteur Kade"},
+        {"person": 9900004009, "character": "Lumen"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 111
+    },
+    {
+      "id": 9900001004,
+      "title": {"nl": "Stof en Sterren", "en": "Dust and Stars"},
+      "originalTitle": "Stof en Sterren",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2017-05-11",
+      "overview": {"nl": "Een astronoom keert terug naar de boerderij van haar vader, waar de droogte de akkers opeet en de hemel elke nacht helderder wordt.", "en": "An astronomer returns to her father's farm, where drought eats the fields and the sky grows brighter every night."},
+      "genres": [18, 878],
+      "certification": {"NL": "6", "US": "PG"},
+      "rating": 7.4,
+      "votes": 1544,
+      "poster": "stof-en-sterren",
+      "backdrop": "stof-en-sterren",
+      "cast": [
+        {"person": 9900004011, "character": "Astronoom Anna Reijn"},
+        {"person": 9900004010, "character": "Vader Reijn"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 126
+    },
+    {
+      "id": 9900001005,
+      "title": {"nl": "Violet Protocol", "en": "Violet Protocol"},
+      "originalTitle": "Violet Protocol",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2018-11-08",
+      "overview": {"nl": "Een beveiligingssysteem dat dromen leest, slaat alarm voor een misdaad die nog moet worden bedacht.", "en": "A security system that reads dreams raises the alarm for a crime nobody has thought of yet."},
+      "genres": [878, 53, 28],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.6,
+      "votes": 3302,
+      "poster": "violet-protocol",
+      "backdrop": "violet-protocol",
+      "cast": [
+        {"person": 9900004013, "character": "Agent Violet"},
+        {"person": 9900004014, "character": "Handler Crane"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9901, 9903],
+      "scenario": "De eerste NL-stream valt halverwege weg: Seamless Failover zoekt een andere.",
+      "runtime": 109
+    },
+    {
+      "id": 9900001006,
+      "title": {"nl": "Onder het IJs", "en": "Under the Ice"},
+      "originalTitle": "Onder het IJs",
+      "originalLanguage": "nl",
+      "aliases": [
+        "Unter dem Eis"
+      ],
+      "released": "2019-01-17",
+      "overview": {"nl": "Een duikteam in de poolnacht hoort geklop van onder de ijslaag. Het volgt een ritme dat iemand aan boord herkent.", "en": "A dive team in the polar night hears knocking from beneath the ice, in a rhythm that someone on board recognises."},
+      "genres": [53, 12],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.8,
+      "votes": 2105,
+      "poster": "onder-het-ijs",
+      "backdrop": "onder-het-ijs",
+      "cast": [
+        {"person": 9900004005, "character": "Duiker Rena Holt"},
+        {"person": 9900004008, "character": "Kapitein Storm"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 98
+    },
+    {
+      "id": 9900001007,
+      "title": {"nl": "Gouden Uur", "en": "Golden Hour"},
+      "originalTitle": "Gouden Uur",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2022-06-02",
+      "overview": {"nl": "Twee fotografen bestellen per ongeluk dezelfde zonsondergang en hebben precies één uur om te bepalen van wie hij is.", "en": "Two photographers accidentally book the same sunset and have exactly one hour to decide whose it is."},
+      "genres": [10749, 18],
+      "certification": {"NL": "6", "US": "PG"},
+      "rating": 7.1,
+      "votes": 980,
+      "poster": "gouden-uur",
+      "backdrop": "gouden-uur",
+      "cast": [
+        {"person": 9900004003, "character": "Fotograaf Isa"},
+        {"person": 9900004012, "character": "Daniel"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [9903],
+      "runtime": 102
+    },
+    {
+      "id": 9900001008,
+      "title": {"nl": "Northbound", "en": "Northbound"},
+      "originalTitle": "Northbound",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2021-02-18",
+      "overview": {"nl": "Een postbode zonder brieven rijdt met een geleende trein naar het noorden om de laatste belofte van zijn broer te bezorgen.", "en": "A postman with no letters takes a borrowed train north to deliver his brother's last promise."},
+      "genres": [12, 18],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 7.9,
+      "votes": 2650,
+      "poster": "northbound",
+      "backdrop": "northbound",
+      "cast": [
+        {"person": 9900004014, "character": "Cal Whitlock"},
+        {"person": 9900004015, "character": "June"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 113
+    },
+    {
+      "id": 9900001009,
+      "title": {"nl": "Harborline", "en": "Harborline"},
+      "originalTitle": "Harborline",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2020-08-27",
+      "overview": {"nl": "Elke container in de haven heeft een nummer. Op een ochtend is er één te veel.", "en": "Every container in the harbour has a number. One morning there is one too many."},
+      "genres": [80, 18],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 7.7,
+      "votes": 1822,
+      "poster": "harborline",
+      "backdrop": "harborline",
+      "cast": [
+        {"person": 9900004016, "character": "Inspector Hale"},
+        {"person": 9900004017, "character": "Dokmeester"}
+      ],
+      "crew": [
+        {"person": 9900004020, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 121
+    },
+    {
+      "id": 9900001010,
+      "title": {"nl": "De Klokkenmaker van Delft", "en": "The Clockmaker of Delft"},
+      "originalTitle": "De Klokkenmaker van Delft",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2014-12-04",
+      "overview": {"nl": "In 1661 bouwt een klokkenmaker een uurwerk dat een uur voorloopt op de waarheid. De stad begint ernaar te leven.", "en": "In 1661 a clockmaker builds a timepiece that runs an hour ahead of the truth. The town starts living by it."},
+      "genres": [18, 9648, 14],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 8.1,
+      "votes": 1377,
+      "poster": "de-klokkenmaker-van-delft",
+      "backdrop": "de-klokkenmaker-van-delft",
+      "cast": [
+        {"person": 9900004010, "character": "Meester Pieter"},
+        {"person": 9900004009, "character": "Leerling Saar"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [9903],
+      "runtime": 107
+    },
+    {
+      "id": 9900001011,
+      "title": {"nl": "Kapitein Kruimel", "en": "Captain Crumb"},
+      "originalTitle": "Kapitein Kruimel",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2025-10-09",
+      "overview": {"nl": "Het kleinste schip van de keukentafel zet koers naar de koektrommel. Er is storm voorspeld: het is bijna bedtijd.", "en": "The smallest ship on the kitchen table sets sail for the biscuit tin. A storm is forecast: it is almost bedtime."},
+      "genres": [16, 10751, 35],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.5,
+      "votes": 1610,
+      "poster": "kapitein-kruimel",
+      "backdrop": "kapitein-kruimel",
+      "cast": [
+        {"person": 9900004011, "character": "Kapitein Kruimel (stem)"},
+        {"person": 9900004008, "character": "Stuurman Korst (stem)"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [9901, 9903],
+      "runtime": 86
+    },
+    {
+      "id": 9900001012,
+      "title": {"nl": "Het Geheime Eekhoornfeest", "en": "The Secret Squirrel Party"},
+      "originalTitle": "Het Geheime Eekhoornfeest",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2023-11-16",
+      "overview": {"nl": "Iedereen in het bos krijgt een uitnodiging, behalve de eekhoorn die het feest heeft bedacht.", "en": "Everyone in the forest gets an invitation, except the squirrel who thought of the party."},
+      "genres": [16, 10751],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 6.9,
+      "votes": 702,
+      "poster": "het-geheime-eekhoornfeest",
+      "backdrop": "het-geheime-eekhoornfeest",
+      "cast": [
+        {"person": 9900004007, "character": "Hazel (stem)"},
+        {"person": 9900004006, "character": "Oom Eikel (stem)"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 78
+    },
+    {
+      "id": 9900001013,
+      "title": {"nl": "Middernacht op Spoor 9", "en": "Midnight on Platform 9"},
+      "originalTitle": "Middernacht op Spoor 9",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2019-10-31",
+      "overview": {"nl": "De nachttrein stopt op een station dat al veertig jaar gesloten is. Er stapt iemand in.", "en": "The night train stops at a station that closed forty years ago. Someone gets on."},
+      "genres": [27, 9648],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 6.8,
+      "votes": 1995,
+      "poster": "middernacht-op-spoor-9",
+      "backdrop": "middernacht-op-spoor-9",
+      "cast": [
+        {"person": 9900004017, "character": "Conducteur Mol"},
+        {"person": 9900004004, "character": "De reiziger"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 95
+    },
+    {
+      "id": 9900001014,
+      "title": {"nl": "Duet voor Twee Fietsen", "en": "Duet for Two Bicycles"},
+      "originalTitle": "Duet voor Twee Fietsen",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2024-05-23",
+      "overview": {"nl": "Een pianiste en een fietsenmaker krijgen per vergissing elkaars bagage en elkaars leven.", "en": "A pianist and a bicycle repairer accidentally swap luggage, and then lives."},
+      "genres": [10749, 35],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.0,
+      "votes": 864,
+      "poster": "duet-voor-twee-fietsen",
+      "backdrop": "duet-voor-twee-fietsen",
+      "cast": [
+        {"person": 9900004003, "character": "Fenna"},
+        {"person": 9900004012, "character": "Tom"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 94
+    },
+    {
+      "id": 9900001015,
+      "title": {"nl": "Kookpunt", "en": "Boiling Point"},
+      "originalTitle": "Kookpunt",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2022-02-10",
+      "overview": {"nl": "Een sterrenchef verliest zijn smaak op de dag dat de recensent komt. De afwasser proeft voor hem.", "en": "A star chef loses his sense of taste on the day the critic visits. The dishwasher tastes for him."},
+      "genres": [35, 18],
+      "certification": {"NL": "6", "US": "PG"},
+      "rating": 7.3,
+      "votes": 1120,
+      "poster": "kookpunt",
+      "backdrop": "kookpunt",
+      "cast": [
+        {"person": 9900004008, "character": "Chef Leo Quist"},
+        {"person": 9900004005, "character": "Inspecteur Smaak"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 99
+    },
+    {
+      "id": 9900001016,
+      "title": {"nl": "Paper Moons", "en": "Paper Moons"},
+      "originalTitle": "Paper Moons",
+      "originalLanguage": "en",
+      "aliases": [
+        "Lunes de papier"
+      ],
+      "released": "2013-04-19",
+      "overview": {"nl": "Een meisje vouwt elke avond een maan voor haar broertje in het ziekenhuis. Op een nacht hangt er een aan de hemel.", "en": "A girl folds a moon every night for her little brother in hospital. One night there is one in the sky."},
+      "genres": [16, 14, 18],
+      "certification": {"NL": "6", "US": "PG"},
+      "rating": 8.3,
+      "votes": 3120,
+      "poster": "paper-moons",
+      "backdrop": "paper-moons",
+      "cast": [
+        {"person": 9900004015, "character": "Aiko (stem)"},
+        {"person": 9900004018, "character": "De Papiermaker (stem)"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9903],
+      "runtime": 92
+    },
+    {
+      "id": 9900001017,
+      "title": {"nl": "Koraal", "en": "Coral"},
+      "originalTitle": "Koraal",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2021-06-08",
+      "overview": {"nl": "Honderd dagen op één rif, zonder commentaar op wat er verdwijnt en met alle aandacht voor wat er terugkomt.", "en": "A hundred days on a single reef, silent about what disappears and attentive to what returns."},
+      "genres": [99],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 8.4,
+      "votes": 1288,
+      "poster": "koraal",
+      "backdrop": "koraal",
+      "cast": [
+        {"person": 9900004011, "character": "Verteller"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 84
+    },
+    {
+      "id": 9900001018,
+      "title": {"nl": "The Long Orbit", "en": "The Long Orbit"},
+      "originalTitle": "The Long Orbit",
+      "originalLanguage": "en",
+      "aliases": [
+        "Die lange Umlaufbahn"
+      ],
+      "released": "2011-07-21",
+      "overview": {"nl": "De bemanning van een ruimtestation krijgt elke negentig minuten een nieuwe dag, en elke dag dezelfde vraag van de aarde.", "en": "A station crew gets a new day every ninety minutes, and the same question from Earth every time."},
+      "genres": [878, 18],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 8.0,
+      "votes": 5120,
+      "poster": "the-long-orbit",
+      "backdrop": "the-long-orbit",
+      "cast": [
+        {"person": 9900004016, "character": "Commander Ellis"},
+        {"person": 9900004013, "character": "Ground Control"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9901, 9902],
+      "runtime": 134
+    },
+    {
+      "id": 9900001019,
+      "title": {"nl": "Lantern Street", "en": "Lantern Street"},
+      "originalTitle": "Lantern Street",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "1948-09-03",
+      "overview": {"nl": "Een detective, een lege jas en een straat waarvan alle lantaarns op hetzelfde moment uitgaan. Een klassieker in zwart-wit.", "en": "A detective, an empty coat and a street where every lamp goes out at once. A classic in black and white."},
+      "genres": [80, 9648, 10749],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.9,
+      "votes": 640,
+      "poster": "lantern-street",
+      "backdrop": "lantern-street",
+      "cast": [
+        {"person": 9900004014, "character": "Sam Grady"},
+        {"person": 9900004001, "character": "Vera Lamont"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [],
+      "scenario": "De provider heeft hier geen poster; de metadata vult hem aan.",
+      "runtime": 88
+    },
+    {
+      "id": 9900001020,
+      "title": {"nl": "Zomerstorm", "en": "Summer Storm"},
+      "originalTitle": "Zomerstorm",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2026-12-04",
+      "overview": {"nl": "Drie zussen, één strandhuis en een storm die alles wat onuitgesproken was naar binnen blaast.", "en": "Three sisters, one beach house, and a storm that blows everything unsaid indoors."},
+      "genres": [18, 10749],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.2,
+      "votes": 318,
+      "poster": "zomerstorm",
+      "backdrop": "zomerstorm",
+      "cast": [
+        {"person": 9900004009, "character": "Lot"},
+        {"person": 9900004006, "character": "Adem"},
+        {"person": 9900004017, "character": "Moeder"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 106
+    },
+    {
+      "id": 9900001021,
+      "title": {"nl": "De Laatste Walvis", "en": "The Last Whale"},
+      "originalTitle": "De Laatste Walvis",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2018-04-26",
+      "overview": {"nl": "Een meisje en haar opa volgen een lied dat alleen zij kunnen horen, van de Waddenzee tot voorbij de kaart.", "en": "A girl and her grandfather follow a song only they can hear, from the Wadden Sea to beyond the map."},
+      "genres": [12, 10751],
+      "certification": {"NL": "6", "US": "PG"},
+      "rating": 7.6,
+      "votes": 1204,
+      "poster": "de-laatste-walvis",
+      "backdrop": "de-laatste-walvis",
+      "cast": [
+        {"person": 9900004011, "character": "Jonna"},
+        {"person": 9900004010, "character": "Opa Teun"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [9903],
+      "runtime": 97
+    },
+    {
+      "id": 9900001022,
+      "title": {"nl": "Nachtegaal", "en": "Nightingale"},
+      "originalTitle": "Nachtegaal",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2026-11-20",
+      "overview": {"nl": "In een bezette stad geeft een zangeres elke avond hetzelfde concert. Alleen de tweede noot is telkens anders.", "en": "In an occupied city a singer gives the same concert every night. Only the second note is ever different."},
+      "genres": [18, 10752],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 8.2,
+      "votes": 905,
+      "poster": "nachtegaal",
+      "backdrop": "nachtegaal",
+      "cast": [
+        {"person": 9900004007, "character": "Marie"},
+        {"person": 9900004004, "character": "Luitenant Bergh"}
+      ],
+      "crew": [
+        {"person": 9900004020, "job": "Director"}
+      ],
+      "services": [],
+      "scenario": "Verschijnt pas bij de tweede synchronisatie, zodat Time Machine iets te tonen heeft.",
+      "runtime": 128
+    },
+    {
+      "id": 9900001023,
+      "title": {"nl": "Vals Plat", "en": "False Flat"},
+      "originalTitle": "Vals Plat",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2020-09-10",
+      "overview": {"nl": "Een wielrenner die nooit won, moet één dag doen alsof hij nooit verloor.", "en": "A cyclist who never won has to spend one day pretending he never lost."},
+      "genres": [35, 28],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 6.4,
+      "votes": 433,
+      "poster": "vals-plat",
+      "backdrop": "vals-plat",
+      "cast": [
+        {"person": 9900004012, "character": "Koen"},
+        {"person": 9900004008, "character": "Ploegleider"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [],
+      "scenario": "Verdwijnt bij de derde synchronisatie, zodat Time Machine een verwijderde titel kan tonen.",
+      "runtime": 91
+    },
+    {
+      "id": 9900001024,
+      "title": {"nl": "Glazen Horizon", "en": "Glass Horizon"},
+      "originalTitle": "Glazen Horizon",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2027-04-15",
+      "overview": {"nl": "Een expeditie naar de rand van een planeet die van glas blijkt te zijn.", "en": "An expedition to the edge of a planet that turns out to be made of glass."},
+      "genres": [878, 12],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 0,
+      "votes": 0,
+      "poster": "glazen-horizon",
+      "backdrop": "glazen-horizon",
+      "cast": [
+        {"person": 9900004013, "character": "Kapitein Sol"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": null
+    },
+    {
+      "id": 9900001025,
+      "title": {"nl": "Kleine Reus", "en": "Little Giant"},
+      "originalTitle": "Kleine Reus",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2026-10-15",
+      "overview": {"nl": "De kleinste reus van het dorp moet de grootste berg verplaatsen: zijn eigen verlegenheid.", "en": "The village's smallest giant has to move the biggest mountain of all: his own shyness."},
+      "genres": [16, 10751],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.4,
+      "votes": 512,
+      "poster": "kleine-reus",
+      "backdrop": "kleine-reus",
+      "cast": [
+        {"person": 9900004003, "character": "Reus (stem)"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 81
+    },
+    {
+      "id": 9900001026,
+      "title": {"nl": "De Laatste Vuurtoren", "en": "The Last Lighthouse"},
+      "originalTitle": "De Laatste Vuurtoren",
+      "originalLanguage": "nl",
+      "aliases": [
+        "Der letzte Leuchtturm"
+      ],
+      "released": "2015-03-12",
+      "overview": {"nl": "Op Kaap Noord brandt in 1961 het laatste licht. De wachter weigert het te doven, want iemand op zee rekent erop.", "en": "At North Cape the last light burns in 1961. The keeper refuses to put it out: someone at sea is counting on it."},
+      "genres": [18, 9648],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.0,
+      "votes": 1650,
+      "poster": "de-laatste-vuurtoren",
+      "backdrop": "de-laatste-vuurtoren",
+      "cast": [
+        {"person": 9900004010, "character": "Wachter Hendrik"},
+        {"person": 9900004005, "character": "Agnes"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [9901],
+      "scenario": "De Duitse titel hoort bij dezelfde film: posters en metadata brengen ze samen.",
+      "runtime": 116,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001027,
+      "title": {"nl": "Het Verdronken Eiland", "en": "The Drowned Island"},
+      "originalTitle": "Het Verdronken Eiland",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2017-10-19",
+      "overview": {"nl": "In 1938 verdwijnt een eiland van de kaart. De bewoners staan de volgende ochtend op het vasteland, met natte schoenen.", "en": "In 1938 an island vanishes from the map. Its people stand on the mainland the next morning, with wet shoes."},
+      "genres": [18, 12],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.3,
+      "votes": 1190,
+      "poster": "het-verdronken-eiland",
+      "backdrop": "het-verdronken-eiland",
+      "cast": [
+        {"person": 9900004005, "character": "Agnes"},
+        {"person": 9900004004, "character": "Willem"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 109,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001028,
+      "title": {"nl": "De Wachter van Kaap Noord", "en": "The Keeper of North Cape"},
+      "originalTitle": "De Wachter van Kaap Noord",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2018-10-11",
+      "overview": {"nl": "1912: de eerste winter van een jonge vuurtorenwachter, en de nacht waarin hij besloot nooit meer te slapen.", "en": "1912: a young keeper's first winter, and the night he decided never to sleep again."},
+      "genres": [18, 9648],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.7,
+      "votes": 1422,
+      "poster": "de-wachter-van-kaap-noord",
+      "backdrop": "de-wachter-van-kaap-noord",
+      "cast": [
+        {"person": 9900004008, "character": "Jonge Hendrik"},
+        {"person": 9900004009, "character": "Grietje"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 121,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001029,
+      "title": {"nl": "Het Zwijgende Baken", "en": "The Silent Beacon"},
+      "originalTitle": "Het Zwijgende Baken",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2019-11-07",
+      "overview": {"nl": "1940: het licht moet uit. Hendrik leert dat ook donker een signaal kan zijn.", "en": "1940: the light must go out. Hendrik learns that darkness, too, can be a signal."},
+      "genres": [10752, 18],
+      "certification": {"NL": "14", "US": "PG-13"},
+      "rating": 7.9,
+      "votes": 1718,
+      "poster": "het-zwijgende-baken",
+      "backdrop": "het-zwijgende-baken",
+      "cast": [
+        {"person": 9900004010, "character": "Wachter Hendrik"},
+        {"person": 9900004007, "character": "Koerier Mina"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 114,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001030,
+      "title": {"nl": "Terug naar de Kust", "en": "Back to the Coast"},
+      "originalTitle": "Terug naar de Kust",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2021-09-30",
+      "overview": {"nl": "In 1984 komt de kleindochter van de wachter het huis verkopen. Boven brandt licht.", "en": "In 1984 the keeper's granddaughter comes to sell the house. There is a light on upstairs."},
+      "genres": [18],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 7.2,
+      "votes": 876,
+      "poster": "terug-naar-de-kust",
+      "backdrop": "terug-naar-de-kust",
+      "cast": [
+        {"person": 9900004003, "character": "Kleindochter Eva"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 103,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001031,
+      "title": {"nl": "De Tweede Nacht", "en": "The Second Night"},
+      "originalTitle": "De Tweede Nacht",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2022-10-20",
+      "overview": {"nl": "1962, een jaar na het doven: er wordt een schip gemeld dat al veertig jaar op de bodem ligt.", "en": "1962, a year after the light went out: a ship reports in that has been on the seabed for forty years."},
+      "genres": [53, 9648],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.4,
+      "votes": 944,
+      "poster": "de-tweede-nacht",
+      "backdrop": "de-tweede-nacht",
+      "cast": [
+        {"person": 9900004010, "character": "Wachter Hendrik"},
+        {"person": 9900004017, "character": "Radiopost"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 99,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001032,
+      "title": {"nl": "Storm op Komst", "en": "Rising Storm"},
+      "originalTitle": "Storm op Komst",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2023-10-12",
+      "overview": {"nl": "1953: de zee neemt terug wat van haar was. De vuurtoren is het enige dat boven water blijft.", "en": "1953: the sea takes back what was hers. The lighthouse is all that stays above water."},
+      "genres": [18, 12],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.8,
+      "votes": 1093,
+      "poster": "storm-op-komst",
+      "backdrop": "storm-op-komst",
+      "cast": [
+        {"person": 9900004005, "character": "Agnes"},
+        {"person": 9900004008, "character": "Reddingsbootschipper"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 117,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001033,
+      "title": {"nl": "Het Laatste Signaal", "en": "The Final Signal"},
+      "originalTitle": "Het Laatste Signaal",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2025-10-02",
+      "overview": {"nl": "2001: een automatische vuurtoren begint uit zichzelf te seinen, in het handschrift van Hendrik.", "en": "2001: an automated lighthouse starts signalling by itself, in Hendrik's own hand."},
+      "genres": [18, 878],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.6,
+      "votes": 655,
+      "poster": "het-laatste-signaal",
+      "backdrop": "het-laatste-signaal",
+      "cast": [
+        {"person": 9900004003, "character": "Eva"},
+        {"person": 9900004006, "character": "Technicus Sem"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 112,
+      "collection": 9900003001
+    },
+    {
+      "id": 9900001034,
+      "title": {"nl": "Noorderlicht", "en": "Northern Light"},
+      "originalTitle": "Noorderlicht",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2010-11-25",
+      "overview": {"nl": "Wanneer het noorderlicht een nacht wegblijft, gaat Siri het zoeken.", "en": "When the northern lights fail to appear one night, Siri goes looking for them."},
+      "genres": [14, 12],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 7.1,
+      "votes": 1810,
+      "poster": "noorderlicht",
+      "backdrop": "noorderlicht",
+      "cast": [
+        {"person": 9900004009, "character": "Siri"},
+        {"person": 9900004010, "character": "De Oude Jager"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 108,
+      "collection": 9900003002
+    },
+    {
+      "id": 9900001035,
+      "title": {"nl": "Noorderlicht: Poolnacht", "en": "Northern Light: Polar Night"},
+      "originalTitle": "Noorderlicht: Poolnacht",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2012-11-22",
+      "overview": {"nl": "De langste nacht van het jaar wil niet meer eindigen. Iemand heeft de ochtend verstopt.", "en": "The longest night of the year refuses to end. Someone has hidden the morning."},
+      "genres": [14, 12],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 7.4,
+      "votes": 1504,
+      "poster": "noorderlicht-poolnacht",
+      "backdrop": "noorderlicht-poolnacht",
+      "cast": [
+        {"person": 9900004009, "character": "Siri"},
+        {"person": 9900004004, "character": "Nachtkoning"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 115,
+      "collection": 9900003002
+    },
+    {
+      "id": 9900001036,
+      "title": {"nl": "Noorderlicht: Dageraad", "en": "Northern Light: Daybreak"},
+      "originalTitle": "Noorderlicht: Dageraad",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2014-11-27",
+      "overview": {"nl": "Siri brengt het licht thuis, en ontdekt wat het onderweg is kwijtgeraakt.", "en": "Siri brings the light home, and discovers what it lost along the way."},
+      "genres": [14, 12],
+      "certification": {"NL": "9", "US": "PG"},
+      "rating": 7.8,
+      "votes": 1702,
+      "poster": "noorderlicht-dageraad",
+      "backdrop": "noorderlicht-dageraad",
+      "cast": [
+        {"person": 9900004009, "character": "Siri"},
+        {"person": 9900004011, "character": "De Zon"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 122,
+      "collection": 9900003002
+    },
+    {
+      "id": 9900001037,
+      "title": {"nl": "Zandzee", "en": "Sand Sea"},
+      "originalTitle": "Zandzee",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2020-03-05",
+      "overview": {"nl": "Schepen varen er op duinen en de kaart verandert elke nacht. Een gids zoekt de haven die zijn moeder tekende.", "en": "Ships sail on dunes and the map changes every night. A guide seeks the harbour his mother once drew."},
+      "genres": [12, 878],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.5,
+      "votes": 2044,
+      "poster": "zandzee",
+      "backdrop": "zandzee",
+      "cast": [
+        {"person": 9900004006, "character": "Gids Tarek"},
+        {"person": 9900004013, "character": "Kaartenmaker Sol"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [9901],
+      "runtime": 119,
+      "collection": 9900003003
+    },
+    {
+      "id": 9900001038,
+      "title": {"nl": "Rood Zand", "en": "Red Sand"},
+      "originalTitle": "Rood Zand",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2023-03-09",
+      "overview": {"nl": "De haven is gevonden, maar de zee eronder is wakker geworden.", "en": "The harbour has been found, but the sea beneath it has woken up."},
+      "genres": [12, 878],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.7,
+      "votes": 1761,
+      "poster": "rood-zand",
+      "backdrop": "rood-zand",
+      "cast": [
+        {"person": 9900004006, "character": "Gids Tarek"},
+        {"person": 9900004001, "character": "Admiraal Ash"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 124,
+      "collection": 9900003003
+    },
+    {
+      "id": 9900001039,
+      "title": {"nl": "Zandstorm", "en": "Sandstorm"},
+      "originalTitle": "Zandstorm",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "released": "2026-09-24",
+      "overview": {"nl": "De laatste kaart is leeg. Tarek en Sol moeten hem zelf nog tekenen.", "en": "The last map is blank. Tarek and Sol will have to draw it themselves."},
+      "genres": [12, 878],
+      "certification": {"NL": "12", "US": "PG-13"},
+      "rating": 7.9,
+      "votes": 820,
+      "poster": "zandstorm",
+      "backdrop": "zandstorm",
+      "cast": [
+        {"person": 9900004006, "character": "Gids Tarek"},
+        {"person": 9900004013, "character": "Kaartenmaker Sol"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [9901, 9902],
+      "runtime": 131,
+      "collection": 9900003003
+    },
+    {
+      "id": 9900001040,
+      "title": {"nl": "The Frozen Rampart", "en": "The Frozen Rampart"},
+      "originalTitle": "The Frozen Rampart",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2011-04-17",
+      "overview": {"nl": "In het hoge noorden bewaakt een vergeten orde een muur van ijs. Wanneer de koning zelf op bezoek komt, begint het spel om de kroon.", "en": "In the far north a forgotten order guards a wall of ice. When the king himself comes to visit, the game for the crown begins."},
+      "genres": [14, 18, 12],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.4,
+      "votes": 9120,
+      "poster": "the-frozen-rampart",
+      "backdrop": "the-frozen-rampart",
+      "cast": [
+        {"person": 9900004014, "character": "Lord Edric Frostmere"},
+        {"person": 9900004015, "character": "Lady Maera"},
+        {"person": 9900004012, "character": "Tobin"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 128,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001041,
+      "title": {"nl": "A Crown of Embers", "en": "A Crown of Embers"},
+      "originalTitle": "A Crown of Embers",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2012-04-01",
+      "overview": {"nl": "Vijf huizen, vijf koningen en één stoel. De hoofdstad wapent zich met wildvuur en leugens.", "en": "Five houses, five kings and one seat. The capital arms itself with wildfire and lies."},
+      "genres": [14, 18, 10752],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.5,
+      "votes": 8240,
+      "poster": "a-crown-of-embers",
+      "backdrop": "a-crown-of-embers",
+      "cast": [
+        {"person": 9900004015, "character": "Lady Maera"},
+        {"person": 9900004016, "character": "Regent Corvane"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 132,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001042,
+      "title": {"nl": "The Crimson Feast", "en": "The Crimson Feast"},
+      "originalTitle": "The Crimson Feast",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2013-03-31",
+      "overview": {"nl": "Een bruiloft moet de oorlog beëindigen. De muzikanten kennen maar één lied.", "en": "A wedding is meant to end the war. The musicians know only one song."},
+      "genres": [14, 18],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.9,
+      "votes": 10240,
+      "poster": "the-crimson-feast",
+      "backdrop": "the-crimson-feast",
+      "cast": [
+        {"person": 9900004012, "character": "Tobin"},
+        {"person": 9900004017, "character": "Vrouwe Hollin"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9902],
+      "runtime": 129,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001043,
+      "title": {"nl": "The Dragon Heiress", "en": "The Dragon Heiress"},
+      "originalTitle": "The Dragon Heiress",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2014-04-06",
+      "overview": {"nl": "Aan de overkant van de zee broedt een verbannen erfgename op drie eieren en een vraag: wie ben je zonder troon?", "en": "Across the sea an exiled heiress broods over three eggs and one question: who are you without a throne?"},
+      "genres": [14, 12],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.3,
+      "votes": 7710,
+      "poster": "the-dragon-heiress",
+      "backdrop": "the-dragon-heiress",
+      "cast": [
+        {"person": 9900004013, "character": "Saelith"},
+        {"person": 9900004018, "character": "Kapitein Oro"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 125,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001044,
+      "title": {"nl": "The Salt Oath", "en": "The Salt Oath"},
+      "originalTitle": "The Salt Oath",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2015-04-12",
+      "overview": {"nl": "De eilanders knielen voor niemand. Behalve voor wie een schip kan laten verdwijnen.", "en": "The islanders kneel to no one. Except to someone who can make a ship disappear."},
+      "genres": [14, 12],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 7.8,
+      "votes": 6120,
+      "poster": "the-salt-oath",
+      "backdrop": "the-salt-oath",
+      "cast": [
+        {"person": 9900004018, "character": "Kapitein Oro"},
+        {"person": 9900004016, "character": "Regent Corvane"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 118,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001045,
+      "title": {"nl": "Field of Broken Banners", "en": "Field of Broken Banners"},
+      "originalTitle": "Field of Broken Banners",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2016-06-19",
+      "overview": {"nl": "Twee legers, één modderig veld en een jongen die geleerd heeft de lange weg te kiezen.", "en": "Two armies, one muddy field and a boy who has learned to take the long way round."},
+      "genres": [14, 10752, 28],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 9.0,
+      "votes": 11020,
+      "poster": "field-of-broken-banners",
+      "backdrop": "field-of-broken-banners",
+      "cast": [
+        {"person": 9900004012, "character": "Tobin"},
+        {"person": 9900004015, "character": "Lady Maera"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9902],
+      "scenario": "De 4K-stream geeft 404; de andere drie werken gewoon.",
+      "runtime": 137,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001046,
+      "title": {"nl": "The Long Dark", "en": "The Long Dark"},
+      "originalTitle": "The Long Dark",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2018-04-14",
+      "overview": {"nl": "De nacht komt van achter de muur, en hij onthoudt namen.", "en": "The night comes from beyond the wall, and it remembers names."},
+      "genres": [14, 27, 10752],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 7.6,
+      "votes": 8800,
+      "poster": "the-long-dark",
+      "backdrop": "the-long-dark",
+      "cast": [
+        {"person": 9900004014, "character": "De Bleke Koning"},
+        {"person": 9900004013, "character": "Saelith"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 122,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001047,
+      "title": {"nl": "The Last Throne", "en": "The Last Throne"},
+      "originalTitle": "The Last Throne",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2019-05-19",
+      "overview": {"nl": "Wie het spel wint, moet daarna ook nog regeren. Niemand had daaraan gedacht.", "en": "Whoever wins the game still has to rule afterwards. Nobody had thought of that."},
+      "genres": [14, 18],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 6.4,
+      "votes": 12100,
+      "poster": "the-last-throne",
+      "backdrop": "the-last-throne",
+      "cast": [
+        {"person": 9900004015, "character": "Lady Maera"},
+        {"person": 9900004012, "character": "Tobin"},
+        {"person": 9900004013, "character": "Saelith"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 140,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001048,
+      "title": {"nl": "House of the First Flame", "en": "House of the First Flame"},
+      "originalTitle": "House of the First Flame",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2022-08-21",
+      "overview": {"nl": "Tweehonderd jaar vóór het spel: een koningin, een oom en de draak waarover niemand mocht spreken.", "en": "Two hundred years before the game: a queen, an uncle, and the dragon nobody was allowed to mention."},
+      "genres": [14, 18],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.4,
+      "votes": 5400,
+      "poster": "house-of-the-first-flame",
+      "backdrop": "house-of-the-first-flame",
+      "cast": [
+        {"person": 9900004001, "character": "Koningin Rhosyn"},
+        {"person": 9900004016, "character": "Prins Daevan"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Director"}
+      ],
+      "services": [9902],
+      "scenario": "Als laatste uitgebracht, maar het verhaal begint hier.",
+      "runtime": 126,
+      "collection": 9900003004
+    },
+    {
+      "id": 9900001049,
+      "title": {"nl": "The Lattice", "en": "The Lattice"},
+      "originalTitle": "The Lattice",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2001-05-04",
+      "overview": {"nl": "Een programmeur ontdekt dat zijn dag uit 256 vlakken bestaat, en dat hij er één kan openen.", "en": "A programmer discovers that his day is made of 256 tiles, and that one of them opens."},
+      "genres": [878, 28],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 8.7,
+      "votes": 14200,
+      "poster": "the-lattice",
+      "backdrop": "the-lattice",
+      "cast": [
+        {"person": 9900004018, "character": "Operator Null"},
+        {"person": 9900004013, "character": "Prism"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [9901, 9903],
+      "runtime": 131,
+      "collection": 9900003005
+    },
+    {
+      "id": 9900001050,
+      "title": {"nl": "The Lattice 2", "en": "The Lattice 2"},
+      "originalTitle": "The Lattice 2",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2003-05-16",
+      "overview": {"nl": "Het rooster heeft een maker, en de maker heeft een deadline.", "en": "The lattice has a maker, and the maker has a deadline."},
+      "genres": [878, 28],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 7.3,
+      "votes": 10400,
+      "poster": "the-lattice-2",
+      "backdrop": "the-lattice-2",
+      "cast": [
+        {"person": 9900004018, "character": "Operator Null"},
+        {"person": 9900004013, "character": "Prism"},
+        {"person": 9900004016, "character": "De Tekenaar"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 138,
+      "collection": 9900003005
+    },
+    {
+      "id": 9900001051,
+      "title": {"nl": "The Lattice 3", "en": "The Lattice 3"},
+      "originalTitle": "The Lattice 3",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2005-11-11",
+      "overview": {"nl": "De laatste stad draait nog negen minuten op noodstroom. Gelukkig duurt negen minuten hier een jaar.", "en": "The last city has nine minutes of backup power. Fortunately nine minutes last a year in here."},
+      "genres": [878, 28],
+      "certification": {"NL": "16", "US": "R"},
+      "rating": 6.8,
+      "votes": 9800,
+      "poster": "the-lattice-3",
+      "backdrop": "the-lattice-3",
+      "cast": [
+        {"person": 9900004018, "character": "Operator Null"},
+        {"person": 9900004001, "character": "Moeder van Vlakken"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 129,
+      "collection": 9900003005
+    },
+    {
+      "id": 9900001052,
+      "title": {"nl": "The Lattice 4", "en": "The Lattice 4"},
+      "originalTitle": "The Lattice 4",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2021-12-22",
+      "overview": {"nl": "Twintig jaar later wordt het rooster als nostalgie verkocht. Eén vlak is nooit teruggegeven.", "en": "Twenty years on, the lattice is sold as nostalgia. One tile was never returned."},
+      "genres": [878, 28],
+      "certification": {"NL": "14", "US": "PG-13"},
+      "rating": 6.1,
+      "votes": 5100,
+      "poster": "the-lattice-4",
+      "backdrop": "the-lattice-4",
+      "cast": [
+        {"person": 9900004018, "character": "Operator Null"},
+        {"person": 9900004013, "character": "Prism"},
+        {"person": 9900004012, "character": "Junior"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 147,
+      "collection": 9900003005
+    },
+    {
+      "id": 9900001053,
+      "title": {"nl": "The Lattice 5", "en": "The Lattice 5"},
+      "originalTitle": "The Lattice 5",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2027-05-07",
+      "overview": {"nl": "Aangekondigd. Het rooster heeft alvast een plaats gereserveerd.", "en": "Announced. The lattice has already saved you a seat."},
+      "genres": [878, 28],
+      "certification": {"NL": "14", "US": "PG-13"},
+      "rating": 0,
+      "votes": 0,
+      "poster": "the-lattice-5",
+      "backdrop": "the-lattice-5",
+      "cast": [
+        {"person": 9900004018, "character": "Operator Null"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": null,
+      "collection": 9900003005
+    },
+    {
+      "id": 9900001054,
+      "title": {"nl": "Time Examples: Winter", "en": "Time Examples: Winter"},
+      "originalTitle": "Time Examples: Winter",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2016-12-01",
+      "overview": {"nl": "Vierde seizoen van één straat, maar als eerste verteld. Alles is er al gebeurd, onder een laag sneeuw.", "en": "The fourth season of a single street, yet the first to be told. Everything has already happened, under a layer of snow."},
+      "genres": [18, 14],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.2,
+      "votes": 610,
+      "poster": "time-examples-winter",
+      "backdrop": "time-examples-winter",
+      "cast": [
+        {"person": 9900004010, "character": "De Buurman"},
+        {"person": 9900004003, "character": "Nell"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "scenario": "Als eerste uitgebracht en als laatste in de tijdlijn: precies het verschil tussen Jaartal en Tijdlijn.",
+      "runtime": 84,
+      "collection": 9900003006
+    },
+    {
+      "id": 9900001055,
+      "title": {"nl": "Time Examples: Summer", "en": "Time Examples: Summer"},
+      "originalTitle": "Time Examples: Summer",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2018-07-05",
+      "overview": {"nl": "Lange avonden, open ramen en een ijscowagen die elk jaar één huis verder komt.", "en": "Long evenings, open windows and an ice-cream van that gets one house further every year."},
+      "genres": [18, 35],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.4,
+      "votes": 702,
+      "poster": "time-examples-summer",
+      "backdrop": "time-examples-summer",
+      "cast": [
+        {"person": 9900004003, "character": "Nell"},
+        {"person": 9900004012, "character": "Sam"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 82,
+      "collection": 9900003006
+    },
+    {
+      "id": 9900001056,
+      "title": {"nl": "Time Examples: Spring", "en": "Time Examples: Spring"},
+      "originalTitle": "Time Examples: Spring",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2020-04-09",
+      "overview": {"nl": "Hier begint het: twee verhuiswagens, één oprit en een boom die niemand heeft geplant.", "en": "This is where it begins: two moving vans, one driveway and a tree nobody planted."},
+      "genres": [18, 10749],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.9,
+      "votes": 890,
+      "poster": "time-examples-spring",
+      "backdrop": "time-examples-spring",
+      "cast": [
+        {"person": 9900004003, "character": "Nell"},
+        {"person": 9900004011, "character": "De Tuinvrouw"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 80,
+      "collection": 9900003006
+    },
+    {
+      "id": 9900001057,
+      "title": {"nl": "Time Examples: Autumn", "en": "Time Examples: Autumn"},
+      "originalTitle": "Time Examples: Autumn",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2022-10-06",
+      "overview": {"nl": "De bladeren vallen omhoog en iemand heeft al een tijd geen licht meer aan.", "en": "The leaves are falling upwards, and someone's lights have been off for a while."},
+      "genres": [18, 9648],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.6,
+      "votes": 574,
+      "poster": "time-examples-autumn",
+      "backdrop": "time-examples-autumn",
+      "cast": [
+        {"person": 9900004012, "character": "Sam"},
+        {"person": 9900004010, "character": "De Buurman"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 86,
+      "collection": 9900003006
+    },
+    {
+      "id": 9900001058,
+      "title": {"nl": "Time Examples: Leap Day", "en": "Time Examples: Leap Day"},
+      "originalTitle": "Time Examples: Leap Day",
+      "originalLanguage": "en",
+      "aliases": [],
+      "released": "2024-02-29",
+      "overview": {"nl": "Een dag die drie van de vier jaar niet bestaat, en daar behoorlijk van geniet.", "en": "A day that does not exist three years out of four, and rather enjoys it."},
+      "genres": [18, 14],
+      "certification": {"NL": "AL", "US": "G"},
+      "rating": 7.7,
+      "votes": 298,
+      "poster": "time-examples-leap-day",
+      "backdrop": "time-examples-leap-day",
+      "cast": [
+        {"person": 9900004003, "character": "Nell"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Director"}
+      ],
+      "services": [],
+      "runtime": 61,
+      "collection": 9900003006
+    }
+  ],
+  "series": [
+    {
+      "id": 9900002001,
+      "title": {"nl": "Interstellar Dawn", "en": "Interstellar Dawn"},
+      "originalTitle": "Interstellar Dawn",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2008-01-20",
+      "overview": {"nl": "Een kolonieschip ontwaakt honderd jaar te vroeg. De bemanning moet kiezen: doorslapen of een nieuwe ochtend beginnen.", "en": "A colony ship wakes a hundred years early. The crew must choose: go back to sleep, or start a new morning."},
+      "genres": [10765, 18],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 8.9,
+      "votes": 6400,
+      "poster": "interstellar-dawn",
+      "backdrop": "interstellar-dawn",
+      "cast": [
+        {"person": 9900004013, "character": "Commandant Vale"},
+        {"person": 9900004016, "character": "Dr. Aster"},
+        {"person": 9900004006, "character": "Piloot Noor"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Creator"}
+      ],
+      "services": [9901],
+      "episodeRuntime": 52,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Het eerste licht",
+            "Mist",
+            "De brief",
+            "Onder water",
+            "Stilstand",
+            "Tweede zon",
+            "De stem van Aster",
+            "Ochtend"
+          ],
+          "firstAired": "2008-01-20",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Honderd jaar",
+            "Zaadbank",
+            "Echo",
+            "De tuin op dek 9",
+            "Scherven",
+            "Tegenlicht",
+            "De slapers",
+            "Omkeerpunt"
+          ],
+          "firstAired": "2009-01-18",
+          "everyDays": 7
+        },
+        {
+          "number": 3,
+          "episodes": [
+            "Landfall",
+            "Rode regen",
+            "Het eerste kind",
+            "Grenslijn",
+            "Zonder kaart",
+            "De oude aarde",
+            "Thuis",
+            "Interstellaire dageraad"
+          ],
+          "firstAired": "2010-01-17",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002002,
+      "title": {"nl": "Glass City", "en": "Glass City"},
+      "originalTitle": "Glass City",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2012-09-10",
+      "overview": {"nl": "In een stad van glas ziet iedereen alles. Toch heeft niemand de moord gezien.", "en": "In a city of glass everyone sees everything. Still, nobody saw the murder."},
+      "genres": [80, 18],
+      "certification": {"NL": "16", "US": "TV-MA"},
+      "rating": 8.2,
+      "votes": 4100,
+      "poster": "glass-city",
+      "backdrop": "glass-city",
+      "cast": [
+        {"person": 9900004001, "character": "Hoofdinspecteur Stern"},
+        {"person": 9900004008, "character": "Agent Pol"}
+      ],
+      "crew": [
+        {"person": 9900004020, "job": "Creator"}
+      ],
+      "services": [9902],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Transparant",
+            "Haarscheur",
+            "Spiegelbeeld",
+            "Gehard",
+            "Blinde vlek",
+            "Scherf"
+          ],
+          "firstAired": "2012-09-10",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Dubbel glas",
+            "Vensterbank",
+            "Condens",
+            "Lood",
+            "Breekpunt",
+            "Helder"
+          ],
+          "firstAired": "2013-09-09",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002003,
+      "title": {"nl": "Silent Orbit", "en": "Silent Orbit"},
+      "originalTitle": "Silent Orbit",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2018-10-03",
+      "overview": {"nl": "Een satelliet die niemand heeft gelanceerd, zendt elke nacht één woord uit.", "en": "A satellite that nobody launched broadcasts a single word every night."},
+      "genres": [10765, 9648],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 8.0,
+      "votes": 2900,
+      "poster": "silent-orbit",
+      "backdrop": "silent-orbit",
+      "cast": [
+        {"person": 9900004014, "character": "Kapitein Hald"},
+        {"person": 9900004007, "character": "AI Selene"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Creator"}
+      ],
+      "services": [9901],
+      "scenario": "Aflevering S02E04 ontbreekt bij de provider: Series Intelligence laat het gat zien.",
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Eén woord",
+            "Apogeum",
+            "Ruis",
+            "Schaduwzijde",
+            "Ontvangst",
+            "Antwoord"
+          ],
+          "firstAired": "2018-10-03",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Tweede woord",
+            "Drift",
+            "Brandstof",
+            "Stiltezone",
+            "Terugkeer",
+            "Een zin"
+          ],
+          "firstAired": "2020-10-07",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002004,
+      "title": {"nl": "Winter Atlas", "en": "Winter Atlas"},
+      "originalTitle": "Winter Atlas",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2016-01-11",
+      "overview": {"nl": "Een cartograaf tekent dorpen die pas in het voorjaar tevoorschijn komen.", "en": "A cartographer draws villages that only appear in spring."},
+      "genres": [18, 9648],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 7.8,
+      "votes": 1500,
+      "poster": "winter-atlas",
+      "backdrop": "winter-atlas",
+      "cast": [
+        {"person": 9900004017, "character": "Cartograaf Edda"},
+        {"person": 9900004004, "character": "Berggids"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Creator"}
+      ],
+      "services": [],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Sneeuwgrens",
+            "Het witte vel",
+            "Hoogtelijn",
+            "Dooi",
+            "Legenda",
+            "Lente"
+          ],
+          "firstAired": "2016-01-11",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002005,
+      "title": {"nl": "Northern Line", "en": "Northern Line"},
+      "originalTitle": "Northern Line",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2020-02-06",
+      "overview": {"nl": "Zes haltes, zes reizigers en één koffer die van hand tot hand gaat.", "en": "Six stops, six passengers, and one suitcase that keeps changing hands."},
+      "genres": [18, 80],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 7.5,
+      "votes": 1320,
+      "poster": "northern-line",
+      "backdrop": "northern-line",
+      "cast": [
+        {"person": 9900004012, "character": "Machinist Reeve"},
+        {"person": 9900004003, "character": "Journaliste Ide"}
+      ],
+      "crew": [
+        {"person": 9900004020, "job": "Creator"}
+      ],
+      "services": [],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Vertrek",
+            "Overstap",
+            "Tussenstop",
+            "Vertraging",
+            "Eindpunt",
+            "Retour"
+          ],
+          "firstAired": "2020-02-06",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002006,
+      "title": {"nl": "Signal Lost", "en": "Signal Lost"},
+      "originalTitle": "Signal Lost",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2021-03-19",
+      "overview": {"nl": "Een poolstation verliest het contact met de wereld. Een week later neemt de wereld contact op.", "en": "A polar station loses contact with the world. A week later, the world gets in touch."},
+      "genres": [10765, 9648],
+      "certification": {"NL": "16", "US": "TV-MA"},
+      "rating": 7.3,
+      "votes": 1880,
+      "poster": "signal-lost",
+      "backdrop": "signal-lost",
+      "cast": [
+        {"person": 9900004015, "character": "Radio-operator Kit"},
+        {"person": 9900004018, "character": "De Stem"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Creator"}
+      ],
+      "services": [],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Stilte",
+            "Kanaal 16",
+            "Wit",
+            "De tweede stem",
+            "Generator",
+            "Over en uit"
+          ],
+          "firstAired": "2021-03-19",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Ontvangst",
+            "Vals signaal",
+            "Het team",
+            "Kern",
+            "Uitzending",
+            "Dageraad"
+          ],
+          "firstAired": "2022-03-18",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002007,
+      "title": {"nl": "Iron Garden", "en": "Iron Garden"},
+      "originalTitle": "Iron Garden",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2015-05-07",
+      "overview": {"nl": "Na de oorlog groeien er bloemen van metaal. Een smid leert ze te snoeien.", "en": "After the war, flowers of metal start to grow. A blacksmith learns to prune them."},
+      "genres": [18, 10765],
+      "certification": {"NL": "14", "US": "TV-14"},
+      "rating": 7.9,
+      "votes": 2210,
+      "poster": "iron-garden",
+      "backdrop": "iron-garden",
+      "cast": [
+        {"person": 9900004009, "character": "Smid Ilse"},
+        {"person": 9900004016, "character": "Baron Rust"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Creator"}
+      ],
+      "services": [9903],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Roest",
+            "Kiem",
+            "Het hek",
+            "Snoei",
+            "Vonk",
+            "Bloei"
+          ],
+          "firstAired": "2015-05-07",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Vorst",
+            "Wortels",
+            "De bij van koper",
+            "Doorn",
+            "Oogst",
+            "Zaad"
+          ],
+          "firstAired": "2016-05-05",
+          "everyDays": 7
+        },
+        {
+          "number": 3,
+          "episodes": [
+            "Onkruid",
+            "Smelt",
+            "Het laatste blad",
+            "Grond"
+          ],
+          "firstAired": "2017-05-04",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002008,
+      "title": {"nl": "De Polderpolitie", "en": "Polder Police"},
+      "originalTitle": "De Polderpolitie",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2019-09-02",
+      "overview": {"nl": "Twee agenten, één roeiboot en een dorp waar iedereen altijd een alibi heeft: melktijd.", "en": "Two officers, one rowing boat, and a village where everyone always has an alibi: milking time."},
+      "genres": [35, 80],
+      "certification": {"NL": "9", "US": "TV-PG"},
+      "rating": 7.1,
+      "votes": 990,
+      "poster": "de-polderpolitie",
+      "backdrop": "de-polderpolitie",
+      "cast": [
+        {"person": 9900004008, "character": "Agent Kees"},
+        {"person": 9900004005, "character": "Agent Roos"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Creator"}
+      ],
+      "services": [],
+      "episodeRuntime": 28,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "De verdwenen koe",
+            "Dijkbewaking",
+            "Klompen",
+            "Het tractorcomplot"
+          ],
+          "firstAired": "2019-09-02",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Mist op de N9",
+            "Kaas",
+            "De burgemeester is zoek",
+            "Hooi"
+          ],
+          "firstAired": "2020-09-07",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002009,
+      "title": {"nl": "Duinhuis", "en": "The Dune House"},
+      "originalTitle": "Duinhuis",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2022-09-04",
+      "overview": {"nl": "Elk jaar komt de familie één week samen in hetzelfde huis. Elke aflevering is een ander jaar.", "en": "The family spends one week together in the same house every year. Every episode is a different year."},
+      "genres": [18],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 7.7,
+      "votes": 870,
+      "poster": "duinhuis",
+      "backdrop": "duinhuis",
+      "cast": [
+        {"person": 9900004017, "character": "Moeder Ank"},
+        {"person": 9900004006, "character": "Zoon Bas"},
+        {"person": 9900004007, "character": "Dochter Liv"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Creator"}
+      ],
+      "services": [9903],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "1998",
+            "2003",
+            "2007",
+            "2012",
+            "2016",
+            "2021"
+          ],
+          "firstAired": "2022-09-04",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002010,
+      "title": {"nl": "Kleine Kosmos", "en": "Tiny Cosmos"},
+      "originalTitle": "Kleine Kosmos",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2021-01-04",
+      "overview": {"nl": "Stip is drie centimeter groot en onderzoekt het heelal onder de bank.", "en": "Dot is three centimetres tall and explores the universe under the sofa."},
+      "genres": [16, 10762],
+      "certification": {"NL": "AL", "US": "TV-Y"},
+      "rating": 8.1,
+      "votes": 1340,
+      "poster": "kleine-kosmos",
+      "backdrop": "kleine-kosmos",
+      "cast": [
+        {"person": 9900004011, "character": "Stip (stem)"},
+        {"person": 9900004010, "character": "Professor Pluis (stem)"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Creator"}
+      ],
+      "services": [9901, 9903],
+      "episodeRuntime": 11,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "De stofplaneet",
+            "Knikker",
+            "De komeet Kat",
+            "Zwart gat: de stofzuiger",
+            "Sokkenmelkweg",
+            "Lego op links",
+            "De batterij",
+            "Lichtjaren naar de keuken"
+          ],
+          "firstAired": "2021-01-04",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002011,
+      "title": {"nl": "Nachtdienst", "en": "Night Shift"},
+      "originalTitle": "Nachtdienst",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2024-01-08",
+      "overview": {"nl": "Tussen middernacht en zes uur hoort het ziekenhuis van niemand anders.", "en": "Between midnight and six the hospital belongs to no one else."},
+      "genres": [18],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 8.0,
+      "votes": 1210,
+      "poster": "nachtdienst",
+      "backdrop": "nachtdienst",
+      "cast": [
+        {"person": 9900004001, "character": "Dr. Hofland"},
+        {"person": 9900004012, "character": "Verpleegkundige Sam"}
+      ],
+      "crew": [
+        {"person": 9900004019, "job": "Creator"}
+      ],
+      "services": [9901],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "00:00",
+            "01:00",
+            "02:00",
+            "03:00",
+            "04:00",
+            "05:00"
+          ],
+          "firstAired": "2024-01-08",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Volle maan",
+            "Stroomstoring",
+            "Wisseldienst",
+            "Kerstnacht",
+            "Overdracht",
+            "Ochtendkoffie"
+          ],
+          "firstAired": "2025-01-06",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002012,
+      "title": {"nl": "Keukenbaas", "en": "Kitchen Boss"},
+      "originalTitle": "Keukenbaas",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2023-03-06",
+      "overview": {"nl": "Acht thuiskoks, één fornuis en geen recepten.", "en": "Eight home cooks, one stove and no recipes."},
+      "genres": [10764, 35],
+      "certification": {"NL": "AL", "US": "TV-Y"},
+      "rating": 6.7,
+      "votes": 540,
+      "poster": "keukenbaas",
+      "backdrop": "keukenbaas",
+      "cast": [
+        {"person": 9900004008, "character": "Presentator"},
+        {"person": 9900004009, "character": "Jury"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Creator"}
+      ],
+      "services": [],
+      "episodeRuntime": 50,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Aardappel",
+            "Vuur",
+            "Restjes",
+            "Zoet",
+            "Finale"
+          ],
+          "firstAired": "2023-03-06",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002013,
+      "title": {"nl": "The Cartographers", "en": "The Cartographers"},
+      "originalTitle": "The Cartographers",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2025-09-11",
+      "overview": {"nl": "Vier kaartenmakers krijgen elk een kwart van een onbekend land, en het verbod om met elkaar te praten.", "en": "Four mapmakers are each given a quarter of an unknown land, and forbidden to speak to each other."},
+      "genres": [10759, 18],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 8.6,
+      "votes": 2050,
+      "poster": "the-cartographers",
+      "backdrop": "the-cartographers",
+      "cast": [
+        {"person": 9900004015, "character": "Ines Calloway"},
+        {"person": 9900004018, "character": "Navigator Bell"},
+        {"person": 9900004016, "character": "Lord Ferrant"}
+      ],
+      "crew": [
+        {"person": 9900004021, "job": "Creator"}
+      ],
+      "services": [9901],
+      "scenario": "Loopt nu: elke donderdag een nieuwe aflevering, berekend vanaf vandaag.",
+      "episodeRuntime": 45,
+      "ended": false,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Noord",
+            "Oost",
+            "Zuid",
+            "West",
+            "Het midden",
+            "Wat ontbreekt"
+          ],
+          "firstAired": "2025-09-11",
+          "everyDays": 7
+        },
+        {
+          "number": 2,
+          "episodes": [
+            "Een vijfde windstreek",
+            "Zonder schaal",
+            "De rivier die draaide",
+            "Wit",
+            "De kopiist",
+            "Meridiaan",
+            "Ferrants tafel",
+            "De hele kaart"
+          ],
+          "weekly": {"firstWeek": -4, "weekday": 4}
+        }
+      ]
+    },
+    {
+      "id": 9900002014,
+      "title": {"nl": "Het Archief", "en": "The Archive"},
+      "originalTitle": "Het Archief",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2017-02-14",
+      "overview": {"nl": "Elke aflevering opent één doos die nooit bekeken had mogen worden. Er zit altijd iets alledaags in.", "en": "Every episode opens one box that should never have been opened. There is always something ordinary inside."},
+      "genres": [99],
+      "certification": {"NL": "6", "US": "TV-G"},
+      "rating": 8.0,
+      "votes": 760,
+      "poster": "het-archief",
+      "backdrop": "het-archief",
+      "cast": [
+        {"person": 9900004010, "character": "Verteller"}
+      ],
+      "crew": [
+        {"person": 9900004023, "job": "Creator"}
+      ],
+      "services": [],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Doos 14",
+            "Doos 203",
+            "Doos zonder nummer",
+            "Doos 77",
+            "De lege doos"
+          ],
+          "firstAired": "2017-02-14",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002015,
+      "title": {"nl": "Station Zuid", "en": "South Station"},
+      "originalTitle": "Station Zuid",
+      "originalLanguage": "nl",
+      "aliases": [],
+      "firstAired": "2023-11-06",
+      "overview": {"nl": "Een klein station dreigt te sluiten. De reizigers besluiten te blijven zitten.", "en": "A small station is about to close. The passengers decide to stay seated."},
+      "genres": [18, 35],
+      "certification": {"NL": "9", "US": "TV-PG"},
+      "rating": 7.4,
+      "votes": 610,
+      "poster": "station-zuid",
+      "backdrop": "station-zuid",
+      "cast": [
+        {"person": 9900004005, "character": "Kioskhouder Bo"},
+        {"person": 9900004004, "character": "Stationschef"}
+      ],
+      "crew": [
+        {"person": 9900004024, "job": "Creator"}
+      ],
+      "services": [],
+      "scenario": "Verschijnt bij de tweede synchronisatie.",
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Spoorboekje",
+            "Wachtkamer",
+            "Koffie",
+            "Omroep",
+            "Blijven",
+            "De laatste trein"
+          ],
+          "firstAired": "2023-11-06",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002016,
+      "title": {"nl": "Tidebreak", "en": "Tidebreak"},
+      "originalTitle": "Tidebreak",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2026-10-01",
+      "overview": {"nl": "Een loods die nooit fout zat, zet voor het eerst een schip op de verkeerde plek. Expres.", "en": "A pilot who was never wrong puts a ship in the wrong place for the first time. On purpose."},
+      "genres": [10759, 18],
+      "certification": {"NL": "12", "US": "TV-14"},
+      "rating": 8.1,
+      "votes": 730,
+      "poster": "tidebreak",
+      "backdrop": "tidebreak",
+      "cast": [
+        {"person": 9900004017, "character": "Kapitein Marn"},
+        {"person": 9900004006, "character": "Loods"}
+      ],
+      "crew": [
+        {"person": 9900004020, "job": "Creator"}
+      ],
+      "services": [9902],
+      "episodeRuntime": 45,
+      "ended": false,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Hoog water",
+            "Loods aan boord",
+            "Stroomdraad",
+            "De bank",
+            "Laag water",
+            "Uitvaren"
+          ],
+          "firstAired": "2026-10-01",
+          "everyDays": 7
+        }
+      ]
+    },
+    {
+      "id": 9900002017,
+      "title": {"nl": "Paper Empire", "en": "Paper Empire"},
+      "originalTitle": "Paper Empire",
+      "originalLanguage": "en",
+      "aliases": [],
+      "firstAired": "2023-05-18",
+      "overview": {"nl": "Een drukker vervalst geen geld, maar geschiedenis.", "en": "A printer who does not forge money, but history."},
+      "genres": [18, 80],
+      "certification": {"NL": "14", "US": "TV-14"},
+      "rating": 7.6,
+      "votes": 900,
+      "poster": "paper-empire",
+      "backdrop": "paper-empire",
+      "cast": [
+        {"person": 9900004016, "character": "Drukker Voss"}
+      ],
+      "crew": [
+        {"person": 9900004022, "job": "Creator"}
+      ],
+      "services": [9903],
+      "episodeRuntime": 45,
+      "ended": true,
+      "seasons": [
+        {
+          "number": 1,
+          "episodes": [
+            "Inkt",
+            "Zetsel",
+            "Oplage",
+            "Correctie"
+          ],
+          "firstAired": "2023-05-18",
+          "everyDays": 7
+        }
+      ]
+    }
+  ],
+  "lists": [
+    {
+      "id": 9900005001,
+      "name": "Regenachtige zondag",
+      "description": "Films en series voor onder een deken, samengesteld door de demoredactie.",
+      "by": "demoredactie",
+      "items": [
+        {"type": "movie", "id": 9900001007},
+        {"type": "movie", "id": 9900001026},
+        {"type": "tv", "id": 9900002009},
+        {"type": "movie", "id": 9900001016},
+        {"type": "movie", "id": 9900001057},
+        {"type": "tv", "id": 9900002004},
+        {"type": "movie", "id": 9900001004},
+        {"type": "movie", "id": 9900001014},
+        {"type": "movie", "id": 9900001025}
+      ]
+    },
+    {
+      "id": 9900005002,
+      "name": "Sciencefiction-marathon",
+      "description": "Van rooster tot zandzee.",
+      "by": "orbitfan",
+      "items": [
+        {"type": "movie", "id": 9900001049},
+        {"type": "movie", "id": 9900001018},
+        {"type": "tv", "id": 9900002001},
+        {"type": "movie", "id": 9900001005},
+        {"type": "movie", "id": 9900001037},
+        {"type": "movie", "id": 9900001038},
+        {"type": "movie", "id": 9900001039},
+        {"type": "tv", "id": 9900002003},
+        {"type": "movie", "id": 9900001003},
+        {"type": "movie", "id": 9900001024}
+      ]
+    },
+    {
+      "id": 9900005003,
+      "name": "Met het hele gezin",
+      "description": "Geschikt voor alle leeftijden.",
+      "by": "demoredactie",
+      "items": [
+        {"type": "movie", "id": 9900001011},
+        {"type": "movie", "id": 9900001012},
+        {"type": "movie", "id": 9900001021},
+        {"type": "tv", "id": 9900002010},
+        {"type": "movie", "id": 9900001025},
+        {"type": "movie", "id": 9900001034},
+        {"type": "movie", "id": 9900001017}
+      ]
+    }
+  ]
+}
