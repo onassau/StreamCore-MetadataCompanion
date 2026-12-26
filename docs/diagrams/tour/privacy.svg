@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="372" viewBox="0 0 720 372" role="img" aria-labelledby="title description">
+<title id="title">What each side knows</title>
+<desc id="description">StreamCore asks with a title, kind, year and language. The Companion keeps the token and asks the service. Stream addresses, passwords and history never leave StreamCore.</desc>
+<rect width="720" height="372" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="66" width="186" height="196" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="111" y="98" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">StreamCore</text>
+<text x="111" y="128" font-size="18" fill="#c0d3ca" text-anchor="middle">Stream addresses</text>
+<text x="111" y="152.3" font-size="18" fill="#c0d3ca" text-anchor="middle">Passwords</text>
+<text x="111" y="176.6" font-size="18" fill="#c0d3ca" text-anchor="middle">History</text>
+<text x="111" y="200.9" font-size="18" fill="#c0d3ca" text-anchor="middle">Your decisions</text>
+<rect x="268" y="66" width="186" height="196" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="361" y="98" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">Companion</text>
+<text x="361" y="128" font-size="18" fill="#c0d3ca" text-anchor="middle">Your own token,</text>
+<text x="361" y="152.3" font-size="18" fill="#c0d3ca" text-anchor="middle">encrypted</text>
+<text x="361" y="176.6" font-size="18" fill="#c0d3ca" text-anchor="middle">Your choice</text>
+<text x="361" y="200.9" font-size="18" fill="#c0d3ca" text-anchor="middle">of sources</text>
+<rect x="518" y="66" width="184" height="196" rx="14" fill="#192c28" stroke="#36584f" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="610" y="98" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">Services</text>
+<text x="610" y="128" font-size="18" fill="#c0d3ca" text-anchor="middle">TMDB</text>
+<text x="610" y="152.3" font-size="18" fill="#c0d3ca" text-anchor="middle">Trailer lists</text>
+<text x="610" y="176.6" font-size="18" fill="#c0d3ca" text-anchor="middle"></text>
+<text x="610" y="200.9" font-size="18" fill="#c0d3ca" text-anchor="middle">off by default</text>
+<path d="M210 164h52" fill="none" stroke="#a1e8c1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M221 153l-11 11l11 11M251 153l11 11l-11 11" fill="none" stroke="#a1e8c1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M460 164h52" fill="none" stroke="#ffde99" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M471 153l-11 11l11 11M501 153l11 11l-11 11" fill="none" stroke="#ffde99" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="360" y="44" font-size="25" fill="#a1e8c1" font-weight="700" text-anchor="middle">What each side knows</text>
+<text x="236" y="296" font-size="19" fill="#f2faf6" font-weight="700" text-anchor="middle">title, kind, year, language</text>
+<text x="520" y="296" font-size="19" fill="#ffde99" font-weight="700" text-anchor="middle">title or number</text>
+<text x="360" y="344" font-size="20" fill="#c0d3ca" text-anchor="middle">Never sent: stream addresses, passwords, viewing history</text>
+</g>
+</svg>

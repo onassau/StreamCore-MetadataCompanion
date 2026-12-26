@@ -1,5 +1,7 @@
 # Film series
 
+![Four films by release and the same four by the timeline of the story](diagrams/tour/order.svg)
+
 Since v0.5.0-alpha the Companion tells StreamCore which films form a series, and in which order the story takes place.
 
 ## Where the order comes from

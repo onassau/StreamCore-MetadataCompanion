@@ -20,6 +20,7 @@ import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.*
 import org.robolectric.shadows.ShadowBinder
@@ -61,7 +62,11 @@ abstract class RenderBase{
         }
     }
     private fun pass(millis:Long)=shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(millis))
+    /** The words in these tests are the Dutch ones, which are also the keys of every other language. */
+    private val language=System.getProperty("render.language") ?: AppLanguage.SOURCE
+    protected val dutch get()=language==AppLanguage.SOURCE
     @Before fun install(){
+        if(!dutch){MetadataPreferences(app).setLanguage("en-US");RuntimeEnvironment.setQualifiers("+$language-rGB");AppLanguage.choose(app,language)}
         Security.removeProvider("AndroidKeyStore");Security.addProvider(RenderKeys())
         WorkManagerTestInitHelper.initializeTestWorkManager(app,Configuration.Builder().setExecutor(SynchronousExecutor()).setTaskExecutor(java.util.concurrent.Executors.newSingleThreadExecutor()).build())
         val pm=shadowOf(app.packageManager);val component=ComponentName(extension,MetadataLookupService::class.java.name)
@@ -120,30 +125,37 @@ abstract class RenderBase{
         val image=Bitmap.createBitmap(views.first().width,views.first().height,Bitmap.Config.ARGB_8888);val canvas=android.graphics.Canvas(image)
         for((i,v) in views.withIndex()){
             if(i>0){val p=v.layoutParams as android.view.WindowManager.LayoutParams;if(p.flags and android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND!=0)canvas.drawColor(android.graphics.Color.argb((p.dimAmount*255).toInt(),0,0,0))}
-            val at=IntArray(2).also(v::getLocationOnScreen);canvas.save();canvas.translate(at[0].toFloat(),at[1].toFloat());v.draw(canvas);canvas.restore()
+            val at=IntArray(2).also(v::getLocationOnScreen);
+            // Without a window manager a dialog stays in the corner; a device puts it in the middle.
+            if(i>0 && at[0]==0 && at[1]==0 && v.height<image.height){at[0]=(image.width-v.width)/2;at[1]=(image.height-v.height)/2}
+            canvas.save();canvas.translate(at[0].toFloat(),at[1].toFloat());v.draw(canvas);canvas.restore()
         }
         return image
     }
+    protected lateinit var show:ActivityScenario<MainActivity>
     protected fun film(scene:RenderBase.()->Unit){
         work{assertTrue(CatalogEngine(app).sync(DemoProvider.source(),SyncSelection(SyncSelection.CATALOG or SyncSelection.EPG)))}
         assertEquals("Every listing finds its film or series",emptyList<String>(),work{enrich()})
         // The background step that recognises streams of the same title.
         val started=System.currentTimeMillis();work{recognise()};println("RENDER bundles "+(System.currentTimeMillis()-started)+" ms")
         ui.mainClock.autoAdvance=false
-        ActivityScenario.launch(MainActivity::class.java).use{settle(3000);scene()}
+        ActivityScenario.launch(MainActivity::class.java).use{show=it;settle(3000);scene()}
     }
     protected fun scroll(part:Float=.5f){val n=ui.onAllNodes(isRoot());n[n.fetchSemanticsNodes().size-1].performTouchInput{swipeUp(startY=height*.8f,endY=height*(.8f-part),durationMillis=600)};settle(2000)}
     /** The visible thing with this text or description that can be tapped; the last one is on top. */
-    protected fun tap(label:String,index:Int=-1){
+    protected fun tap(words:String,index:Int=-1){
+        val label=AppLanguage.text(words)
         val nodes=ui.onAllNodes((hasText(label,substring=true) or hasContentDescription(label,substring=true)) and hasClickAction());val n=nodes.fetchSemanticsNodes().size
         check(n>0){tree("failed");shot("failed");"Nothing to tap: $label"}
         nodes[if(index<0)n-1 else index].performClick();settle(1200)
     }
+    /** The one title in these tests with another name in English. */
+    protected fun local(title:String)=if(!dutch && title=="Asfaltkoning")"Asphalt King" else title
     protected fun open(title:String){search(title)
-        ui.onAllNodes(hasText(title,substring=true) and !hasSetTextAction() and hasClickAction())[0].performClick();settle(5000)
+        ui.onAllNodes(hasText(local(title),substring=true) and !hasSetTextAction() and hasClickAction())[0].performClick();settle(5000)
     }
     protected fun search(title:String,shot:String="search-"+title.take(5).trim()){
-        ui.onAllNodes(hasSetTextAction())[0].performTextReplacement(title);settle(7000);shot(shot);tree("search")
+        ui.onAllNodes(hasSetTextAction())[0].performTextReplacement(local(title));settle(7000);shot(shot);tree("search")
     }
     protected fun back(){val top=android.view.inspector.WindowInspector.getGlobalWindowViews().last{it.isShown && it.width>0}
         for(action in 0..1)top.dispatchKeyEvent(android.view.KeyEvent(action,android.view.KeyEvent.KEYCODE_BACK));settle(1500)}
@@ -153,22 +165,24 @@ abstract class RenderBase{
 
 class BrowseRenderTest:RenderBase(){
     @Test fun browse()=film{
-        shot("sources");tap("TV");settle(3000);shot("tv");tap("Tv-gids");settle(3000);shot("guide")
+        shot("sources");tap("TV",0);settle(3000);shot("tv");tap("Tv-gids");settle(3000);shot("guide")
         tap("Series");settle(6000);shot("series");tap("Films");settle(12000);shot("movies");scroll();shot("rails");scroll();shot("rails2")
     }
 }
 class FilmRenderTest:RenderBase(){
     @Test fun films()=film{
         tap("Films");settle(4000)
-        open("Asfaltkoning");shot("film");tap("Beschikbare streams");shot("streams");scroll(.6f);shot("film2");back()
-        open("Time Examples");repeat(2){scroll(.5f)};shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time");back()
+        open("Asfaltkoning");shot("film");tap("Beschikbare streams · ");shot("streams");scroll(.6f);shot("film2");back()
         open("The Lattice 2");scroll(.4f);shot("lattice");back()
         open("House of the First Flame");scroll(.4f);shot("crowns");back()
+        tap("Ontdekken");settle(2000);tap("Filmreeksen");settle(5000)
+        val fields=ui.onAllNodes(hasSetTextAction());fields[fields.fetchSemanticsNodes().size-1].performTextReplacement("Time Ex");settle(5000)
+        tap("Time Examples");settle(4000);repeat(2){scroll(.5f)};shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time")
     }
 }
 class SeriesRenderTest:RenderBase(){
     @Test fun series()=film{
-        tap("Series");settle(6000);open("Silent Orbit");shot("serie");tap("Afspelen");settle(4000);shot("episodes");tree("episodes")
+        tap("Series");settle(6000);open("Silent Orbit");shot("serie");tap("Afspelen",0);settle(4000);shot("episodes");tree("episodes")
         repeat(2){back()}
         open("The Cartographers");tap("atchlist",0);scroll(.4f);shot("serie-weekly");back()
         tap("Ontdekken");settle(2000);tap("Releasekalender");settle(3000);tap("Nu bijwerken");settle(6000);shot("calendar");tree("calendar")
@@ -183,7 +197,7 @@ class TogetherRenderTest:RenderBase(){
         ui.onNodeWithTag("live-start").performClick();settle(6000);shot("swipe-card");tree("swipe-card")
         var cards=0;var match=false
         while(cards++<30 && ui.onAllNodesWithTag("start-swipe").fetchSemanticsNodes().isEmpty()){
-            val like=ui.onAllNodes(hasContentDescription("Leuk") and hasClickAction());if(like.fetchSemanticsNodes().isEmpty())break
+            val like=ui.onAllNodes(hasContentDescription(AppLanguage.text("Leuk")) and hasClickAction());if(like.fetchSemanticsNodes().isEmpty())break
             like[0].performClick();settle(900)
             if(!match && ui.onAllNodesWithTag("live-match").fetchSemanticsNodes().isNotEmpty()){match=true;shot("swipe-match")}
         }
@@ -214,6 +228,32 @@ class AloneRenderTest:RenderBase(){
             settle(3000);tap("Films");settle(6000);shot("alone-movies");search("Asfaltkoning","alone-search")
             // Without an add-on a tap plays; the menu leads to the details.
             tap("Media-opties",0);settle(1000);tree("alone-menu");tap("etails");settle(5000);shot("alone")
+        }
+    }
+}
+/** The lists that this companion offers; Core shows them without knowing them. */
+class ListsRenderTest:RenderBase(){
+    private fun own(text:String)=nl.streamcore.metadata.tmdb.ListWords.of(text,dutch)
+    @Test fun lists()=film{
+        tap("Films");settle(3000);tap("Ontdekken");settle(2000);tap("Lijsten ontdekken");settle(4000);shot("lists")
+        tap(own("Vandaag jarig"));settle(3000);shot("birthday-lists");tap(own("Vandaag jarig"));settle(5000);shot("birthday");tree("birthday");back()
+        tap(own("Van boek naar film"));settle(3000);shot("writers");tree("writers");tap("Elsa Brandwacht");settle(5000);shot("writer");tree("writer")
+    }
+}
+/** The answer per device after "synchronize", over the details of a film. The devices are invented and nothing is sent. */
+class SyncRenderTest:RenderBase(){
+    @Test fun sync()=film{
+        tap("Films");settle(4000);open("Asfaltkoning")
+        val dialog=Class.forName("nl.streamcore.KnowledgeSyncUiKt").declaredMethods.single{it.name=="KnowledgeSyncDialog"}.also{it.isAccessible=true}
+        val film=work{val e=CatalogEngine(app);e.dao.activeIds(DemoProvider.SOURCE,"MOVIE").map{e.crypto.media(e.dao.playableRow(DemoProvider.SOURCE,"MOVIE",it)!!)}.first{it.title.contains("Asfaltkoning")}.copy(title=local("Asfaltkoning")+" (2024)")}
+        for((name,sam) in listOf("sync-done" to PeerSyncState.APPLIED,"sync-waiting" to PeerSyncState.WAITING)){
+            val names=listOf("Tablet Kelly" to PeerSyncState.APPLIED,(if(dutch)"Telefoon Sam" else "Phone Sam") to sam)
+            val known=KnowledgeDevices(KnowledgeAccess.READY,names.map{SyncDevice(it.first,it.second,0,it.first)})
+            val view=arrayOfNulls<android.view.View>(1)
+            show.onActivity{a->view[0]=androidx.compose.ui.platform.ComposeView(a).also{v->v.setContent{StreamTheme{
+                dialog.invoke(null,film,0,known,names.map{KnowledgePeerRow("",it.first,it.first,it.second.name,0)},emptyList<KnowledgeDecisionRow>(),null,{},androidx.compose.runtime.currentComposer,0)
+            }};a.addContentView(v,android.view.ViewGroup.LayoutParams(1,1))}}
+            settle(2000);shot(name);show.onActivity{(view[0]!!.parent as android.view.ViewGroup).removeView(view[0])};settle(1000)
         }
     }
 }
