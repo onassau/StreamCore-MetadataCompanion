@@ -173,9 +173,11 @@ class FilmRenderTest:RenderBase(){
     @Test fun films()=film{
         tap("Films");settle(4000)
         open("Asfaltkoning");shot("film");tap("Beschikbare streams · ");shot("streams");scroll(.6f);shot("film2");back()
-        open("Time Examples");repeat(2){scroll(.5f)};shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time");back()
         open("The Lattice 2");scroll(.4f);shot("lattice");back()
         open("House of the First Flame");scroll(.4f);shot("crowns");back()
+        tap("Ontdekken");settle(2000);tap("Filmreeksen");settle(5000)
+        val fields=ui.onAllNodes(hasSetTextAction());fields[fields.fetchSemanticsNodes().size-1].performTextReplacement("Time Ex");settle(5000)
+        tap("Time Examples");settle(4000);repeat(2){scroll(.5f)};shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time")
     }
 }
 class SeriesRenderTest:RenderBase(){
