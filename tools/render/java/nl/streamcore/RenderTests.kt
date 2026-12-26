@@ -12,6 +12,7 @@ import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import nl.streamcore.metadata.tmdb.DemoMode
 import nl.streamcore.metadata.tmdb.MetadataLookupService
 import org.junit.*
@@ -34,10 +35,10 @@ import java.security.Security
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class RenderBase{
     @get:Rule val ui=createEmptyComposeRule()
-    private val app:Context get()=ApplicationProvider.getApplicationContext()
+    protected val app:Context get()=ApplicationProvider.getApplicationContext()
     private val extension="nl.streamcore.metadata.tmdb"
     private val out=File(System.getProperty("render.out")!!).also{it.mkdirs()}
-    private fun <T> work(block:suspend ()->T):T{
+    protected fun <T> work(block:suspend ()->T):T{
         val job=CoroutineScope(Dispatchers.IO).async{block()};val end=System.currentTimeMillis()+60_000
         while(!job.isCompleted){pass(10);Thread.sleep(1);check(System.currentTimeMillis()<end){"Timeout"}}
         return runBlocking{job.await()}
@@ -78,6 +79,7 @@ abstract class RenderBase{
         Store(app).saveSources(listOf(DemoProvider.source()))
         val choice=discoverMetadataServices(app).single();assertTrue(ExtensionPreference(app).choose(choice))
         MetadataPreferences(app).apply{setAutomatic(true);setVisibleAutomatic(true)}
+        ProcessQueuePreference.write(app,0)
         ResourcePreferences(app).setPosterMode(PosterMatching.AUTO)
     }
     /** Every listing through the same search, ranking and storage as in the app; returns the titles without a match. */
@@ -136,9 +138,11 @@ abstract class RenderBase{
         check(n>0){tree("failed");shot("failed");"Nothing to tap: $label"}
         nodes[if(index<0)n-1 else index].performClick();settle(1200)
     }
-    protected fun open(title:String){
-        ui.onAllNodes(hasSetTextAction())[0].performTextReplacement(title);settle(7000);shot("search-"+title.take(5).trim());tree("search")
+    protected fun open(title:String){search(title)
         ui.onAllNodes(hasText(title,substring=true) and !hasSetTextAction() and hasClickAction())[0].performClick();settle(5000)
+    }
+    protected fun search(title:String,shot:String="search-"+title.take(5).trim()){
+        ui.onAllNodes(hasSetTextAction())[0].performTextReplacement(title);settle(7000);shot(shot);tree("search")
     }
     protected fun back(){val top=android.view.inspector.WindowInspector.getGlobalWindowViews().last{it.isShown && it.width>0}
         for(action in 0..1)top.dispatchKeyEvent(android.view.KeyEvent(action,android.view.KeyEvent.KEYCODE_BACK));settle(1500)}
@@ -149,7 +153,7 @@ abstract class RenderBase{
 class BrowseRenderTest:RenderBase(){
     @Test fun browse()=film{
         shot("sources");tap("TV");settle(3000);shot("tv");tap("EPG");settle(3000);shot("guide")
-        tap("Series");settle(6000);shot("series");tap("Movies");settle(6000);shot("movies");scroll();shot("rails");scroll();shot("rails2")
+        tap("Series");settle(6000);shot("series");tap("Movies");settle(12000);shot("movies");scroll();shot("rails");scroll();shot("rails2")
     }
 }
 class FilmRenderTest:RenderBase(){
@@ -158,12 +162,57 @@ class FilmRenderTest:RenderBase(){
         open("Asfaltkoning");shot("film");tap("Beschikbare streams");shot("streams");scroll(.6f);shot("film2");back()
         open("Time Examples");scroll(.4f);shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time");back()
         open("The Lattice 2");scroll(.4f);shot("lattice");back()
+        open("House of the First Flame");scroll(.4f);shot("crowns");back()
+    }
+}
+class SeriesRenderTest:RenderBase(){
+    @Test fun series()=film{
+        tap("Series");settle(6000);open("Silent Orbit");shot("serie");tap("Afspelen");settle(4000);shot("episodes");tree("episodes")
+        repeat(2){back()}
+        open("The Cartographers");tap("atchlist",0);scroll(.4f);shot("serie-weekly");back()
+        tap("Ontdekken");settle(2000);tap("Releasekalender");settle(3000);tap("Nu bijwerken");settle(6000);shot("calendar");tree("calendar")
     }
 }
 class TogetherRenderTest:RenderBase(){
     @Test fun together()=film{
-        tap("Series");settle(6000);open("Silent Orbit");shot("serie");scroll();shot("serie2");tree("serie");back()
-        tap("Movies");tap("Ontdekken");settle(2000);tap("Filmreeksen");settle(4000);shot("collections");tree("collections");back()
-        tap("Swipe en kies");settle(3000);shot("swipe-setup");tree("swipe-setup")
+        tap("Movies");settle(3000);tap("Ontdekken");settle(2000);shot("discover")
+        tap("Filmreeksen");settle(6000);shot("collections");scroll();shot("collections2");back()
+        tap("Swipe en kies");settle(3000);tap("Tablet Kelly");tap("Telefoon Sam");shot("swipe-setup")
+        ui.onNodeWithTag("start-swipe").performClick();settle(6000);shot("swipe-lobby");tree("swipe-lobby")
+        ui.onNodeWithTag("live-start").performClick();settle(6000);shot("swipe-card");tree("swipe-card")
+        var cards=0;var match=false
+        while(cards++<30 && ui.onAllNodesWithTag("start-swipe").fetchSemanticsNodes().isEmpty()){
+            val like=ui.onAllNodes(hasContentDescription("Leuk") and hasClickAction());if(like.fetchSemanticsNodes().isEmpty())break
+            like[0].performClick();settle(900)
+            if(!match && ui.onAllNodesWithTag("live-match").fetchSemanticsNodes().isNotEmpty()){match=true;shot("swipe-match")}
+        }
+        println("RENDER swiped $cards, match $match");settle(8000);shot("swipe-result");tree("swipe-result")
+        assertTrue("Three people like something together",match)
+    }
+}
+/** The first start: nothing but one button, and the ordinary import behind it. */
+class StartRenderTest:RenderBase(){
+    @Test fun start(){
+        Store(app).saveSources(emptyList())
+        ui.mainClock.autoAdvance=false
+        ActivityScenario.launch(MainActivity::class.java).use{
+            settle(3000);shot("start");tap("Demo provider inschakelen");settle(12000);shot("started");tree("started")
+            assertEquals(DemoProvider.SOURCE,Store(app).sources().single().id)
+            assertTrue("The catalog is there",work{CatalogEngine(app).dao.activeIds(DemoProvider.SOURCE,"MOVIE").size}>100)
+            assertTrue("The guide is there",work{CatalogEngine(app).dao.guideCounts().first().sumOf{it.count}}>1000)
+        }
+    }
+}
+/** Core without any add-on: the same film with only what the provider sends. */
+class AloneRenderTest:RenderBase(){
+    @Test fun alone(){
+        ExtensionPreference(app).clear();MetadataPreferences(app).apply{setAutomatic(false);setVisibleAutomatic(false)}
+        work{assertTrue(CatalogEngine(app).sync(DemoProvider.source(),SyncSelection(SyncSelection.CATALOG)))}
+        ui.mainClock.autoAdvance=false
+        ActivityScenario.launch(MainActivity::class.java).use{
+            settle(3000);tap("Movies");settle(6000);shot("alone-movies");search("Asfaltkoning","alone-search")
+            // Without an add-on a tap plays; the menu leads to the details.
+            tap("Media-opties",0);settle(1000);tree("alone-menu");tap("etails");settle(5000);shot("alone")
+        }
     }
 }

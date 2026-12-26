@@ -11,3 +11,7 @@ StreamCore is a feature-rich IPTV Media Library, not a self-hosted server or med
 One branch per increment, fixes on the same branch, one GO per work package, auto-merge after mandatory exact checks. Repository auto-merge enabled and verified. Do not waive CI, branch protection, certificate pinning, upgrade or signing controls. One-action official release remains a goal; retain current protected flow until verified. Coordinate future metadata requests with [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh), using generic Core capability and no shared tokens.
 
 Artifact naming follows Core: APK `StreamCore-MetadataCompanion-v<versionName>-b<versionCode>-debug.apk`, downloaded zip `StreamCore-MetadataCompanion-v<versionName>-b<versionCode>-debug-apk.zip`. Derive the label from the built APK with `tools/apk-version.py --build-label`; never use an unversioned download name.
+
+## Demo data — owner decision, 25 December 2026
+
+`Demo-data/` holds fictional metadata, artwork and a Big Buck Bunny trailer (CC BY 3.0) that ship in the APK. Demo identifiers have ten digits and start with `99`; demo titles, the demo token and demo pictures never leave the device. Demo mode is off by default, survives a restart, and answers through the normal client. Extend `metadata.json` with a title that shows each new feature. `tools/render` runs the real Core with this companion and takes the screenshots; it is not part of either APK.
