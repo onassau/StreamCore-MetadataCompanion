@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title description">
+<title id="title">The same day, ten, twenty-five and fifty years ago</title>
+<desc id="description">A calendar page of 26 December points to films released on that date in 2016, 2001 and 1976.</desc>
+<rect width="720" height="300" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="113" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">Today</text>
+<text x="493" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">Out on this very day</text>
+<rect x="18" y="68" width="190" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="284" y="68" width="418" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M226 174h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="94" width="130" height="150" rx="14" fill="#f2faf6" stroke="#f2faf6" stroke-width="1"/>
+<rect x="48" y="94" width="130" height="42" rx="14" fill="#d9604f" stroke="#d9604f" stroke-width="1"/>
+<rect x="48" y="118" width="130" height="20" rx="0" fill="#d9604f" stroke="#d9604f" stroke-width="1"/>
+<text x="113" y="124" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">DEC</text>
+<text x="113" y="212" font-size="62" fill="#0c1917" font-weight="700" text-anchor="middle">26</text>
+<svg x="312" y="88" width="84" height="116" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<text x="354" y="232" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">2016</text>
+<text x="354" y="258" font-size="19" fill="#a1e8c1" font-weight="700" text-anchor="middle">10 years</text>
+<svg x="440" y="88" width="84" height="116" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#2c5f49"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#9fdcb4"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#143527"/></svg>
+<text x="482" y="232" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">2001</text>
+<text x="482" y="258" font-size="19" fill="#a1e8c1" font-weight="700" text-anchor="middle">25 years</text>
+<svg x="568" y="88" width="84" height="116" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a5626"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f3cf8a"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#46300f"/></svg>
+<text x="610" y="232" font-size="22" fill="#f2faf6" font-weight="700" text-anchor="middle">1976</text>
+<text x="610" y="258" font-size="19" fill="#a1e8c1" font-weight="700" text-anchor="middle">50 years</text>
+</g>
+</svg>

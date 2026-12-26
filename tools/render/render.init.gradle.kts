@@ -22,8 +22,9 @@ gradle.beforeProject {
     afterEvaluate {
         tasks.matching { it.name.startsWith("compile") && it.name.endsWith("Kotlin") || it.name.startsWith("ksp") }.configureEach { dependsOn(copy) }
         tasks.withType(Test::class.java).configureEach {
-            dependsOn(sandboxFiles); outputs.upToDateWhen { false }; maxHeapSize = "2g"; maxParallelForks = 3
+            dependsOn(sandboxFiles); outputs.upToDateWhen { false }; maxHeapSize = "2g"; forkEvery = 1; maxParallelForks = 3
             systemProperty("render.out", rootProject.file("build/render").path)
+            System.getProperty("render.language")?.let{systemProperty("render.language",it)}
             systemProperty("robolectric.offline", "true")
             systemProperty("robolectric.dependency.dir", project.layout.buildDirectory.dir("robolectric").get().asFile.path)
         }

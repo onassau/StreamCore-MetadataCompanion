@@ -1,5 +1,9 @@
 # From book to film, and anniversaries today
 
+![A writer and a shelf of books, and the films and series that came from them](diagrams/tour/books.svg)
+
+![A calendar page of 26 December points to films of 2016, 2001 and 1976](diagrams/tour/birthday.svg)
+
 Two list sources since v0.8.0. StreamCore shows them under *Discover lists*, like every other source; it knows nothing about them in advance.
 
 ## From book to film

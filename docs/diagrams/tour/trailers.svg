@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title description">
+<title id="title">The search stays on your device</title>
+<desc id="description">The app searches a downloaded list on the device. Only the trailer you choose is fetched, if you want through a proxy.</desc>
+<rect width="720" height="300" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="68" width="202.667" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">1. Fetch the list</text>
+<rect x="49.3333" y="94" width="140" height="26" rx="6" fill="#0c1917" stroke="#36584f" stroke-width="2"/>
+<rect x="49.3333" y="128" width="140" height="26" rx="6" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<rect x="49.3333" y="162" width="140" height="26" rx="6" fill="#0c1917" stroke="#36584f" stroke-width="2"/>
+<text x="119.333" y="241" font-size="19" fill="#f2faf6" text-anchor="middle">the same for</text>
+<text x="119.333" y="266" font-size="19" fill="#f2faf6" text-anchor="middle">everybody</text>
+<path d="M231.667 163l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.667" y="68" width="202.667" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">2. Search here</text>
+<circle cx="352" cy="134" r="32" fill="none" stroke="#a1e8c1" stroke-width="7"/>
+<path d="M376 158l26 26" fill="none" stroke="#a1e8c1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="360" y="241" font-size="19" fill="#f2faf6" text-anchor="middle">on the device,</text>
+<text x="360" y="266" font-size="19" fill="#f2faf6" text-anchor="middle">nobody sees it</text>
+<path d="M472.333 163l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="499.333" y="68" width="202.667" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="600.667" y="46" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">3. Play one</text>
+<rect x="526.667" y="94" width="148" height="94" rx="10" fill="#0c1917" stroke="#a1e8c1" stroke-width="3"/>
+<path d="M586.667 118v46l40 -23z" fill="#a1e8c1" stroke="#a1e8c1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.667" y="241" font-size="19" fill="#f2faf6" text-anchor="middle">inside</text>
+<text x="600.667" y="266" font-size="19" fill="#f2faf6" text-anchor="middle">StreamCore</text>
+</g>
+</svg>
