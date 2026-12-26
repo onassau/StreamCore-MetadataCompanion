@@ -90,6 +90,7 @@ class CompanionExperienceTest {
             compose.onNodeWithTag("section-series").performScrollTo().performClick()
             compose.onNodeWithTag("series-updates").performScrollTo().assertIsOn().performClick().assertIsOff()
             check(!SeriesList(context).enabled)
+            compose.onNodeWithTag("support-open").performScrollTo().assertIsDisplayed()
             scenario.recreate()
             compose.onNodeWithTag("onboarding-next").assertDoesNotExist()
             SeriesList(context).enabled=true
