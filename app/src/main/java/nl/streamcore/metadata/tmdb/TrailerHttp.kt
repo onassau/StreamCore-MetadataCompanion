@@ -4,10 +4,8 @@ import okhttp3.Call
 import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import org.json.JSONObject
 import java.io.IOException
@@ -60,15 +58,6 @@ internal class TrailerHttp(route:TrailerRoute?=null,private val secure:Boolean=t
             url=next
         }
         throw IOException("Too many redirects")
-    }
-    /** One request with a fixed body; never redirected. */
-    fun post(url:HttpUrl,allowed:(String)->Boolean,body:String,agent:String?,limit:Long):JSONObject{
-        if(secure && (!url.isHttps || url.port!=443) || !allowed(url.host))throw IOException("Origin not allowed")
-        val request=Request.Builder().url(url).post(body.toByteArray().toRequestBody("application/json".toMediaType())).apply{agent?.let{header("User-Agent",it)}}.build()
-        return client.newCall(request).also{current=it}.execute().use{r->
-            if(!r.isSuccessful)throw IOException("HTTP "+r.code)
-            JSONObject(readBounded(r.body ?: throw IOException("Missing response"),limit).toString(Charsets.UTF_8))
-        }
     }
     fun json(url:HttpUrl,allowed:(String)->Boolean)=JSONObject(text(url,allowed,8L*1024*1024))
     fun text(url:HttpUrl,allowed:(String)->Boolean,limit:Long):String=open(url,allowed).use{r->

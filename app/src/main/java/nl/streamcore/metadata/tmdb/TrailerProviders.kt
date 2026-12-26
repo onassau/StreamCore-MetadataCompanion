@@ -9,28 +9,17 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** [playlist] indexes byte ranges of the same file; without it a fragmented file cannot be seeked. */
-internal data class TrailerMedia(val url:HttpUrl,val height:Int?,val playlist:HttpUrl?=null,
-    /** Picture and sound in separate files; [url] is the picture then. */
-    val tracks:Pair<TrailerTrack,TrailerTrack>?=null)
+internal data class TrailerMedia(val url:HttpUrl,val height:Int?,val playlist:HttpUrl?=null)
 
-internal interface TrailerProvider{
-    val id:String
-    /** A fixed client name that this source expects, never anything about the device. */
-    val agent:String? get()=null
-    fun allowed(host:String):Boolean
-    fun resolve(http:TrailerHttp,entry:TrailerEntry):TrailerMedia
-}
 /**
  * A source publishes a public list that is downloaded as a whole and searched on the device: the
  * source never receives a title, year or identifier from the user's catalog.
  */
-internal interface IndexedProvider:TrailerProvider{
+internal interface TrailerProvider{
+    val id:String
+    fun allowed(host:String):Boolean
     fun index(http:TrailerHttp,known:List<TrailerEntry>,cancelled:()->Boolean):List<TrailerEntry>
-}
-/** Too large for a list. The source sees a title only when [known] has no answer. */
-internal interface SearchProvider:TrailerProvider{
-    fun known(rows:JSONArray):List<TrailerMatch>
-    fun search(http:TrailerHttp,q:TrailerQuery,limit:Int):List<TrailerMatch>
+    fun resolve(http:TrailerHttp,entry:TrailerEntry):TrailerMedia
 }
 private const val MAX_INDEX=20_000
 internal const val MAX_TRAILER_SECONDS=15*60
@@ -46,7 +35,7 @@ internal fun preferred(files:List<TrailerMedia>):TrailerMedia? =
     files.filter{(it.height ?: 0)<=1080}.maxByOrNull{it.height ?: 0} ?: files.minByOrNull{it.height ?: Int.MAX_VALUE}
 
 /** One fixed channel of one PeerTube instance. No federation, tracker, WebTorrent or P2P. */
-internal class PeerTubeProvider(override val id:String,private val base:HttpUrl,private val channel:String):IndexedProvider{
+internal class PeerTubeProvider(override val id:String,private val base:HttpUrl,private val channel:String):TrailerProvider{
     override fun allowed(host:String)=host==base.host
     override fun index(http:TrailerHttp,known:List<TrailerEntry>,cancelled:()->Boolean):List<TrailerEntry>{
         val seen=known.associateByTo(linkedMapOf()){it.asset}
@@ -90,7 +79,7 @@ internal class PeerTubeProvider(override val id:String,private val base:HttpUrl,
 }
 /** Trailer collections only, limited to items that are named as a trailer. Never searches for a user's title. */
 internal class ArchiveProvider(override val id:String,private val collections:List<String>,
-    private val base:HttpUrl="https://archive.org/".asUrl()):IndexedProvider{
+    private val base:HttpUrl="https://archive.org/".asUrl()):TrailerProvider{
     override fun allowed(host:String)=host==base.host || host.endsWith(".archive.org")
     override fun index(http:TrailerHttp,known:List<TrailerEntry>,cancelled:()->Boolean):List<TrailerEntry>{
         val all=linkedMapOf<String,TrailerEntry>()
