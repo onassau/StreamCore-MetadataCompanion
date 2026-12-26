@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "namespace": "DEMO",
   "notice": {"nl": "Fictieve demogegevens uit de Metadata Companion. Niet afkomstig van TMDB.", "en": "Fictional demo data from the Metadata Companion. Not sourced from TMDB."},
   "trailer": {"file": "video/bbb-trailer.mp4", "title": "Big Buck Bunny – trailer", "seconds": 33},
@@ -143,7 +143,9 @@
     {"id": 9900004021, "name": "Ada Winterbourne"},
     {"id": 9900004022, "name": "Felix Grauwacke"},
     {"id": 9900004023, "name": "Odette Zeewind"},
-    {"id": 9900004024, "name": "Casper Bliksemaar"}
+    {"id": 9900004024, "name": "Casper Bliksemaar"},
+    {"id": 9900004025, "name": "Elsa Brandwacht"},
+    {"id": 9900004026, "name": "Cornelis Inktpot"}
   ],
   "collections": [
     {
@@ -288,6 +290,7 @@
         {"person": 9900004016, "character": "Opdrachtgever"}
       ],
       "crew": [
+        {"person": 9900004025, "job": "Novel"},
         {"person": 9900004019, "job": "Director"}
       ],
       "services": [9901],
@@ -300,6 +303,7 @@
       "originalLanguage": "nl",
       "aliases": [],
       "released": "2016-09-22",
+      "birthday": true,
       "overview": {"nl": "In een ondergelopen stad wordt licht als betaalmiddel gebruikt. Een rivierpolitieman volgt een spoor van gestolen kleuren.", "en": "In a flooded city, light is currency. A river cop follows a trail of stolen colours."},
       "genres": [878, 80],
       "certification": {"NL": "14", "US": "PG-13"},
@@ -324,6 +328,7 @@
       "originalLanguage": "nl",
       "aliases": [],
       "released": "2017-05-11",
+      "birthday": true,
       "overview": {"nl": "Een astronoom keert terug naar de boerderij van haar vader, waar de droogte de akkers opeet en de hemel elke nacht helderder wordt.", "en": "An astronomer returns to her father's farm, where drought eats the fields and the sky grows brighter every night."},
       "genres": [18, 878],
       "certification": {"NL": "6", "US": "PG"},
@@ -348,6 +353,7 @@
       "originalLanguage": "en",
       "aliases": [],
       "released": "2018-11-08",
+      "birthday": true,
       "overview": {"nl": "Een beveiligingssysteem dat dromen leest, slaat alarm voor een misdaad die nog moet worden bedacht.", "en": "A security system that reads dreams raises the alarm for a crime nobody has thought of yet."},
       "genres": [878, 53, 28],
       "certification": {"NL": "12", "US": "PG-13"},
@@ -375,6 +381,7 @@
         "Unter dem Eis"
       ],
       "released": "2019-01-17",
+      "birthday": true,
       "overview": {"nl": "Een duikteam in de poolnacht hoort geklop van onder de ijslaag. Het volgt een ritme dat iemand aan boord herkent.", "en": "A dive team in the polar night hears knocking from beneath the ice, in a rhythm that someone on board recognises."},
       "genres": [53, 12],
       "certification": {"NL": "12", "US": "PG-13"},
@@ -447,6 +454,7 @@
       "originalLanguage": "en",
       "aliases": [],
       "released": "2020-08-27",
+      "birthday": true,
       "overview": {"nl": "Elke container in de haven heeft een nummer. Op een ochtend is er één te veel.", "en": "Every container in the harbour has a number. One morning there is one too many."},
       "genres": [80, 18],
       "certification": {"NL": "16", "US": "R"},
@@ -483,6 +491,7 @@
         {"person": 9900004009, "character": "Leerling Saar"}
       ],
       "crew": [
+        {"person": 9900004026, "job": "Novel"},
         {"person": 9900004019, "job": "Director"}
       ],
       "services": [9903],
@@ -702,6 +711,7 @@
         {"person": 9900004001, "character": "Vera Lamont"}
       ],
       "crew": [
+        {"person": 9900004026, "job": "Novel"},
         {"person": 9900004022, "job": "Director"}
       ],
       "services": [],
@@ -874,6 +884,7 @@
         {"person": 9900004005, "character": "Agnes"}
       ],
       "crew": [
+        {"person": 9900004025, "job": "Novel"},
         {"person": 9900004019, "job": "Director"}
       ],
       "services": [9901],
@@ -1441,6 +1452,7 @@
       "originalLanguage": "en",
       "aliases": [],
       "released": "2001-05-04",
+      "birthday": true,
       "overview": {"nl": "Een programmeur ontdekt dat zijn dag uit 256 vlakken bestaat, en dat hij er één kan openen.", "en": "A programmer discovers that his day is made of 256 tiles, and that one of them opens."},
       "genres": [878, 28],
       "certification": {"NL": "16", "US": "R"},
@@ -1466,6 +1478,7 @@
       "originalLanguage": "en",
       "aliases": [],
       "released": "2003-05-16",
+      "birthday": true,
       "overview": {"nl": "Het rooster heeft een maker, en de maker heeft een deadline.", "en": "The lattice has a maker, and the maker has a deadline."},
       "genres": [878, 28],
       "certification": {"NL": "16", "US": "R"},
@@ -1707,6 +1720,7 @@
         {"person": 9900004006, "character": "Piloot Noor"}
       ],
       "crew": [
+        {"person": 9900004025, "job": "Novel"},
         {"person": 9900004021, "job": "Creator"}
       ],
       "services": [9901],

@@ -137,6 +137,53 @@ class ExternalListsTest {
             assertEquals(ListOutcome.Invalid,lists.items("related","images.movie.5",1,"nl-NL","t"))
         }
     }
+    @Test fun aWriterLeadsToAdaptationsAndNotToOwnScripts(){
+        assertTrue(Writers.bundled.size in 30..ListsWire.MAX_LISTS);assertEquals(Writers.bundled.size,Writers.bundled.distinctBy{it.id}.size);assertEquals(Writers.bundled.size,Writers.bundled.distinctBy{it.name}.size)
+        server(answer={path->when(path){
+            "/3/search/person"->json("""{"results":[{"id":3027,"name":"Stephen King","known_for_department":"Writing"},{"id":77,"name":"Stephen Kingsley","known_for_department":"Writing"},{"id":78,"name":"Stephen Acteur","known_for_department":"Acting"}]}""")
+            "/3/person/77"->json("""{"id":77,"name":"Stephen Kingsley"}""")
+            "/3/person/3027/combined_credits"->json("""{"cast":[{"id":1,"title":"Gastrol","media_type":"movie","character":"X","vote_count":900}],"crew":[
+                {"id":2,"title":"Kort","media_type":"movie","job":"Short Story","vote_count":5},{"id":3,"title":"Bekend","media_type":"movie","job":"Novel","vote_count":500},{"id":3,"title":"Bekend","media_type":"movie","job":"Characters","vote_count":500},
+                {"id":3,"name":"Serie","media_type":"tv","job":"Book","vote_count":50},{"id":4,"title":"Eigen script","media_type":"movie","job":"Screenplay","vote_count":800},{"id":5,"title":"Dank","media_type":"movie","job":"Thanks","vote_count":800}]}""")
+            else->MockResponse().setResponseCode(404)}}){lists->
+            val all=data(lists.browse("books","",emptyMap(),"nl-NL","t"));assertTrue("no request for the choice itself",paths.isEmpty())
+            assertEquals(Writers.bundled.map{it.id},all.map{it.id});assertEquals("Naar het werk van Stephen King",all.first().title);ListsCodec.lists(all)
+            val found=data(lists.browse("books","stephen k",emptyMap(),"nl-NL","t"));assertEquals(listOf("3027","77"),found.map{it.id})
+            for(l in found)assertEquals(l,data(lists.get("books",l.id,"nl-NL","t")))
+            val page=data(lists.items("books","3027",1,"nl-NL","t"))
+            assertEquals(listOf("MOVIE" to "3","SERIES" to "3","MOVIE" to "2"),page.items.map{it.kind to it.externalId});assertEquals(1,page.pages)
+            for(bad in listOf("person.1","0","../3"))assertEquals(ListOutcome.Invalid,lists.items("books",bad,1,"nl-NL","t"))
+        }
+    }
+    @Test fun aLargeBodyOfWorkStillFits(){
+        val row="""{"id":%d,"title":"Bewerking","media_type":"movie","job":"Theatre Play","vote_count":1,"overview":"${"x".repeat(1200)}"}"""
+        val page=server(answer={json("""{"crew":[${(1..1000).joinToString(","){row.format(it)}}]}""")}){data(it.items("books","6210",2,"nl-NL","t"))}
+        assertEquals(200,page.total);assertEquals(2,page.pages);assertTrue(page.items.isNotEmpty())
+    }
+    @Test fun anniversariesAreExactToTheDayAndChangeDaily(){
+        val names=Names();val asked=mutableListOf<Pair<String?,String?>>()
+        fun on(day:LocalDate,list:String="all"):Pair<ExternalListInfo,ExternalListPage> =server(names,{
+            val u=paths.last().requestUrl!!;asked+=u.queryParameter("primary_release_date.gte") to u.queryParameter("primary_release_date.lte")
+            val year=asked.last().first!!.take(4).toInt();json("""{"total_pages":9,"total_results":170,"results":[{"id":$year,"title":"Film $year","release_date":"${asked.last().first}","vote_count":${year%100}}]}""")}){first->
+            // The date is fixed in the helper, so another day needs its own instance with the same server.
+            val lists=ExternalLists(ExternalLists::class.java.getDeclaredField("api").apply{isAccessible=true}.get(first) as TmdbClient,names){day}
+            asked.clear();data(lists.get("birthday",list,"nl-NL","t")) to data(lists.items("birthday",list,1,"nl-NL","t"))}
+        val (info,page)=on(LocalDate.of(2026,12,26))
+        assertEquals(listOf("2016-12-26","2001-12-26","1976-12-26").map{it to it},asked.toList())
+        assertEquals("Films die op 26 december precies 10, 25 of 50 jaar geleden uitkwamen.",info.description)
+        assertEquals("best known first",listOf("1976","2016","2001"),page.items.map{it.externalId});assertEquals(1,page.pages)
+        val (single,few)=on(LocalDate.of(2026,12,27),"25")
+        assertEquals(listOf("2001-12-27" to "2001-12-27"),asked.toList());assertEquals("Vandaag 25 jaar geleden",single.title);assertEquals("Films die op 27 december 2001 uitkwamen.",single.description);assertEquals(3,few.pages)
+        on(LocalDate.of(2026,2,28));assertEquals("2016-02-28" to "2016-02-29",asked.first());assertEquals("2001-02-28" to "2001-02-28",asked[1])
+        on(LocalDate.of(2028,2,29));assertEquals("2018-02-28" to "2018-02-28",asked.first())
+        server(names,{json("{}")}){lists->
+            val offered=data(lists.browse("birthday","",emptyMap(),"nl-NL","t"));assertEquals(listOf("all","10","25","50"),offered.map{it.id})
+            assertTrue(offered.all{"%" !in it.title+it.description});ListsCodec.lists(offered)
+            for(bad in listOf("11","010","","x"))assertEquals(ListOutcome.Invalid,lists.items("birthday",bad,1,"nl-NL","t"))
+            assertTrue(data(lists.items("birthday","all",2,"nl-NL","t")).items.isEmpty())
+            val english=data(ExternalLists(TmdbClient(),names,dutch=false){LocalDate.of(2026,12,26)}.get("birthday","50","nl-NL","t"));assertEquals("50 years ago today",english.title);assertEquals("Movies released on 26 December 1976.",english.description)
+        }
+    }
     @Test fun episodesAreReadInBoundedBatchesWithoutSpecials(){
         fun season(n:Int,count:Int)=""""season/$n":{"episodes":[${(1..count).joinToString(","){"""{"episode_number":$it,"name":"Deel $it","air_date":"20${10+n}-01-${"%02d".format(it)}"}"""}}]}"""
         val s=server(answer={path->if(path!="/3/tv/7")MockResponse().setResponseCode(404) else when(paths.last().requestUrl!!.queryParameter("append_to_response")){

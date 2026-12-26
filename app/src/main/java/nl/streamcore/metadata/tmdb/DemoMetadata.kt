@@ -24,6 +24,8 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     /** Story orders, in the same form as the bundled knowledge about real series. */
     val filmSeries=collections.values.map{c->FilmSeries.Series(c.getString("key"),c.getJSONObject("title").getString("nl"),listOf(c.getLong("id").toString()),c.getString("note"),
         c.getJSONArray("story").objects().map{FilmSeries.Film(it.getLong("movie").toString(),movies.getValue(it.getLong("movie")).getString("released").take(4).toInt(),it.optString("label"))})}
+    /** People whose work was filmed, in the same form as the bundled writers. */
+    val writers=people.values.filter{p->(movies.values+series.values).any{o->o.getJSONArray("crew").objects().any{it.getLong("person")==p.getLong("id") && it.getString("job") in Writers.jobs}}}.map{Writers.Writer(it.getLong("id").toString(),it.getString("name"))}
     private val names:Map<String,Set<Long>> by lazy{HashMap<String,MutableSet<Long>>().also{all->(movies.values+series.values).forEach{o->titles(o).forEach{all.getOrPut(it){HashSet()}+=o.getLong("id")}}}}
 
     private fun titles(o:JSONObject)=(listOf(o.getJSONObject("title").getString("nl"),o.getJSONObject("title").getString("en"),o.getString("originalTitle"))+
@@ -71,7 +73,9 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     }
     private fun JSONObject.name(q:Query,key:String="title")=getJSONObject(key).getString(q.language)
     private fun movie(o:JSONObject)=o.has("released")
-    private fun date(o:JSONObject)=LocalDate.parse(o.getString(if(movie(o))"released" else "firstAired"))
+    /** A film with "birthday" keeps its year, but came out on today's date, so there is always an anniversary to show. */
+    private fun date(o:JSONObject)=LocalDate.parse(o.getString(if(movie(o))"released" else "firstAired")).let{d->
+        if(o.optBoolean("birthday"))today().let{now->now.minusYears((now.year-d.year).toLong())} else d}
     private fun kind(path:String)=(if(path=="movie")movies else series).values
     private fun popularity(o:JSONObject)=o.optInt("votes",0)*o.optDouble("rating",0.0)
     private fun popular(rows:Collection<JSONObject>)=rows.sortedByDescending(::popularity)
@@ -100,6 +104,7 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     private fun search(what:String,q:Query):JSONObject{
         val text=q["query"].orEmpty();val wanted=titleTokens(text)
         if(what=="collection")return page(collectionHits(text).map{collection(it,q)},q)
+        if(what=="person")return page(writers.filter{match(wanted,titleTokens(it.name).joinToString(" "))>0}.map{JSONObject().put("id",it.id.toLong()).put("name",it.name).put("known_for_department","Writing")},q)
         val year=(q["primary_release_year"] ?: q["first_air_date_year"])?.toIntOrNull()
         val rows=(if(what=="multi")movies.values+series.values else kind(what)).filter{year==null || date(it).year==year}
             .map{o->o to titles(o).maxOf{match(wanted,it)}}.filter{it.second>0}.sortedWith(compareByDescending<Pair<JSONObject,Int>>{it.second}.thenByDescending{popularity(it.first)}).map{it.first}

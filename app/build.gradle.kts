@@ -10,8 +10,8 @@ android {
         applicationId = "nl.streamcore.metadata.tmdb"
         minSdk = 29
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.7.0-alpha"
+        versionCode = 21
+        versionName = "0.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }

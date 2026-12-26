@@ -19,7 +19,7 @@ class DemoMetadataTest{
     private val http=OkHttpClient.Builder().addInterceptor{outside+=it.request().url;throw java.io.IOException("Network")}.build()
     private val api=TmdbClient(http=http,traffic=ApiTraffic(),demo={url,token->val only=token==DemoMode.TOKEN;demo.answer(url,only)?.let{ApiOutcome.Data(it)} ?: ApiOutcome.Failed.takeIf{only}})
     private val names=object:ListNames{val all=HashMap<String,String>();override fun read(key:String)=all[key];override fun save(key:String,value:String){all[key]=value}}
-    private val lists=ExternalLists(api,names,FilmSeries(demo.filmSeries)){today}
+    private val lists=ExternalLists(api,names,FilmSeries(demo.filmSeries),writers=demo.writers){today}
     private val token=DemoMode.TOKEN
     private val nl="nl-NL"
     private fun <T> ListOutcome<T>.value()=(this as? ListOutcome.Data<T> ?: throw AssertionError(toString())).value
@@ -75,6 +75,17 @@ class DemoMetadataTest{
         today=today.plusWeeks(5);assertEquals(before.map{it.plusWeeks(5)},dates())
         // The same example as in the test of the demo provider in Core.
         assertEquals(LocalDate.of(2027,3,11),DemoMetadata.weeklyDate(0,4,0,LocalDate.of(2027,3,8)));assertEquals(LocalDate.of(2027,3,18),DemoMetadata.weeklyDate(-1,4,2,LocalDate.of(2027,3,8)))
+    }
+    @Test fun writersAndAnniversariesHaveDemoTitles(){
+        val writers=lists.browse(ExternalLists.BOOKS,"",emptyMap(),nl,token).value();assertEquals(listOf("Naar het werk van Elsa Brandwacht","Naar het werk van Cornelis Inktpot"),writers.map{it.title})
+        assertEquals(writers.take(1),lists.browse(ExternalLists.BOOKS,"elsa",emptyMap(),nl,token).value())
+        for(w in writers)assertTrue(lists.items(w.source,w.id,1,nl,token).value().items.let{it.size>=2 && it.all{i->i.namespace=="DEMO"}})
+        for(year in 2026..2030)for(day in listOf(LocalDate.of(year,2,28),LocalDate.of(year,12,26))){
+            today=day;val page=lists.items(ExternalLists.BIRTHDAY,"all",1,nl,token).value()
+            assertTrue("$day",page.items.isNotEmpty());assertTrue(page.items.all{it.released!!.endsWith(day.toString().drop(4)) && year-it.year!! in listOf(10,25,50)})
+        }
+        today=LocalDate.of(2026,12,26);assertEquals(setOf("Neonrivier","The Lattice"),lists.items(ExternalLists.BIRTHDAY,"all",1,nl,token).value().items.map{it.title}.toSet())
+        assertTrue(outside.isEmpty())
     }
     @Test fun withAnAccountOnlyDemoTitlesStayHere(){
         assertEquals(1,(matches("Asfaltkoning",2024,access="own-token") as SearchOutcome.Results).matches.size);assertTrue(outside.isEmpty())

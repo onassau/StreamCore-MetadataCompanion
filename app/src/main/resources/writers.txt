@@ -1,0 +1,42 @@
+# Writers to choose from under "Van boek naar film". One per line: TMDB person number | name. At most 40.
+# The numbers were compared with Wikidata (property P4985). Which films belong to a writer always comes from TMDB; other writers are found by name.
+3027 | Stephen King
+47562 | Agatha Christie
+10966 | J.K. Rowling
+129 | J.R.R. Tolkien
+1299 | Roald Dahl
+32982 | Jane Austen
+3557 | Charles Dickens
+6210 | William Shakespeare
+25167 | Arthur Conan Doyle
+2088 | Jules Verne
+9856 | Ian Fleming
+584 | Philip K. Dick
+11060 | John Grisham
+4782 | Michael Crichton
+8404 | Dan Brown
+64172 | Nicholas Sparks
+189111 | Suzanne Collins
+3850 | Astrid Lindgren
+94210 | Annie M.G. Schmidt
+16671 | Harry Mulisch
+11624 | H.G. Wells
+48415 | Edgar Allan Poe
+28970 | Mary Shelley
+1544 | Bram Stoker
+24840 | Alexandre Dumas
+37127 | Victor Hugo
+20875 | Leo Tolstoy
+38568 | Tom Clancy
+20422 | John le Carré
+12491 | Patricia Highsmith
+73799 | Stieg Larsson
+934166 | Jo Nesbø
+2235 | Elmore Leonard
+12493 | Raymond Chandler
+23446 | Neil Gaiman
+62923 | Ray Bradbury
+5525 | C.S. Lewis
+38233 | Ernest Hemingway
+24534 | Georges Simenon
+56856 | Stephenie Meyer

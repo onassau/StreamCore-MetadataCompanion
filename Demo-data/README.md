@@ -20,6 +20,8 @@ With your own API token as well, demo titles come from here and all other titles
 - `collections[].story` is the order in which the story takes place; the release order follows from `released`. An optional `label` names the moment.
 - A season has `firstAired` with `everyDays`, or `weekly`, which places it around the current week. The demo provider uses the same rule.
 - An announced film has no rating, votes or runtime.
+- A film with `birthday` keeps its year and came out on today's date, so *Vandaag jarig* always has something to show (Neonrivier and The Lattice in 2026).
+- A crew job such as `Novel` marks a writer; those people appear under *Van boek naar film* (Elsa Brandwacht, Cornelis Inktpot).
 
 For a new feature, add an optional field and a title that shows it. `DemoMetadataTest` looks up every title and opens every film series, list and picture through the normal client.
 

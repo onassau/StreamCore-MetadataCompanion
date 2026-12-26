@@ -101,7 +101,7 @@ internal class TmdbClient(
                     }
                     response.code==401 || response.code==403->ApiOutcome.Rejected
                     !response.isSuccessful->ApiOutcome.Failed
-                    else->ApiOutcome.Data(JSONObject(readBounded(response.body ?: throw IOException("Missing response"),1024L*1024).toString(Charsets.UTF_8)))
+                    else->ApiOutcome.Data(JSONObject(readBounded(response.body ?: throw IOException("Missing response"),if(url.pathSegments.last()=="combined_credits")MAX_CREDITS else MAX_ANSWER).toString(Charsets.UTF_8)))
                 }
             }
         }catch(_:Exception){ApiOutcome.Failed}
@@ -126,6 +126,9 @@ internal class TmdbClient(
     fun details(match:Match,language:String,token:String):ApiOutcome=
         runCatching{request(detailUrl(match,language,base),token)}.getOrElse{ApiOutcome.Failed}
 }
+private const val MAX_ANSWER=1024L*1024
+/** Everything that was ever made from the work of Shakespeare comes as one answer. */
+private const val MAX_CREDITS=4L*1024*1024
 internal fun readBounded(body:okhttp3.ResponseBody,limit:Long):ByteArray{
     if(body.contentLength()>limit)throw IOException("Response limit")
     val source=body.source()

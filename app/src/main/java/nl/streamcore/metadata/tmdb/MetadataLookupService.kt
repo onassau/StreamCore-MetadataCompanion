@@ -39,7 +39,7 @@ class MetadataLookupService:Service(){
     private val listsArtwork=ArtworkClient()
     private val seriesList by lazy{SeriesList(applicationContext)}
     private val listNames by lazy{StoredListNames(applicationContext)}
-    private fun lists(token:String,dutch:Boolean=true)=ExternalLists(listsApi,listNames,DemoMode.series(token,seriesList.current()),dutch)
+    private fun lists(token:String,dutch:Boolean=true)=ExternalLists(listsApi,listNames,DemoMode.series(token,seriesList.current()),dutch,DemoMode.writers(token))
     private val listsWorker=Executors.newSingleThreadExecutor()
     private val listsImages=Executors.newSingleThreadExecutor()
     /** The daily check of the list can wait on a slow network; a film that somebody opens must not wait with it. */
