@@ -37,7 +37,9 @@ class MetadataLookupService:Service(){
     @Volatile private var extrasRunning:IBinder?=null
     private val listsApi=TmdbClient()
     private val listsArtwork=ArtworkClient()
-    private val lists by lazy{ExternalLists(listsApi,StoredListNames(applicationContext))}
+    private val seriesList by lazy{SeriesList(applicationContext)}
+    private val listNames by lazy{StoredListNames(applicationContext)}
+    private val lists get()=ExternalLists(listsApi,listNames,seriesList.current())
     private val listsWorker=Executors.newSingleThreadExecutor()
     private val listsImages=Executors.newSingleThreadExecutor()
     private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
@@ -235,7 +237,11 @@ class MetadataLookupService:Service(){
                 L.GET->listResult(lists.get(source,list,language,token)){putString("lists",ListsCodec.lists(listOf(it)))}
                 L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it));putString("attribution",ExternalLists.SERVICES_NOTICE)}
                 L.EPISODES->listResult(lists.episodes(list,language,token)){putString("schedule",ListsCodec.schedule(it))}
-                L.SERIES_INDEX->listResult(lists.seriesIndex()){putString("index",ListsCodec.seriesIndex(it))}
+                L.SERIES_INDEX->{
+                    seriesList.refresh()
+                    val now=lists
+                    listResult(now.seriesIndex()){putString("index",ListsCodec.seriesIndex(it));putString("revisions",ListsCodec.revisions(now.seriesRevisions()))}
+                }
                 L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
                 else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
             }

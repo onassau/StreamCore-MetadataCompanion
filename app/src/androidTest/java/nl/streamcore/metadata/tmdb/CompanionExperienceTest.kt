@@ -60,8 +60,13 @@ class CompanionExperienceTest {
             compose.onNodeWithTag("onboarding-next").performClick()
             compose.onNodeWithText("Artwork").assertExists()
             capture("06-dashboard")
+            // The switch is stored; nothing is fetched by looking at it.
+            compose.onNodeWithTag("section-series").performScrollTo().performClick()
+            compose.onNodeWithTag("series-updates").performScrollTo().assertIsOn().performClick().assertIsOff()
+            check(!SeriesList(context).enabled)
             scenario.recreate()
             compose.onNodeWithTag("onboarding-next").assertDoesNotExist()
+            SeriesList(context).enabled=true
         }
     }
 }

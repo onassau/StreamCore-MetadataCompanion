@@ -1,6 +1,8 @@
 # Known film series, best known first. Films are listed in the order in which their story takes place.
 # = key | title | TMDB collections | note            film: number year-of-release label | title
-# Titles are only for review; everything shown comes from TMDB. Rules and origin: docs/film-series.md
+# version 1
+# format 1
+# Raise the version with every change: apps only take over a higher one. Titles are only for review; everything shown comes from TMDB. Rules and origin: docs/film-series.md
 
 = harry-potter | Harry Potter & Fantastic Beasts | 1241,435259 | 
 259316 2016 1926 | Fantastic Beasts and Where to Find Them

@@ -203,6 +203,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
     }
     /** Which series exist is bundled knowledge; no request is needed for it. */
     fun seriesIndex():ListOutcome<List<ExternalSeriesRef>> =guard{known.all.map{ExternalSeriesRef(FEATURED+it.key,it.title)}}
+    fun seriesRevisions()=known.all.associate{FEATURED+it.key to it.revision}
     /** The series of one film: a known one, otherwise the collection that TMDB itself names. Null when there is none. */
     fun seriesOf(movie:String,language:String,token:String):ListOutcome<ExternalSeries?> =guard{
         val id=number(movie)

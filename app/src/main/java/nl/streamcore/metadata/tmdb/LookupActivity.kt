@@ -74,7 +74,8 @@ class LookupActivity:ComponentActivity(){
                     route=Triple(trailers.routed(),trailers.routeHost(),trailers.routePort()),
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
-                    theme=experience.getString("theme","system") ?: "system")
+                    theme=experience.getString("theme","system") ?: "system",
+                    series=SeriesList(this).state(),version=packageManager.getPackageInfo(packageName,0).versionName.orEmpty())
             }
             CompanionExperience(snapshot,nl,busy,modernStatus,
                 CompanionActions(
@@ -102,7 +103,9 @@ class LookupActivity:ComponentActivity(){
                     launchCore={openCore()},
                     theme={experience.edit().putString("theme",it).apply();refresh()},
                     refresh={refresh()},
-                    close={finish()}
+                    close={finish()},
+                    updateSeries={SeriesList(this).enabled=it;refresh()},
+                    checkSeries={checkSeries()}
                 ))
         }
     }
@@ -124,6 +127,16 @@ class LookupActivity:ComponentActivity(){
                 result is ApiOutcome.Rejected->tr("Token of toegang geweigerd.","Token or access rejected.")
                 result is ApiOutcome.Backoff->tr("Limiet bereikt. Probeer over ","Rate limited. Retry in ")+result.seconds+" s."
                 else->tr("Verbinding mislukt. Controleer internet en probeer opnieuw.","Connection failed. Check internet and retry.")
+            })
+        }
+    }
+    private fun checkSeries(){
+        work(tr("Lijst controleren…","Checking list…"),{SeriesList(applicationContext).refresh(true)}){result->
+            refresh()
+            message(when(result){
+                SeriesListResult.UPDATED->tr("Nieuwe lijst opgehaald. StreamCore neemt hem binnen een dag over.","New list fetched. StreamCore takes it over within a day.")
+                SeriesListResult.CURRENT->tr("De lijst is actueel.","The list is up to date.")
+                SeriesListResult.FAILED->tr("Geen nieuwe lijst kunnen ophalen. De huidige lijst blijft werken.","Could not fetch a new list. The current list keeps working.")
             })
         }
     }

@@ -41,7 +41,8 @@ internal data class CompanionSnapshot(
     val step:Int, val token:Boolean, val logo:File?, val reviewed:Boolean,
     val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
     val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
-    val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String
+    val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String,
+    val series:SeriesListState, val version:String
 ){
     val metadataConfigured get()=token && logo!=null && reviewed
     val trailersReady get()=trailerPaired && sources.any{it.second}
@@ -51,7 +52,8 @@ internal data class CompanionActions(
     val step:(Int)->Unit, val token:()->Unit, val removeToken:()->Unit, val checkToken:()->Unit,
     val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
     val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
-    val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit
+    val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit,
+    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit
 )
 private val darkColors=darkColorScheme(
     primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
@@ -275,6 +277,19 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         OutlinedTextField(port,{port=it.filter(Char::isDigit).take(5)},label={Text(t("Poort","Port"))},singleLine=true,enabled=!busy && !enabled,modifier=Modifier.fillMaxWidth())
     }
 }
+@Composable private fun SeriesUpdates(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Row(verticalAlignment=Alignment.CenterVertically){
+        Column(Modifier.weight(1f)){
+            Text(t("Tijdlijnen bijwerken via internet","Update timelines over the internet"),style=MaterialTheme.typography.titleMedium)
+            Text(t("Haalt hooguit één keer per dag een openbare lijst op bij GitHub, zodat nieuwe films en tijdlijnen geen app-update kosten. Er wordt niets meegestuurd; GitHub ziet wel je IP-adres. Uit: de lijst van deze app-versie.",
+                "Fetches a public list from GitHub at most once a day, so new films and timelines need no app update. Nothing is sent along, but GitHub does see your IP address. Off: the list of this app version."),style=MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked=s.series.enabled,onCheckedChange=a.updateSeries,enabled=!busy,modifier=Modifier.testTag("series-updates"))
+    }
+    Text(t("Lijst ","List ")+s.series.version+" · "+s.series.count+t(" reeksen met een tijdlijn"," series with a timeline")+" · "+(if(s.series.newer)t("opgehaald","fetched") else t("ingebouwd","built in")))
+    if(s.series.checkedAt>0)Text(t("Laatst gecontroleerd: ","Last checked: ")+DateFormat.getDateTimeInstance().format(Date(s.series.checkedAt)),style=MaterialTheme.typography.bodySmall)
+    Action(t("Nu controleren","Check now"),!busy && s.series.enabled,a.checkSeries)
+}
 @Composable private fun Setup(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Heading(if(s.extrasOnly)t("Trailer-toegang bevestigen","Authorize trailer access") else t("Metadata-toegang bevestigen","Authorize metadata access"),
         t("Controleer de identiteit van de app die verbinding vraagt.","Verify the identity of the requesting app."))
@@ -290,11 +305,11 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     if(s.extrasOnly)Sources(s,t,busy,a)
     else if(!s.metadataConfigured){Panel{Credentials(s,t,busy,a)};Panel{Attribution(s,t,busy,a)}}
 }
-@Composable private fun Section(label:String,icon:ImageVector=Icons.Default.Settings,content:@Composable ColumnScope.()->Unit){
+@Composable private fun Section(label:String,icon:ImageVector=Icons.Default.Settings,tag:String="",content:@Composable ColumnScope.()->Unit){
     var open by rememberSaveable{mutableStateOf(false)}
     Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainer),
         modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
-        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clickable(role=Role.Button){open=!open}.padding(horizontal=16.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).testTag(tag).clickable(role=Role.Button){open=!open}.padding(horizontal=16.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
             Text(label,Modifier.weight(1f),style=MaterialTheme.typography.titleSmall)
@@ -319,6 +334,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     Readiness(s,t)
     Section(t("Verbindingen & API-token","Connections & API token")){Credentials(s,t,busy,a)}
     Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
+    Section(t("Filmreeksen","Film series"),tag="section-series"){SeriesUpdates(s,t,busy,a)}
     Section(t("Voorkeuren","Preferences")){
         Text(t("Weergave","Appearance"),fontWeight=FontWeight.SemiBold)
         listOf("system" to t("Systeem","System"),"light" to t("Licht","Light"),"dark" to t("Donker","Dark")).forEach{(id,label)->
@@ -345,7 +361,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Action(t("Open StreamCore om te koppelen","Open StreamCore to pair"),!busy,a.launchCore)
     }
     Section(t("Over & bronvermelding","About & attribution"),Icons.Default.Info){
-        Text("Metadata Companion · 0.1.8-alpha",style=MaterialTheme.typography.labelMedium)
+        Text("Metadata Companion · "+s.version,style=MaterialTheme.typography.labelMedium)
         Attribution(s,t,busy,a)
     }
 }

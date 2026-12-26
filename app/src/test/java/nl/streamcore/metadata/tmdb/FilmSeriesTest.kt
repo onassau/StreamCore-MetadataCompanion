@@ -91,4 +91,45 @@ class FilmSeriesTest {
         assertEquals(refs,ListsCodec.seriesIndex(ListsCodec.seriesIndex(refs)))
         assertEquals(refs,data(server(answer={null}){ExternalLists(TmdbClient(),Names()).seriesIndex()}))
     }
+    @Test fun theBundledListPassesTheRulesOfAFetchedOne(){
+        val text=FilmSeries::class.java.getResourceAsStream("/film-series.txt")!!.bufferedReader().readText()
+        val list=FilmSeries.checked(text,FilmSeries.bundled)
+        assertEquals(FilmSeries.bundled.all,list.all);assertTrue(list.version>0);assertEquals(list.version,FilmSeries.bundled.version)
+        val marks=ExternalLists(TmdbClient(),Names()).seriesRevisions();assertEquals(marks,ListsCodec.revisions(ListsCodec.revisions(marks)))
+    }
+    private val base=FilmSeries.read(list(1))
+    private fun list(version:Int,extra:String="",format:Int=1)="# version $version\n# format $format\n= a | Een | 10 | \n1 2000 | X\n2 2001 | Y\n= b | Twee | 20 | \n3 2000 | X\n4 2001 | Y\n$extra"
+    @Test fun aFetchedListIsRefusedAsAWholeWhenAnythingIsWrong(){
+        assertEquals(3,FilmSeries.checked(list(2,"= c | Drie |  | \n5 2000 1942 | X\n6 2001 | Y"),base).all.size)
+        for(bad in listOf("<html>404</html>","",list(0),list(2,format=2),list(2,"= a | Dubbel | | \n5 2000 | X\n6 2001 | Y"),list(2,"= c | Drie | | \n5 2000 | X"),
+            list(2,"= c | Drie | | \n5 2000 | X\n5 2000 | X"),list(2,"= c | Drie | x | \n5 2000 | X\n6 2001 | Y"),list(2,"= c | Drie | | \n../5 2000 | X\n6 2001 | Y"),
+            list(2,"= c | Drie | | \n5 20000 | X\n6 2001 | Y"),"# version 9\n# format 1\n","# version 9\n# format 1\n1 2000 | X"))
+            assertTrue(bad,runCatching{FilmSeries.checked(bad,base)}.isFailure)
+        val large=FilmSeries.read(list(1,(1..4).joinToString("\n"){"= x$it | X | | \n${it}1 2000 | X\n${it}2 2001 | Y"}))
+        assertTrue("suddenly much shorter",runCatching{FilmSeries.checked(list(2),large)}.isFailure)
+    }
+    @Test fun updatesAreFetchedSparinglyAndTheBundledListRemainsTheBase(){
+        val file=java.io.File.createTempFile("series",".txt").apply{delete()}
+        val marks=object:SeriesMarks{val m=HashMap<String,String?>();override fun text(key:String)=m[key];override fun save(key:String,value:String?){m[key]=value}}
+        var now=1_000_000_000_000L;val day=86_400_000L
+        MockWebServer().use{s->
+            s.start();val lists=SeriesList(file,marks,s.url("/list").toString(),base){now}
+            s.enqueue(MockResponse().setResponseCode(404));assertEquals(SeriesListResult.FAILED,lists.refresh());assertSame(base,lists.current())
+            assertEquals("not again at once",SeriesListResult.CURRENT,lists.refresh());assertEquals(1,s.requestCount)
+            now+=day/20;s.enqueue(MockResponse().setBody(list(2,"= c | Drie | | \n5 2000 | X\n6 2001 | Y")).setHeader("ETag","\"v2\""))
+            assertEquals(SeriesListResult.UPDATED,lists.refresh());assertEquals(3,lists.current().all.size);assertTrue(lists.state().newer)
+            s.takeRequest();s.takeRequest();lists.refresh();assertEquals("once a day",2,s.requestCount)
+            now+=day+1;s.enqueue(MockResponse().setResponseCode(304));assertEquals(SeriesListResult.CURRENT,lists.refresh());assertEquals("\"v2\"",s.takeRequest().getHeader("If-None-Match"))
+            now+=day+1;s.enqueue(MockResponse().setBody("kapot"));assertEquals(SeriesListResult.FAILED,lists.refresh());assertEquals("what worked stays",2,lists.current().version)
+            s.enqueue(MockResponse().setResponseCode(302).setHeader("Location","/elders"));assertEquals("no other address",SeriesListResult.FAILED,lists.refresh(true))
+            val asked=s.requestCount;now+=day;lists.enabled=false
+            assertSame("off is the list of this app",base,lists.current());lists.refresh();assertEquals(asked,s.requestCount);lists.enabled=true;assertEquals(2,lists.current().version)
+            val newerApp=SeriesList(file,marks,s.url("/list").toString(),FilmSeries.read(list(5))){now};assertEquals("an app update wins",5,newerApp.current().version)
+        }
+        file.delete()
+    }
+    @Test fun onlyAChangedSeriesGetsAnotherMark(){
+        val a=FilmSeries.read(list(1)).all;val b=FilmSeries.read(list(2).replace("4 2001","4 2001 1942")).all
+        assertEquals(a[0].revision,b[0].revision);assertNotEquals(a[1].revision,b[1].revision)
+    }
 }

@@ -183,6 +183,16 @@ object ListsCodec{
     fun seriesIndex(raw:String):List<ExternalSeriesRef> = JSONArray(check(raw)).rows(ListsWire.MAX_SERIES){o->
         o.only("id","title");ExternalSeriesRef(o.getString("id"),o.getString("title")).also{require(it.valid())}
     }.also{require(it.distinctBy{s->s.id}.size==it.size)}
+    /** Optional companion of the index: a short mark per series that changes with its contents. */
+    fun revisions(marks:Map<String,String>):String{
+        require(marks.size<=ListsWire.MAX_SERIES && marks.all{ListsWire.validRef(it.key) && revision.matches(it.value)})
+        return check(JSONObject().apply{marks.forEach{put(it.key,it.value)}}.toString())
+    }
+    fun revisions(raw:String):Map<String,String>{
+        val o=JSONObject(check(raw));require(o.length()<=ListsWire.MAX_SERIES)
+        return o.keys().asSequence().associateWith{o.getString(it)}.also{m->require(m.all{ListsWire.validRef(it.key) && revision.matches(it.value)})}
+    }
+    private val revision=Regex("[A-Za-z0-9]{1,64}")
     fun series(s:ExternalSeries):String{
         require(s.valid())
         return check(JSONObject().put("id",s.id).put("title",s.title).put("description",s.description).put("items",JSONArray(s.items.map(::item)))
