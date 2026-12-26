@@ -27,7 +27,7 @@ class OwnRenderTest{
     private fun state(step:Int,paired:Boolean=false,on:Set<String> =emptySet(),host:String?=null)=CompanionSnapshot(
         step=step,token=paired,logo=null,reviewed=false,metadataHost="nl.streamcore".takeIf{paired},metadataPaired=paired,trailerHost="nl.streamcore".takeIf{paired},trailerPaired=paired,
         sources=TrailerSources.registry.map{it to (it.id in on)},route=Triple(false,"127.0.0.1",9050),caller=host,pin="6dbff9d6d88efc16f5c5a46c120c46e565b87c0e1d84b1036d49cd4b05093c93".takeIf{host!=null},
-        extrasOnly=false,lastCheck=0L,traffic=TmdbClient(traffic=ApiTraffic()).snapshot(),theme="dark",series=SeriesListState(true,1,79,false,0L),version="0.8.0",demo=true,together=host!=null)
+        extrasOnly=false,lastCheck=0L,traffic=TmdbClient(traffic=ApiTraffic()).snapshot(),theme="dark",series=SeriesListState(true,1,79,false,0L),version="0.8.1",demo=true,together=host!=null)
     private fun shot(name:String){
         ui.waitForIdle();val v=ui.activity.window.decorView;val image=Bitmap.createBitmap(v.width,v.height,Bitmap.Config.ARGB_8888);v.draw(Canvas(image))
         File(out,"$name.png").outputStream().use{image.compress(Bitmap.CompressFormat.PNG,100,it)}

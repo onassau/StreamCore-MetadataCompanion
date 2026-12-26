@@ -180,7 +180,7 @@ def demo(name):
 
 def roadmap(name):
     p = Picture("Where the Companion is going", "Now: lists, series, trailers and the demo. Next: tests on real phones. Later: looking up together with your own devices.", 270)
-    for i, (head, rows) in enumerate((("Now · v0.8.0", ("Book to film", "Anniversaries", "Film series", "Trailers")), ("Next", ("Tests on", "real phones", "Richer details", "")), ("Later", ("Devices share", "the lookups", "Fewer requests", "")))):
+    for i, (head, rows) in enumerate((("Now · v0.8.1", ("Book to film", "Anniversaries", "Film series", "Trailers")), ("Next", ("Tests on", "real phones", "Richer details", "")), ("Later", ("Devices share", "the lookups", "Fewer requests", "")))):
         x = 18 + i * 234
         p.text(x + 108, 46, head, 25, (MINT, TEXT, SOFT)[i]).rect(x, 66, 216, 184, 14, CARD if i == 0 else PANEL, (MINT, EDGE, EDGE)[i], 2, i == 2).lines(x + 108, 104, rows, 19, TEXT if i < 2 else SOFT, step=32)
         if i < 2: p.path(f"M{x + 220:g} 147l9 11l-9 11", MINT, 4)
