@@ -40,6 +40,7 @@ class CompanionExperienceTest {
     @Test fun onboardingPersistsAndDashboardIsReachableWithoutProviders(){
         val context=instrumentation.targetContext
         context.getSharedPreferences("companion_experience",0).edit().clear().commit()
+        context.getSharedPreferences("trailer_sources",0).edit().clear().commit()
         val intent=Intent(Intent.ACTION_MAIN).setClass(context,LookupActivity::class.java)
         ActivityScenario.launch<LookupActivity>(intent).use{scenario->
             compose.onNodeWithTag("onboarding-next").assertIsDisplayed()
@@ -53,6 +54,12 @@ class CompanionExperienceTest {
             compose.onNodeWithTag("onboarding-next").performClick()
             compose.onNodeWithText("Digital Digest").assertExists()
             capture("03-trailers")
+            // Opening another app is off until the user chooses it here, and the choice survives.
+            compose.onNodeWithTag("source-youtube").performScrollTo().assertIsOff().performClick().assertIsOn()
+            check(TrailerSources(context).descriptors(false).isEmpty() && TrailerSources(context).descriptors(true).single().id=="youtube")
+            scenario.recreate()
+            compose.onNodeWithTag("source-youtube").performScrollTo().assertIsOn().performClick().assertIsOff()
+            check(TrailerSources(context).descriptors(true).isEmpty())
             compose.onNodeWithTag("onboarding-next").performClick()
             capture("04-pair")
             compose.onNodeWithTag("onboarding-next").performClick()
@@ -60,8 +67,13 @@ class CompanionExperienceTest {
             compose.onNodeWithTag("onboarding-next").performClick()
             compose.onNodeWithText("Artwork").assertExists()
             capture("06-dashboard")
+            // The switch is stored; nothing is fetched by looking at it.
+            compose.onNodeWithTag("section-series").performScrollTo().performClick()
+            compose.onNodeWithTag("series-updates").performScrollTo().assertIsOn().performClick().assertIsOff()
+            check(!SeriesList(context).enabled)
             scenario.recreate()
             compose.onNodeWithTag("onboarding-next").assertDoesNotExist()
+            SeriesList(context).enabled=true
         }
     }
 }

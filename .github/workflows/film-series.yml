@@ -1,0 +1,65 @@
+name: Film series check
+# Off by default. Settings > Secrets and variables > Actions:
+#   variable FILM_SERIES_CHECK = weekly or monthly    turns the schedule on; any other value or none keeps it off
+#   secret   TMDB_TOKEN                               your own API Read Access Token
+# It only proposes. Nothing reaches installed apps before a person merges the pull request.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: film-series-check
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || vars.FILM_SERIES_CHECK == 'weekly' || vars.FILM_SERIES_CHECK == 'monthly'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Look for new films
+        id: look
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          MONTHLY: ${{ github.event_name == 'schedule' && vars.FILM_SERIES_CHECK == 'monthly' }}
+        run: |
+          set -euo pipefail
+          python3 tools/film-series-check.py --self-test
+          if [ "$MONTHLY" = true ] && [ "$(date -u +%d)" -gt 7 ]; then
+            echo "Monthly: only in the first week." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ -z "$TMDB_TOKEN" ]; then
+            echo "The secret TMDB_TOKEN is not set, so nothing was checked." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          python3 tools/film-series-check.py --report "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Propose the change
+        if: steps.look.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$(gh pr list --state open --json headRefName -q '[.[]|select(.headRefName|startswith("chore/film-series-"))]|length')" != 0 ]; then
+            echo "An earlier proposal is still open; review that one first." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          branch="chore/film-series-$(date -u +%Y%m%d)-$GITHUB_RUN_ID"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -m "Propose new films for the film series" app/src/main/resources/film-series.txt
+          gh auth setup-git
+          git push origin "$branch"
+          title='New films in the film series: check the timeline'
+          # A repository can forbid pull requests by Actions; an issue then points to the branch.
+          if ! gh pr create --title "$title" --body-file "$RUNNER_TEMP/report.md" --head "$branch" --base "$GITHUB_REF_NAME"; then
+            printf '\nBranch: `%s`\n' "$branch" >> "$RUNNER_TEMP/report.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/report.md"
+          fi

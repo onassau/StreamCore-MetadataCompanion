@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -41,17 +43,20 @@ internal data class CompanionSnapshot(
     val step:Int, val token:Boolean, val logo:File?, val reviewed:Boolean,
     val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
     val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
-    val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String
+    val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String,
+    val series:SeriesListState, val version:String, val demo:Boolean=false
 ){
-    val metadataConfigured get()=token && logo!=null && reviewed
-    val trailersReady get()=trailerPaired && sources.any{it.second}
+    val accountReady get()=token && logo!=null && reviewed
+    val metadataConfigured get()=demo || accountReady
+    val trailersReady get()=trailerPaired && (demo || sources.any{it.second})
     val metadataReady get()=metadataConfigured && metadataPaired
 }
 internal data class CompanionActions(
     val step:(Int)->Unit, val token:()->Unit, val removeToken:()->Unit, val checkToken:()->Unit,
     val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
     val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
-    val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit
+    val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit,
+    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}
 )
 private val darkColors=darkColorScheme(
     primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
@@ -180,12 +185,14 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 HorizontalDivider()
                 Line("Artwork",t("Posters en achtergronden","Posters and backdrops"))
                 HorizontalDivider()
-                Line(t("Trailers & extra's","Trailers & extras"),t("Optionele bronnen, zonder YouTube of Google","Optional sources, without YouTube or Google"))
+                Line(t("Trailers & extra's","Trailers & extras"),t("Optionele bronnen, elk standaard uit en zonder volgsoftware","Optional sources, each off by default and without tracking software"))
             }
+            DemoPanel(s,t,busy,a)
             Panel{Text(t("Privé en lokaal","Private and local"),fontWeight=FontWeight.SemiBold)
                 Text(t("Geen account bij StreamCore. Je eigen API-token blijft versleuteld op dit toestel.","No StreamCore account. Your API token stays encrypted on this device."))}
         }
         1->{
+            if(s.demo)DemoPanel(s,t,busy,a)
             Heading(t("Verbind je TMDB-account","Connect your TMDB account"),
                 t("Gebruik je eigen Read Access Token. Deze stap is optioneel voor trailers.","Use your own Read Access Token. This step is optional for trailers."))
             Panel{Credentials(s,t,busy,a)}
@@ -210,11 +217,26 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         }
     }
 }
+/** The bundled catalogue: the same screens and requests, answered from this app. */
+@Composable private fun DemoPanel(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Panel{
+        Row(Modifier.fillMaxWidth().toggleable(s.demo,enabled=!busy,role=Role.Switch,onValueChange=a.demo).testTag("demo-mode"),verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f).padding(end=12.dp)){
+                Text(t("Demo gebruiken","Use the demo"),style=MaterialTheme.typography.titleMedium)
+                Text(t("Metadata, posters, filmreeksen en trailers bij de demo provider van StreamCore. Zonder token en zonder internet.",
+                    "Metadata, posters, film series and trailers for the StreamCore demo provider. No token and no internet needed."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Switch(s.demo,null,enabled=!busy)
+        }
+        if(s.demo)Text(if(s.accountReady)t("Demotitels komen uit deze app, alle andere titels van TMDB.","Demo titles come from this app, all other titles from TMDB.")
+            else t("Alleen de demotitels worden herkend. Voeg een token toe voor je eigen catalogus.","Only demo titles are recognized. Add a token for your own catalog."),style=MaterialTheme.typography.bodySmall)
+    }
+}
 @Composable private fun Credentials(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Line(t("API-token","API token"),if(s.token)t("Versleuteld opgeslagen","Encrypted on this device") else t("Niet ingesteld","Not configured"),s.token)
     Action(t("TMDB API-instellingen","TMDB API settings"),!busy){a.openOfficial("https://www.themoviedb.org/settings/api")}
     Action(if(s.token)t("Token vervangen","Replace token") else t("Token toevoegen","Add token"),!busy,a.token)
-    Action(t("Verbinding testen","Test connection"),!busy && s.metadataConfigured,a.checkToken)
+    Action(t("Verbinding testen","Test connection"),!busy && s.accountReady,a.checkToken)
     if(s.lastCheck>0 && s.token)Text(t("Laatste geslaagde test: ","Last successful test: ")+DateFormat.getDateTimeInstance().format(Date(s.lastCheck)),style=MaterialTheme.typography.bodySmall)
     if(s.token)ConfirmAction(t("Token verwijderen","Remove token"),t("Metadata-opvragen stopt totdat je een nieuw token configureert.","Metadata lookups stop until you configure a new token."),!busy,a.removeToken)
 }
@@ -236,25 +258,36 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     if(s.logo!=null)ConfirmAction(t("Logo en beoordeling verwijderen","Remove logo and review"),t("De metadata-configuratie wordt hiermee onvolledig.","This makes metadata setup incomplete."),!busy,a.removeLogo)
 }
 @Composable private fun Sources(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
-    Text(t("Zoeken gebeurt op dit toestel in een opgehaalde trailerlijst; de bron ziet niet waarnaar je zoekt. Bij ophalen en afspelen ziet de bron wel je IP-adres en de gekozen trailer, tenzij je een proxy gebruikt. Beschikbaarheid en rechten verschillen per bron.",
-        "Searches run on this device in a downloaded trailer list; the source cannot see what you look for. When fetching the list or playing, the source does see your IP address and the chosen trailer, unless you use a proxy. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
-    s.sources.forEach{(source,enabled)->
-        Panel{
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Column(Modifier.weight(1f)){
-                    Text(source.label,style=MaterialTheme.typography.titleMedium)
-                    Text(when(source.id){
-                        "digital-digest"->t("PeerTube · recente releases","PeerTube · recent releases")
-                        "internet-archive"->t("Archiefcollecties · klassieke trailers","Archive collections · classic trailers")
-                        else->source.description
-                    },style=MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy)
-            }
-            Action(t("Bron testen en lijst ophalen","Test source and fetch list"),!busy && enabled){a.testSource(source.id)}
-        }
+    Text(t("Digital Digest en Internet Archive: zoeken gebeurt op dit toestel in een opgehaalde lijst; de bron ziet niet waarnaar je zoekt. Bij ophalen en afspelen ziet de bron wel je IP-adres en de gekozen trailer, tenzij je een proxy gebruikt. Beschikbaarheid en rechten verschillen per bron.",
+        "Digital Digest and Internet Archive: searches run on this device in a downloaded list; the source cannot see what you look for. When fetching the list or playing, the source does see your IP address and the chosen trailer, unless you use a proxy. Coverage and rights vary per source."),style=MaterialTheme.typography.bodySmall)
+    s.sources.filter{!it.first.external}.forEach{(source,enabled)->
+        SourcePanel(source,enabled,when(source.id){
+            "digital-digest"->t("PeerTube · recente releases","PeerTube · recent releases")
+            "internet-archive"->t("Archiefcollecties · klassieke trailers","Archive collections · classic trailers")
+            else->source.description
+        },t("Bron testen en lijst ophalen","Test source and fetch list"),busy,a)
+    }
+    Text(t("Openen buiten StreamCore","Open outside StreamCore"),style=MaterialTheme.typography.titleMedium)
+    Text(t("Deze trailers openen in de app van de dienst als je die hebt, en anders in je browser. Daar gelden de voorwaarden, advertenties en volgsystemen van die dienst. StreamCore en deze app volgen niets en maken zelf geen verbinding met de dienst. Staat dit uit, dan toont StreamCore deze trailers niet.",
+        "These trailers open in the service's own app if you have it, and otherwise in your browser. The terms, advertisements and tracking of that service apply there. StreamCore and this app track nothing and never connect to the service themselves. When this is off, StreamCore does not show these trailers."),style=MaterialTheme.typography.bodySmall)
+    s.sources.filter{it.first.external}.forEach{(source,enabled)->
+        SourcePanel(source,enabled,t("Grootste aanbod. Vereist gekoppelde metadata: die noemt de trailers van een titel. Het linkformaat komt van Wikidata. De proxy hieronder geldt niet voor wat je buiten StreamCore opent.",
+            "Largest choice. Requires paired metadata, which names the trailers of a title. The link format comes from Wikidata. The proxy below does not apply to what you open outside StreamCore."),
+            t("Links testen","Test links"),busy,a)
     }
     Route(s,t,busy,a)
+}
+@Composable private fun SourcePanel(source:TrailerSources.Source,enabled:Boolean,detail:String,test:String,busy:Boolean,a:CompanionActions){
+    Panel{
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f)){
+                Text(source.label,style=MaterialTheme.typography.titleMedium)
+                Text(detail,style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked=enabled,onCheckedChange={a.enableSource(source.id,it)},enabled=!busy,modifier=Modifier.testTag("source-"+source.id))
+        }
+        Action(test,!busy && enabled){a.testSource(source.id)}
+    }
 }
 @Composable private fun Route(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     val (enabled,savedHost,savedPort)=s.route
@@ -273,6 +306,19 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         OutlinedTextField(port,{port=it.filter(Char::isDigit).take(5)},label={Text(t("Poort","Port"))},singleLine=true,enabled=!busy && !enabled,modifier=Modifier.fillMaxWidth())
     }
 }
+@Composable private fun SeriesUpdates(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Row(verticalAlignment=Alignment.CenterVertically){
+        Column(Modifier.weight(1f)){
+            Text(t("Tijdlijnen bijwerken via internet","Update timelines over the internet"),style=MaterialTheme.typography.titleMedium)
+            Text(t("Haalt hooguit één keer per dag een openbare lijst op bij GitHub, zodat nieuwe films en tijdlijnen geen app-update kosten. Er wordt niets meegestuurd; GitHub ziet wel je IP-adres. Uit: de lijst van deze app-versie.",
+                "Fetches a public list from GitHub at most once a day, so new films and timelines need no app update. Nothing is sent along, but GitHub does see your IP address. Off: the list of this app version."),style=MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked=s.series.enabled,onCheckedChange=a.updateSeries,enabled=!busy,modifier=Modifier.testTag("series-updates"))
+    }
+    Text(t("Lijst ","List ")+s.series.version+" · "+s.series.count+t(" reeksen met een tijdlijn"," series with a timeline")+" · "+(if(s.series.newer)t("opgehaald","fetched") else t("ingebouwd","built in")))
+    if(s.series.checkedAt>0)Text(t("Laatst gecontroleerd: ","Last checked: ")+DateFormat.getDateTimeInstance().format(Date(s.series.checkedAt)),style=MaterialTheme.typography.bodySmall)
+    Action(t("Nu controleren","Check now"),!busy && s.series.enabled,a.checkSeries)
+}
 @Composable private fun Setup(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Heading(if(s.extrasOnly)t("Trailer-toegang bevestigen","Authorize trailer access") else t("Metadata-toegang bevestigen","Authorize metadata access"),
         t("Controleer de identiteit van de app die verbinding vraagt.","Verify the identity of the requesting app."))
@@ -285,14 +331,15 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Button(onClick={a.authorize(s.extrasOnly)},enabled=!busy && s.pin!=null && (s.extrasOnly || s.metadataConfigured),
             modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(t("Toestaan en terug","Authorize and return"))}
     }
+    if(s.demo || !s.metadataConfigured || s.extrasOnly && !s.trailersReady)DemoPanel(s,t,busy,a)
     if(s.extrasOnly)Sources(s,t,busy,a)
     else if(!s.metadataConfigured){Panel{Credentials(s,t,busy,a)};Panel{Attribution(s,t,busy,a)}}
 }
-@Composable private fun Section(label:String,icon:ImageVector=Icons.Default.Settings,content:@Composable ColumnScope.()->Unit){
+@Composable private fun Section(label:String,icon:ImageVector=Icons.Default.Settings,tag:String="",content:@Composable ColumnScope.()->Unit){
     var open by rememberSaveable{mutableStateOf(false)}
     Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainer),
         modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
-        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clickable(role=Role.Button){open=!open}.padding(horizontal=16.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).testTag(tag).clickable(role=Role.Button){open=!open}.padding(horizontal=16.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
             Text(label,Modifier.weight(1f),style=MaterialTheme.typography.titleSmall)
@@ -315,8 +362,10 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         }
     }
     Readiness(s,t)
+    DemoPanel(s,t,busy,a)
     Section(t("Verbindingen & API-token","Connections & API token")){Credentials(s,t,busy,a)}
     Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
+    Section(t("Filmreeksen","Film series"),tag="section-series"){SeriesUpdates(s,t,busy,a)}
     Section(t("Voorkeuren","Preferences")){
         Text(t("Weergave","Appearance"),fontWeight=FontWeight.SemiBold)
         listOf("system" to t("Systeem","System"),"light" to t("Licht","Light"),"dark" to t("Donker","Dark")).forEach{(id,label)->
@@ -343,7 +392,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         Action(t("Open StreamCore om te koppelen","Open StreamCore to pair"),!busy,a.launchCore)
     }
     Section(t("Over & bronvermelding","About & attribution"),Icons.Default.Info){
-        Text("Metadata Companion · 0.1.8-alpha",style=MaterialTheme.typography.labelMedium)
+        Text("Metadata Companion · "+s.version,style=MaterialTheme.typography.labelMedium)
         Attribution(s,t,busy,a)
     }
 }

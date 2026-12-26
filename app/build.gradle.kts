@@ -10,14 +10,27 @@ android {
         applicationId = "nl.streamcore.metadata.tmdb"
         minSdk = 29
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.1.8-alpha"
+        versionCode = 19
+        versionName = "0.6.2-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
+/** The demo: everything in Demo-data that the app reads. The documentation and the drawing tools stay out of the APK. */
+abstract class DemoAssets : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val source: ConfigurableFileCollection
+    @get:Internal abstract val root: DirectoryProperty
+    @get:OutputDirectory abstract val output: DirectoryProperty
+    @get:javax.inject.Inject abstract val files: FileSystemOperations
+    @TaskAction fun copy() { files.sync { from(root) { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "video/*"); }; into(output) } }
+}
+val demoAssets = tasks.register<DemoAssets>("demoAssets") {
+    root = rootProject.layout.projectDirectory.dir("Demo-data")
+    source.from(rootProject.fileTree("Demo-data") { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "video/*") })
+}
+androidComponents { onVariants { it.sources.assets?.addGeneratedSourceDirectory(demoAssets, DemoAssets::output) } }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.1")

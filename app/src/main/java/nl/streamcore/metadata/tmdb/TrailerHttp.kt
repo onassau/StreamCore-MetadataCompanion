@@ -30,7 +30,7 @@ internal fun publicAddress(a:InetAddress):Boolean{
  * The only network path for trailer sources: HTTPS, exact per-source host policy re-checked on each
  * redirect, public addresses only, no cookies, credentials or referrer.
  */
-internal class TrailerHttp(route:TrailerRoute?=null,private val secure:Boolean=true,dns:Dns?=null){
+internal class TrailerHttp(route:TrailerRoute?=null,private val secure:Boolean=true,dns:Dns?=null,private val agent:String?=null){
     private val client=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .connectTimeout(12,TimeUnit.SECONDS).readTimeout(20,TimeUnit.SECONDS)
         .dns(dns ?: object:Dns{
@@ -51,7 +51,7 @@ internal class TrailerHttp(route:TrailerRoute?=null,private val secure:Boolean=t
             if(secure && !url.isHttps || !allowed(url.host) || url.username.isNotEmpty() || url.password.isNotEmpty() ||
                 secure && url.port!=443)throw IOException("Origin not allowed")
             val request=Request.Builder().url(url)
-                .apply{from?.let{header("Accept-Encoding","identity").header("Range","bytes=$it-")}}.build()
+                .apply{agent?.let{header("User-Agent",it)};from?.let{header("Accept-Encoding","identity").header("Range","bytes=$it-")}}.build()
             val response=client.newCall(request).also{current=it}.execute()
             if(response.code !in setOf(301,302,303,307,308))return response
             val next=response.use{it.header("Location")?.let(url::resolve)} ?: throw IOException("Invalid redirect")

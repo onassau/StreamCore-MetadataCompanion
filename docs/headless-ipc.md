@@ -26,7 +26,26 @@ No source name/ID, playback URL, history, credentials or catalog dump crosses IP
 
 ## Optional extras operations (Companion v0.1.8-alpha)
 
-Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link: OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
+Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link. Since v0.5.0-alpha a host that names `link.v1` in STATUS and SEARCH also receives results marked `external`, if the user enabled them; OPEN then returns an opaque, immutable PendingIntent in `link`. STATUS lists enabled sources only. For all other results OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
+
+## Lists operations `lists.v1` (Companion v0.2.0-alpha)
+
+Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. They have their own bounded queue and cancellation, and share the request guard with metadata lookups.
+
+| what | Operation | Request fields | Response payload |
+| --- | --- | --- | --- |
+| 12 | STATUS | language | `features` with `lists.v1`, `episodes.v1` and `series.v1`; sources with filters and attribution |
+| 13 | BROWSE | source, query, options, language | at most 40 lists |
+| 14 | GET | source, list, language | the current definition of one list |
+| 15 | ITEMS | source, list, page, language | at most 100 titles per page, 50 pages |
+| 16 | ARTWORK | up to 6 artwork keys, landscape, large | bounded images |
+| 17 | CANCEL | target request UUID | none |
+| 18 | SERVICES | kind, title identifier, language | names of streaming services and their attribution |
+| 19 | EPISODES (`episodes.v1`, v0.3.0-alpha) | namespace, series identifier, language | `schedule`: ended, complete, seasons with number, release date and title per episode |
+| 20 | SERIES (`series.v1`, v0.5.0-alpha) | list (series id) **or** namespace and externalId; language | `series`: films in order of release, story order, note, complete, attribution. Absent when the film is in no series |
+| 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first. Since v0.6.1-alpha also `revisions`: a mark per series that changes with its contents |
+
+Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 
 ## Test evidence and next gates
 

@@ -7,23 +7,28 @@ import nl.streamcore.ipc.SigningIdentity
 /** Separate host consent: metadata pairing never grants trailer discovery. */
 internal class TrailerSources(private val context:Context){
     private val prefs=context.getSharedPreferences("trailer_sources",Context.MODE_PRIVATE)
-    data class Source(val id:String,val label:String,val description:String)
+    /** [external]: opens outside StreamCore, by the user's explicit choice; never played by this app. */
+    data class Source(val id:String,val label:String,val description:String,val external:Boolean=false)
     companion object{
         val registry=listOf(
             Source("digital-digest","Digital Digest","PeerTube trailer catalog. Recent releases; coverage and usage rights vary."),
-            Source("internet-archive","Internet Archive","Curated trailer collections. Classic trailers; usage rights vary.")
+            Source("internet-archive","Internet Archive","Curated trailer collections. Classic trailers; usage rights vary."),
+            Source("youtube","YouTube","Opens outside StreamCore, in the app or browser of your choice.",true)
         )
         val providers:List<TrailerProvider> =listOf(
             PeerTubeProvider("digital-digest","https://trailers.ddigest.com/".asUrl(),"digital_digest_trailers"),
             ArchiveProvider("internet-archive",listOf("sabucat_trailers","movie_trailers"))
         )
+        val links=listOf(LinkSource("youtube","YouTube","P1651",Regex("[A-Za-z0-9_-]{11}")))
     }
-    fun enabled(id:String)=registry.any{it.id==id} && prefs.getBoolean("enabled_"+id,false)
+    // Opening a link is another question than playing a stream, so an earlier answer does not carry over.
+    private fun key(id:String)=registry.firstOrNull{it.id==id}?.let{(if(it.external)"open_" else "enabled_")+id}
+    fun enabled(id:String)=key(id)?.let{prefs.getBoolean(it,false)} ?: false
     fun setEnabled(id:String,value:Boolean){
-        require(registry.any{it.id==id})
-        prefs.edit().putBoolean("enabled_"+id,value).apply()
+        prefs.edit().putBoolean(requireNotNull(key(id)),value).apply()
     }
-    fun descriptors()=registry.map{ExtrasProviderDescriptor(it.id,it.label,enabled(it.id),enabled(it.id))}
+    /** The host only learns about sources that the user enabled, and about links only when it can handle them. */
+    fun descriptors(links:Boolean)=(if(DemoMode.on)listOf(ExtrasProviderDescriptor(DemoMode.SOURCE,"Demo",true,true)) else emptyList())+registry.filter{enabled(it.id) && (links || !it.external)}.map{ExtrasProviderDescriptor(it.id,it.label,true,true)}
     /** Null means a direct connection. An invalid stored route fails closed. */
     fun route():TrailerRoute?=if(!routed())null else TrailerRoute(routeHost(),routePort()).also{require(it.valid())}
     fun routed()=prefs.getBoolean("route_enabled",false)

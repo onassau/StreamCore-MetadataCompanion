@@ -1,5 +1,6 @@
 package nl.streamcore.metadata.tmdb
 
+import android.app.PendingIntent
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -54,7 +55,7 @@ internal class TrailerEngine(private val context:Context){
         private val memory=java.util.concurrent.ConcurrentHashMap<String,TrailerIndexStore.Index>()
         private val failed=java.util.concurrent.ConcurrentHashMap<String,Long>()
         /** A changed route may be tried immediately. */
-        fun retry()=failed.clear()
+        fun retry(){failed.clear();LinkFormats.retry()}
     }
     private val sources=TrailerSources(context)
     private val store=TrailerIndexStore(context.noBackupFilesDir)
@@ -85,22 +86,49 @@ internal class TrailerEngine(private val context:Context){
             old?.entries ?: throw e
         }
     }
-    fun search(q:TrailerQuery):ExtrasResult{
+    /** Says whether links can be made; the service itself is not contacted. */
+    fun checkLinks(source:LinkSource){format(source,true)}
+    private fun format(source:LinkSource,force:Boolean=false)=
+        LinkFormats(context).get(source,TrailerHttp(sources.route(),agent=LinkFormats.AGENT).also{http=it},force)
+    /** [links]: the host can hand over to another app. [known]: what the metadata service lists for this title, only requested when used. */
+    fun search(q:TrailerQuery,links:Boolean=false,known:()->JSONArray?={null}):ExtrasResult{
         val outcomes=linkedMapOf<String,String>()
+        // A title of the demo has one trailer, and no other source hears about it.
+        DemoMode.data?.takeIf{d->q.titles.any(d::knows)}?.let{d->
+            val ref=UUID.randomUUID().toString();synchronized(refs){refs[ref]=TrailerEntry(DemoMode.SOURCE,"trailer",d.trailerTitle,seconds=d.trailerSeconds,language="en")}
+            return ExtrasResult(listOf(ExtrasVideo(ref,DemoMode.SOURCE,d.trailerTitle,"trailer","en",null,d.trailerSeconds)),mapOf(DemoMode.SOURCE to "ok"))
+        }
         val found=TrailerSources.providers.filter{sources.enabled(it.id)}.flatMap{p->
             val matches=runCatching{findTrailers(q,index(p),ExtrasWire.MAX_VIDEOS/2)}.getOrNull()
             outcomes[p.id]=when{matches==null->"failed";matches.isEmpty()->"none";else->"ok"}
             matches.orEmpty()
-        }.take(ExtrasWire.MAX_VIDEOS)
-        return ExtrasResult(found.map{m->
+        }.toMutableList()
+        if(links)for(s in TrailerSources.links.filter{sources.enabled(it.id)}){
+            val matches=runCatching{listed(s,q,known()).also{if(it.isNotEmpty())format(s)}}.getOrNull()
+            outcomes[s.id]=when{matches==null->"failed";matches.isEmpty()->"none";else->"ok"}
+            found+=matches.orEmpty()
+        }
+        return ExtrasResult(found.take(ExtrasWire.MAX_VIDEOS).map{m->
             val ref=UUID.randomUUID().toString()
             synchronized(refs){refs[ref]=m.entry}
-            ExtrasVideo(ref,m.entry.source,m.entry.name,m.type,m.entry.language,m.season,m.entry.seconds)
+            ExtrasVideo(ref,m.entry.source,m.entry.name,m.type,m.entry.language,m.season,m.entry.seconds,TrailerSources.links.any{it.id==m.entry.source})
         },outcomes)
+    }
+    private fun listed(s:LinkSource,q:TrailerQuery,rows:JSONArray?):List<TrailerMatch>{
+        val own=q.language.take(2)
+        return rows?.let(s::known).orEmpty().filter{it.entry.language in setOf(null,"en",own)}.sortedBy{if(it.entry.language==own)0 else 1}.take(ExtrasWire.MAX_VIDEOS/2)
+    }
+    /** Null when [ref] is not a link. The choice of the user is checked again. */
+    fun external(ref:String):PendingIntent?{
+        val entry=synchronized(refs){refs[ref]} ?: return null
+        val source=TrailerSources.links.firstOrNull{it.id==entry.source} ?: return null
+        check(sources.enabled(source.id))
+        return externalView(context,checkNotNull(source.link(format(source),entry.asset)))
     }
     data class Stream(val uri:Uri,val mime:String)
     fun open(ref:String,host:String,owner:Any):Stream?{
         val entry=synchronized(refs){refs[ref]} ?: return null
+        if(entry.source==DemoMode.SOURCE)return TrailerGrants.create(context,DemoMode.trailer(),null,host,owner)
         val provider=TrailerSources.providers.first{it.id==entry.source}
         check(sources.enabled(provider.id))
         val route=sources.route()
@@ -117,10 +145,10 @@ internal class TrailerEngine(private val context:Context){
 internal object TrailerGrants{
     const val VIDEO="video.mp4"
     const val PLAYLIST="index.m3u8"
-    class Grant(val reader:RangeReader,val playlist:ByteArray?,internal val owner:Any,internal val expires:Long)
+    class Grant(val reader:MediaReader,val playlist:ByteArray?,internal val owner:Any,internal val expires:Long)
     private val grants=linkedMapOf<String,Grant>()
     private fun uri(context:Context,token:String,file:String):Uri=Uri.Builder().scheme("content").authority(context.packageName+".trailers").appendPath(token).appendPath(file).build()
-    @Synchronized fun create(context:Context,reader:RangeReader,playlist:String?,host:String,owner:Any):TrailerEngine.Stream{
+    @Synchronized fun create(context:Context,reader:MediaReader,playlist:String?,host:String,owner:Any):TrailerEngine.Stream{
         release(context,owner)
         while(grants.size>=3)remove(context,grants.keys.first())
         val token=UUID.randomUUID().toString()
