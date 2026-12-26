@@ -19,7 +19,7 @@ Guides disagree about some series. Those have a note, which the app shows next t
 
 ## Updates without a new app
 
-Since v0.6.0-alpha the app fetches [`film-series.txt` from the `main` branch](https://raw.githubusercontent.com/onassau/StreamCore-MetadataCompanion/main/app/src/main/resources/film-series.txt), at most once a day and only while StreamCore asks for film series. The switch is under *Film series* on the dashboard and is on by default.
+Since v0.6.1-alpha the app fetches [`film-series.txt` from the `main` branch](https://raw.githubusercontent.com/onassau/StreamCore-MetadataCompanion/main/app/src/main/resources/film-series.txt), at most once a day and only while StreamCore asks for film series. The switch is under *Film series* on the dashboard and is on by default.
 
 - Nothing is sent along. GitHub sees an IP address and the moment, as with any website.
 - The file is refused as a whole when one rule is broken, when it is much shorter than the bundled list, or when its version is not higher. The bundled list then stays in use.
