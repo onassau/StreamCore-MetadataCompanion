@@ -56,6 +56,8 @@ jobs:
           api-level: 29
           arch: x86_64
           target: default
+          # The image itself gives an app 16 MB. Every supported phone gives more; this is still tight.
+          heap-size: 96M
           disable-animations: true
           script: bash -e -c 'bash tools/companion-ux-smoke.sh && gradle --no-daemon :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && gradle --no-daemon -p core :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.requireCompanion=true'
       - name: Scan synthetic UX screenshots
