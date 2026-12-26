@@ -1,7 +1,10 @@
 package nl.streamcore.metadata.tmdb
 
 internal data class ApiTrafficSnapshot(val attempts:Long,val remaining:Int?,val lastStatus:Int?,val cooldown:Long,val intervalMs:Int)
-internal val sharedApiTraffic=ApiTraffic(2000)
+/** The service accepts about forty requests a second; a slower answer or a refusal still lowers the pace. */
+internal const val API_INTERVAL=300
+internal const val API_PER_MINUTE=240
+internal val sharedApiTraffic=ApiTraffic(API_INTERVAL)
 
 /** Process-wide local guard, not a claim about the provider/account quota. No credentials stored. */
 internal class ApiTraffic(initialInterval:Int=0) {
@@ -11,7 +14,7 @@ internal class ApiTraffic(initialInterval:Int=0) {
     private var lastAttempt:Long?=null
     @Synchronized fun configure(interval:Int){manual=interval.takeIf{it in 100..10_000 && it%100==0} ?: 0}
     @Synchronized fun paceWait(now:Long):Long=(lastAttempt?.let{it+maxOf(learned.takeIf{manual==0} ?: manual,0)-now} ?: 0).coerceIn(0L,10_000L)
-    @Synchronized fun restore(interval:Int){if(interval in 1400..10_000 && interval%100==0)learned=interval}
+    @Synchronized fun restore(interval:Int){if(interval in API_INTERVAL..10_000 && interval%100==0)learned=interval}
 
     private val recent=ArrayDeque<Long>()
     private var attempts=0L
@@ -22,7 +25,7 @@ internal class ApiTraffic(initialInterval:Int=0) {
     private fun prune(now:Long){while(recent.firstOrNull()?.let{now-it>=60_000L || now<it}==true)recent.removeFirst()}
     private fun wait(now:Long):Long{
         prune(now)
-        val local=if(recent.size>=45)recent.first()+60_000L else now
+        val local=if(recent.size>=API_PER_MINUTE)recent.first()+60_000L else now
         return ((maxOf(local,retryAt)-now).coerceAtLeast(0L)+999)/1000
     }
     @Synchronized fun reserve(now:Long):Long{
@@ -39,7 +42,7 @@ internal class ApiTraffic(initialInterval:Int=0) {
             successes=0
             if(learned>0)learned=(learned+maxOf(100,learned/2)/100*100).coerceAtMost(10_000)
         }else if(code in 200..299 && learned>0 && manual==0 && ++successes>=30){
-            learned=(learned-100).coerceAtLeast(1400);successes=0
+            learned=(learned-100).coerceAtLeast(API_INTERVAL);successes=0
         }
         if(code==429)retryAt=maxOf(retryAt,now+(retrySeconds?.coerceIn(1L,3600L) ?: 60L)*1000)
         else if(code==503 && retrySeconds!=null)retryAt=maxOf(retryAt,now+retrySeconds.coerceIn(1L,3600L)*1000)

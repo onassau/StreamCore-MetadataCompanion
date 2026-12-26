@@ -8,7 +8,7 @@ import org.junit.Test
 class ExtrasProviderTest {
     @Test fun registryHasUniqueStableIds(){
         val sources=TrailerSources.registry
-        assertEquals(2,sources.size)
+        assertEquals(3,sources.size)
         assertEquals(sources.size,sources.distinctBy{it.id}.size)
         assertTrue(sources.all{ExtrasProviderDescriptor(it.id,it.label,false,false).valid()})
     }

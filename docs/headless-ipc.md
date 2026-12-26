@@ -1,10 +1,14 @@
 # Headless metadata protocol v2
 
-Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](https://github.com/onassau/StreamCore/blob/main/docs/architecture.md).
+Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md).
 
-![Headless service and trust boundary](https://raw.githubusercontent.com/onassau/StreamCore/main/docs/diagrams/headless-ipc.svg)
+![Headless service and trust boundary](https://raw.githubusercontent.com/onassau/StreamCore/develop/docs/diagrams/headless-ipc.svg)
 
 ## Setup and identity
+
+**Setup in one go (v0.7.0-alpha).** The setup intent may carry `nl.streamcore.extra.APP_LANGUAGE` (`nl` or `en`), `nl.streamcore.extra.ONBOARDING` and `nl.streamcore.extra.DEMO_CATALOG`. They are read only on the setup action with a caller that Android identifies. With `ONBOARDING`, one page shows the package and signer, and a single button authorizes metadata and trailers for that signer. With `DEMO_CATALOG`, the bundled demo is switched on when no token is configured; it sends nothing. No extra can switch on a source or give consent. List requests may carry `appLanguage`; names and explanations of lists follow it.
+
+**Pace (v0.7.0-alpha).** The interval starts at 300 ms and never goes below it on its own; the rolling limit is 240 requests a minute. The service documents a limit of about 40 requests a second that may change. `429`, `Retry-After` and low remaining budgets keep priority.
 
 Discover exported services via `nl.streamcore.action.METADATA_SERVICE`. The user explicitly selects a service component. Core pins the current SHA-256 signer set and checks its installed package, UID and component before binding and requests. No hardcoded external service package names in Core. A missing component or changed signer requires selection again. Core launches the unique explicit `nl.streamcore.action.METADATA_SETUP` Activity in that package only on user action, using an Activity result. The add-on obtains the calling package from Android (not Intent extras), displays its current signer fingerprint, and requires explicit authorization. It stores one authorized package and signer set. Each Messenger message checks Android's sendingUid against that package and signer, rejecting unauthorized calls before any network operation. Revocation is available in the add-on; resetting the selection in Core is separate from revocation. Independently signed APKs are supported. This is owner-authorized trust, not a claim that arbitrary installed apps are safe.
 
@@ -23,6 +27,29 @@ An explicit bound service, not a persistent service, hidden Activity, exported C
 Candidate JSON: maximum 20 items, 32 Ki characters. Each item includes opaque handle, title, optional originalTitle, kind, nullable year/rating/votes, overview max 240 characters. Details reuse existing bounded v1 record validation and optional descriptive extensions (no executable data or URL). Static images each max 96 KiB with dimension/type validation. Core validates candidate kind/year/title/alias before saving. Search summaries are sent before artwork; the ARTWORK operation is available for future prefetch. The original v2 selected detail fetch downloaded poster and backdrop serially in the add-on; text is returned even if an image fails. Parallel thumbnail prefetch, reuse and progressive detail rendering were follow-up work. See the prefetch and refresh section below. Service handles status strings ok, unpaired, setup_required, incompatible, invalid, busy, expired, rejected, rate_limit (retrySeconds), failed and cancelled. Limits: connect/status 5 s; search 25 s; selected details 45 s; artwork 18 s, all upper timeouts rather than performance targets. Rate limiting is currently scoped to the service instance and requires stronger retention across sessions in the next increment.
 
 No source name/ID, playback URL, history, credentials or catalog dump crosses IPC. Service-specific adapters, account setup, branding and attribution stay in add-on. The currently authorized user's registration/terms configuration remains in effect; public distribution is not authorized by this change.
+
+## Optional extras operations (Companion v0.1.8-alpha)
+
+Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link. Since v0.5.0-alpha a host that names `link.v1` in STATUS and SEARCH also receives results marked `external`, if the user enabled them; OPEN then returns an opaque, immutable PendingIntent in `link`. STATUS lists enabled sources only. For all other results OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
+
+## Lists operations `lists.v1` (Companion v0.2.0-alpha)
+
+Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. They have their own bounded queue and cancellation, and share the request guard with metadata lookups.
+
+| what | Operation | Request fields | Response payload |
+| --- | --- | --- | --- |
+| 12 | STATUS | language | `features` with `lists.v1`, `episodes.v1` and `series.v1`; sources with filters and attribution |
+| 13 | BROWSE | source, query, options, language | at most 40 lists |
+| 14 | GET | source, list, language | the current definition of one list |
+| 15 | ITEMS | source, list, page, language | at most 100 titles per page, 50 pages |
+| 16 | ARTWORK | up to 6 artwork keys, landscape, large | bounded images |
+| 17 | CANCEL | target request UUID | none |
+| 18 | SERVICES | kind, title identifier, language | names of streaming services and their attribution |
+| 19 | EPISODES (`episodes.v1`, v0.3.0-alpha) | namespace, series identifier, language | `schedule`: ended, complete, seasons with number, release date and title per episode |
+| 20 | SERIES (`series.v1`, v0.5.0-alpha) | list (series id) **or** namespace and externalId; language | `series`: films in order of release, story order, note, complete, attribution. Absent when the film is in no series |
+| 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first. Since v0.6.1-alpha also `revisions`: a mark per series that changes with its contents |
+
+Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 
 ## Test evidence and next gates
 
