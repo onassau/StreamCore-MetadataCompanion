@@ -76,9 +76,9 @@ class TmdbClientTest {
     }
     @Test fun localBudgetCannotSpin(){
         val traffic=ApiTraffic()
-        repeat(45){assertEquals(0L,traffic.reserve(1000L))}
+        repeat(API_PER_MINUTE){assertEquals(0L,traffic.reserve(1000L))}
         assertEquals(60L,traffic.reserve(1000L))
-        assertEquals(45L,traffic.snapshot(1000L).attempts)
+        assertEquals(API_PER_MINUTE.toLong(),traffic.snapshot(1000L).attempts)
         assertEquals(0L,traffic.reserve(61000L))
     }
     @Test fun rateLimitPreventsFurtherRequestsAndRedirectsAreNotFollowed(){

@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: onassau/StreamCore
-          ref: b85c886cf4232b55abc4b79370d21a5504b5e1b2
+          ref: 0b31a946af9ccbc57ae46e60d47735d5fc82d556
           path: core
           persist-credentials: false
       - name: Compare generic IPC wire contract
@@ -57,7 +57,7 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: bash -e -c 'bash tools/companion-ux-smoke.sh && gradle --no-daemon :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && gradle --no-daemon -p core :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.requireCompanion=true'
+          script: bash -e -c 'bash tools/emulator-heap.sh && bash tools/companion-ux-smoke.sh && gradle --no-daemon :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk && gradle --no-daemon -p core :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.requireCompanion=true'
       - name: Scan synthetic UX screenshots
         id: ux_scan
         if: always()

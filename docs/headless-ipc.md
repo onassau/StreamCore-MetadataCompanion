@@ -6,6 +6,10 @@ Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 
 
 ## Setup and identity
 
+**Setup in one go (v0.7.0-alpha).** The setup intent may carry `nl.streamcore.extra.APP_LANGUAGE` (`nl` or `en`), `nl.streamcore.extra.ONBOARDING` and `nl.streamcore.extra.DEMO_CATALOG`. They are read only on the setup action with a caller that Android identifies. With `ONBOARDING`, one page shows the package and signer, and a single button authorizes metadata and trailers for that signer. With `DEMO_CATALOG`, the bundled demo is switched on when no token is configured; it sends nothing. No extra can switch on a source or give consent. List requests may carry `appLanguage`; names and explanations of lists follow it.
+
+**Pace (v0.7.0-alpha).** The interval starts at 300 ms and never goes below it on its own; the rolling limit is 240 requests a minute. The service documents a limit of about 40 requests a second that may change. `429`, `Retry-After` and low remaining budgets keep priority.
+
 Discover exported services via `nl.streamcore.action.METADATA_SERVICE`. The user explicitly selects a service component. Core pins the current SHA-256 signer set and checks its installed package, UID and component before binding and requests. No hardcoded external service package names in Core. A missing component or changed signer requires selection again. Core launches the unique explicit `nl.streamcore.action.METADATA_SETUP` Activity in that package only on user action, using an Activity result. The add-on obtains the calling package from Android (not Intent extras), displays its current signer fingerprint, and requires explicit authorization. It stores one authorized package and signer set. Each Messenger message checks Android's sendingUid against that package and signer, rejecting unauthorized calls before any network operation. Revocation is available in the add-on; resetting the selection in Core is separate from revocation. Independently signed APKs are supported. This is owner-authorized trust, not a claim that arbitrary installed apps are safe.
 
 ## Transport

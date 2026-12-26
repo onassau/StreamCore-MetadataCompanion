@@ -18,4 +18,14 @@ class AdaptivePacingTest{
         traffic.configure(0)
         assertTrue(traffic.paceWait(1000)>1900)
     }
+    @Test fun startsAtThreeRequestsASecondAndNeverGoesFaster(){
+        val traffic=ApiTraffic(API_INTERVAL)
+        var now=1000L
+        // A full minute at this pace stays below the local limit.
+        repeat(200){assertEquals(0L,traffic.reserve(now));traffic.response(now,200,null,null);assertEquals(300L,traffic.paceWait(now));now+=300}
+        assertEquals(300,traffic.snapshot(now).intervalMs)
+        traffic.response(now,429,null,2)
+        assertEquals(400,traffic.snapshot(now).intervalMs)
+        assertEquals(2L,traffic.reserve(now))
+    }
 }

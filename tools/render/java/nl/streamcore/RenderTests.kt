@@ -79,6 +79,7 @@ abstract class RenderBase{
         Store(app).saveSources(listOf(DemoProvider.source()))
         val choice=discoverMetadataServices(app).single();assertTrue(ExtensionPreference(app).choose(choice))
         MetadataPreferences(app).apply{setAutomatic(true);setVisibleAutomatic(true)}
+        FirstRun.move(app,FirstRunStage.DONE)
         ProcessQueuePreference.write(app,0)
         ResourcePreferences(app).setPosterMode(PosterMatching.AUTO)
     }
@@ -152,15 +153,15 @@ abstract class RenderBase{
 
 class BrowseRenderTest:RenderBase(){
     @Test fun browse()=film{
-        shot("sources");tap("TV");settle(3000);shot("tv");tap("EPG");settle(3000);shot("guide")
-        tap("Series");settle(6000);shot("series");tap("Movies");settle(12000);shot("movies");scroll();shot("rails");scroll();shot("rails2")
+        shot("sources");tap("TV");settle(3000);shot("tv");tap("Tv-gids");settle(3000);shot("guide")
+        tap("Series");settle(6000);shot("series");tap("Films");settle(12000);shot("movies");scroll();shot("rails");scroll();shot("rails2")
     }
 }
 class FilmRenderTest:RenderBase(){
     @Test fun films()=film{
-        tap("Movies");settle(4000)
+        tap("Films");settle(4000)
         open("Asfaltkoning");shot("film");tap("Beschikbare streams");shot("streams");scroll(.6f);shot("film2");back()
-        open("Time Examples");scroll(.4f);shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time");back()
+        open("Time Examples");repeat(2){scroll(.5f)};shot("time-year");tap("Tijdlijn");settle(2000);shot("time-story");tree("time");back()
         open("The Lattice 2");scroll(.4f);shot("lattice");back()
         open("House of the First Flame");scroll(.4f);shot("crowns");back()
     }
@@ -175,7 +176,7 @@ class SeriesRenderTest:RenderBase(){
 }
 class TogetherRenderTest:RenderBase(){
     @Test fun together()=film{
-        tap("Movies");settle(3000);tap("Ontdekken");settle(2000);shot("discover")
+        tap("Films");settle(3000);tap("Ontdekken");settle(2000);shot("discover")
         tap("Filmreeksen");settle(6000);shot("collections");scroll();shot("collections2");back()
         tap("Swipe en kies");settle(3000);tap("Tablet Kelly");tap("Telefoon Sam");shot("swipe-setup")
         ui.onNodeWithTag("start-swipe").performClick();settle(6000);shot("swipe-lobby");tree("swipe-lobby")
@@ -190,7 +191,7 @@ class TogetherRenderTest:RenderBase(){
         assertTrue("Three people like something together",match)
     }
 }
-/** The first start: nothing but one button, and the ordinary import behind it. */
+/** Without the guided start (its own tests are in Core): nothing but one button, and the ordinary import behind it. */
 class StartRenderTest:RenderBase(){
     @Test fun start(){
         Store(app).saveSources(emptyList())
@@ -210,7 +211,7 @@ class AloneRenderTest:RenderBase(){
         work{assertTrue(CatalogEngine(app).sync(DemoProvider.source(),SyncSelection(SyncSelection.CATALOG)))}
         ui.mainClock.autoAdvance=false
         ActivityScenario.launch(MainActivity::class.java).use{
-            settle(3000);tap("Movies");settle(6000);shot("alone-movies");search("Asfaltkoning","alone-search")
+            settle(3000);tap("Films");settle(6000);shot("alone-movies");search("Asfaltkoning","alone-search")
             // Without an add-on a tap plays; the menu leads to the details.
             tap("Media-opties",0);settle(1000);tree("alone-menu");tap("etails");settle(5000);shot("alone")
         }
