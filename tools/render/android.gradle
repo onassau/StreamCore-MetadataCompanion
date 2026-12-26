@@ -3,6 +3,8 @@ pluginManager.withPlugin('com.android.application') {
     android.testOptions.unitTests.includeAndroidResources = true
     android.sourceSets.test.java.srcDirs = ["$companion/tools/render/java", layout.buildDirectory.dir('render-companion').get().asFile]
     android.sourceSets.debug.assets.srcDirs += "$companion/Demo-data"
+    // The bundled list of film series; without it every question about a series fails.
+    android.sourceSets.test.resources.srcDirs += "$companion/app/src/main/resources"
     afterEvaluate {
         dependencies.add('renderSandbox', 'org.robolectric:android-all-instrumented:15-robolectric-12650502-i7')
         for (d in ['org.robolectric:robolectric:4.14.1', 'androidx.test:core:1.6.1', 'androidx.test.ext:junit:1.2.1',

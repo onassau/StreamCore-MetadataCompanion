@@ -42,6 +42,8 @@ class MetadataLookupService:Service(){
     private fun lists(token:String,dutch:Boolean=true)=ExternalLists(listsApi,listNames,DemoMode.series(token,seriesList.current()),dutch)
     private val listsWorker=Executors.newSingleThreadExecutor()
     private val listsImages=Executors.newSingleThreadExecutor()
+    /** The daily check of the list can wait on a slow network; a film that somebody opens must not wait with it. */
+    private val listsIndex=Executors.newSingleThreadExecutor()
     private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
     private val listsClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
     @Volatile private var listsRunning:String?=null
@@ -232,7 +234,7 @@ class MetadataLookupService:Service(){
         val query=b.getString("query").orEmpty();val options=runCatching{ListsCodec.options(b.getString("options") ?: "{}")}.getOrNull()
         if(!L.validText(query,L.MAX_QUERY) || options==null){respond(r,Result(W.INVALID));return}
         val page=b.getInt("page",1)
-        startLists(r,listsWorker){
+        startLists(r,if(r.op==L.SERIES_INDEX)listsIndex else listsWorker){
             val token=access() ?: return@startLists Result(W.SETUP_REQUIRED)
             // Optional field: the language of the app that asks; an older one was Dutch.
             val dutch=b.getString("appLanguage","nl")!="en"
@@ -244,7 +246,8 @@ class MetadataLookupService:Service(){
                 L.SERVICES->listResult(lists.services(b.getString("kind").orEmpty(),list,language,token)){putString("services",ListsCodec.names(it));putString("attribution",if(DemoMetadata.isDemo(list))DemoMode.data?.notice.orEmpty() else ListWords.of(ExternalLists.SERVICES_NOTICE,dutch))}
                 L.EPISODES->listResult(lists.episodes(list,language,token)){putString("schedule",ListsCodec.schedule(it))}
                 L.SERIES_INDEX->{
-                    seriesList.refresh()
+                    // The demo works without a network and asks nothing outside this device.
+                    if(token!=DemoMode.TOKEN)seriesList.refresh()
                     val now=lists(token)
                     listResult(now.seriesIndex()){putString("index",ListsCodec.seriesIndex(it));putString("revisions",ListsCodec.revisions(now.seriesRevisions()))}
                 }
@@ -464,7 +467,7 @@ class MetadataLookupService:Service(){
     }
     override fun onDestroy(){
         destroyed=true;releaseAllExtras();extrasWorker.shutdownNow()
-        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow()
+        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow()
         api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null
