@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title description">
+<title id="title">Two orders of one film series</title>
+<desc id="description">Left the order of release: winter, summer, spring, autumn. Right the order of the story: spring, summer, autumn, winter.</desc>
+<rect width="720" height="300" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="177" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">By release</text>
+<text x="543" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">By the story</text>
+<rect x="18" y="68" width="318" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="384" y="68" width="318" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M340 174h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg x="26" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#3b4a6b"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#d8e6f7"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#1f2942"/></svg>
+<circle cx="41" cy="113" r="14" fill="#0c1917"/>
+<text x="41" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">1</text>
+<text x="60" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Winter</text>
+<svg x="103" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#2c5f49"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#9fdcb4"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#143527"/></svg>
+<circle cx="118" cy="113" r="14" fill="#0c1917"/>
+<text x="118" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">2</text>
+<text x="137" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Summer</text>
+<svg x="180" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<circle cx="195" cy="113" r="14" fill="#0c1917"/>
+<text x="195" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">3</text>
+<text x="214" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Spring</text>
+<svg x="257" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<circle cx="272" cy="113" r="14" fill="#0c1917"/>
+<text x="272" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">4</text>
+<text x="291" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Autumn</text>
+<svg x="392" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<circle cx="407" cy="113" r="14" fill="#0c1917"/>
+<text x="407" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">1</text>
+<text x="426" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Spring</text>
+<svg x="469" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#2c5f49"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#9fdcb4"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#143527"/></svg>
+<circle cx="484" cy="113" r="14" fill="#0c1917"/>
+<text x="484" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">2</text>
+<text x="503" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Summer</text>
+<svg x="546" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<circle cx="561" cy="113" r="14" fill="#0c1917"/>
+<text x="561" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">3</text>
+<text x="580" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Autumn</text>
+<svg x="623" y="98" width="68" height="96" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#3b4a6b"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#d8e6f7"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#1f2942"/></svg>
+<circle cx="638" cy="113" r="14" fill="#0c1917"/>
+<text x="638" y="119" font-size="17" fill="#f2faf6" font-weight="700" text-anchor="middle">4</text>
+<text x="657" y="222" font-size="18" fill="#f2faf6" font-weight="700" text-anchor="middle">Winter</text>
+<text x="177" y="256" font-size="18" fill="#c0d3ca" text-anchor="middle">from TMDB</text>
+<text x="543" y="256" font-size="18" fill="#c0d3ca" text-anchor="middle">from our own list</text>
+</g>
+</svg>

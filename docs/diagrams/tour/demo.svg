@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">Try it without an account</title>
+<desc id="description">The Companion holds 49 films and 15 series as demo data and answers from the device, without a network.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="168" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">No token, no internet</text>
+<text x="542" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">Everything works</text>
+<rect x="18" y="68" width="300" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="382" y="68" width="320" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M330 177h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="122" y="84" width="92" height="186" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="156" y="91" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<rect x="130" y="160" width="76" height="36" rx="18" fill="#a1e8c1" stroke="#a1e8c1" stroke-width="2"/>
+<text x="168" y="184.48" font-size="18" fill="#0c1917" font-weight="700" text-anchor="middle">Demo</text>
+<path d="M250 150q24 -22 48 0m-38 14q14 -12 28 0" fill="none" stroke="#f09a8c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M250 178l48 -44" fill="none" stroke="#f09a8c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="178" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">0 kB</text>
+<svg x="396" y="86" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<svg x="455" y="86" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<svg x="514" y="86" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a5626"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f3cf8a"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#46300f"/></svg>
+<svg x="573" y="86" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#3b4a6b"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#d8e6f7"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#1f2942"/></svg>
+<svg x="632" y="86" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#2c5f49"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#9fdcb4"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#143527"/></svg>
+<svg x="396" y="168" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a5626"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f3cf8a"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#46300f"/></svg>
+<svg x="455" y="168" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#3b4a6b"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#d8e6f7"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#1f2942"/></svg>
+<svg x="514" y="168" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#2c5f49"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#9fdcb4"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#143527"/></svg>
+<svg x="573" y="168" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<svg x="632" y="168" width="50" height="70" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<text x="542" y="272" font-size="20" fill="#a1e8c1" font-weight="700" text-anchor="middle">49 films · 15 series</text>
+</g>
+</svg>

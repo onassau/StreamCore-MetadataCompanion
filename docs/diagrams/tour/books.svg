@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title description">
+<title id="title">From one writer to every adaptation</title>
+<desc id="description">Left a writer with books. Right the films and series that were made from that work.</desc>
+<rect width="720" height="300" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="143" y="48" font-size="28" fill="#c0d3ca" font-weight="700" text-anchor="middle">Choose a writer</text>
+<text x="523" y="48" font-size="28" fill="#a1e8c1" font-weight="700" text-anchor="middle">See what became film</text>
+<rect x="18" y="68" width="250" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="344" y="68" width="358" height="212" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<path d="M286 174h40m-16 -16l16 16l-16 16" fill="none" stroke="#a1e8c1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="86" cy="128" r="26" fill="#a1e8c1"/>
+<path d="M46 214c0 -64 80 -64 80 0z" fill="#a1e8c1" stroke="#a1e8c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="148" y="104" width="23" height="118" rx="3" fill="#8fd2dd" stroke="#0c1917" stroke-width="1"/>
+<rect x="175" y="122" width="23" height="100" rx="3" fill="#f2b5cf" stroke="#0c1917" stroke-width="1"/>
+<rect x="202" y="94" width="23" height="128" rx="3" fill="#ffde99" stroke="#0c1917" stroke-width="1"/>
+<rect x="229" y="114" width="23" height="108" rx="3" fill="#f0a988" stroke="#0c1917" stroke-width="1"/>
+<path d="M144 224h112" fill="none" stroke="#c0d3ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="143" y="256" font-size="21" fill="#f2faf6" font-weight="700" text-anchor="middle">Stephen King</text>
+<svg x="360" y="92" width="74" height="106" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<svg x="443" y="92" width="74" height="106" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<svg x="526" y="92" width="74" height="106" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#3b4a6b"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#d8e6f7"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#1f2942"/></svg>
+<svg x="609" y="92" width="74" height="106" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<text x="523" y="232" font-size="20" fill="#a1e8c1" font-weight="700" text-anchor="middle">best known first</text>
+<text x="523" y="258" font-size="19" fill="#c0d3ca" text-anchor="middle">films and series</text>
+</g>
+</svg>

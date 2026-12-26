@@ -25,3 +25,12 @@ Artifact naming follows Core: APK `StreamCore-MetadataCompanion-v<versionName>-b
 ## Demo data — owner decision, 25 December 2026
 
 `Demo-data/` holds fictional metadata, artwork and a Big Buck Bunny trailer (CC BY 3.0) that ship in the APK. Demo identifiers have ten digits and start with `99`; demo titles, the demo token and demo pictures never leave the device. Demo mode is off by default, survives a restart, and answers through the normal client. Extend `metadata.json` with a title that shows each new feature. `tools/render` runs the real Core with this companion and takes the screenshots; it is not part of either APK.
+
+## Documentation standard — owner decision, 26 December 2026
+
+The README on `develop` is the standard for all three apps, at all times:
+
+- Every section: one product panel with real screens, a few plain sentences, and one drawing that explains the idea ("before → after" or three steps, few words, readable on a phone).
+- Panels come from `tools/showcase.mjs`, drawings from `tools/explain.py`. Update them when the screen or the behavior changes. Only fictional titles, sources and devices.
+- Versions, build numbers and badges come from `docs/versions.json`. After a version change or a release, in any of the three apps, edit that file in all three repositories and run `python3 tools/docs-check.py --write`. CI fails when a version, badge, link or drawing is missing.
+- `main` shows the same README after a release. Never claim a physical test that was not done.
