@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: onassau/StreamCore
-          ref: b2a63d7fb534d8d2bceca129bac9c40a58b475b5
+          ref: 741fea39faa3bfcae9734a7837280de23df6549c
           path: core
           persist-credentials: false
       - name: Compare generic IPC wire contract
