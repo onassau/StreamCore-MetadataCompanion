@@ -14,3 +14,5 @@ gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a,
 reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
 ```
 <!-- actions-allowlist:end -->
+
+The same commits must be allowed under Settings → Actions → General. Add new ones there before a pull request that uses them: until then its workflows end in `startup_failure` without any job or check. Such a run cannot be repeated; only a new commit starts the checks. Remove an old commit there only when neither `main` nor `develop` uses it.
