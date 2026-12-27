@@ -6,9 +6,9 @@ Source/history and artifact scans are fail-closed. Gitleaks engine is checksum p
 
 <!-- actions-allowlist:start -->
 ```
-actions/checkout@11d5960a326750d5838078e36cf38b85af677262,
-actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093,
-actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3,
+actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1,
+actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333,
+actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880,
 actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02,
 gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a,
 reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
