@@ -98,6 +98,19 @@ class DemoMetadataTest{
         today=LocalDate.of(2026,12,26);assertEquals(setOf("Neonrivier","The Lattice"),lists.items(ExternalLists.BIRTHDAY,"all",1,nl,token).value().items.map{it.title}.toSet())
         assertTrue(outside.isEmpty())
     }
+    @Test fun everyPersonHasWorkAndPortraitsExist(){
+        val people=rows("people");val without=people.filter{!it.has("photo")};assertTrue(without.size in 1..6)
+        val credited=(rows("movies")+rows("series")).flatMap{o->listOf("cast","crew").flatMap{k->o.getJSONArray(k).let{a->(0 until a.length()).map{a.getJSONObject(it).getLong("person")}}}}.toSet()
+        for(p in people){
+            val work=People(api){today}.work(p.getLong("id").toString(),nl,token,"").value();assertTrue(work.valid())
+            assertEquals(p.getString("name"),p.getLong("id") in credited,work.titles.isNotEmpty())
+            if(p.has("photo"))assertTrue(File(root,"people/${p.getString("photo")}.jpg").isFile)
+        }
+        // Played in it and wrote it: one film.
+        val both=People(api){today}.work("9900004001",nl,token,"").value().titles.single{it.externalId=="9900001001"};assertEquals(listOf("Commissaris Vos","Screenplay"),both.roles)
+        val match=Match("9900001001","x","MOVIE",null,"",null,null);val cast=JSONObject(mapDetails(match,demo.answer(detailUrl(match,nl),true)!!,nl).extended).getJSONArray("cast")
+        assertEquals("9900004004" to "/scdemo-people-elias-stormhoek.jpg",cast.getJSONObject(0).let{it.getString("person") to it.getString("photo")});assertTrue(outside.isEmpty())
+    }
     @Test fun withAnAccountOnlyDemoTitlesStayHere(){
         assertEquals(1,(matches("Asfaltkoning",2024,access="own-token") as SearchOutcome.Results).matches.size);assertTrue(outside.isEmpty())
         assertEquals(SearchOutcome.Failed,matches("Some Real Film",2020,access="own-token"));assertEquals("api.themoviedb.org",outside.single().host)

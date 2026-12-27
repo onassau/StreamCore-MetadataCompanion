@@ -10,8 +10,8 @@ android {
         applicationId = "nl.streamcore.metadata.tmdb"
         minSdk = 29
         targetSdk = 35
-        versionCode = 23
-        versionName = "0.8.2"
+        versionCode = 24
+        versionName = "0.8.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -31,11 +31,11 @@ abstract class DemoAssets : DefaultTask() {
     @get:Internal abstract val root: DirectoryProperty
     @get:OutputDirectory abstract val output: DirectoryProperty
     @get:javax.inject.Inject abstract val files: FileSystemOperations
-    @TaskAction fun copy() { files.sync { from(root) { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "video/*"); }; into(output) } }
+    @TaskAction fun copy() { files.sync { from(root) { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "people/*.jpg", "video/*"); }; into(output) } }
 }
 val demoAssets = tasks.register<DemoAssets>("demoAssets") {
     root = rootProject.layout.projectDirectory.dir("Demo-data")
-    source.from(rootProject.fileTree("Demo-data") { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "video/*") })
+    source.from(rootProject.fileTree("Demo-data") { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "people/*.jpg", "video/*") })
 }
 androidComponents { onVariants { it.sources.assets?.addGeneratedSourceDirectory(demoAssets, DemoAssets::output) } }
 dependencies {

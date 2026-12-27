@@ -9,6 +9,8 @@ import nl.streamcore.ipc.ExtrasResultCodec
 import nl.streamcore.ipc.ExtrasWire as X
 import nl.streamcore.ipc.ListsCodec
 import nl.streamcore.ipc.ListsWire as L
+import nl.streamcore.ipc.PeopleCodec
+import nl.streamcore.ipc.PeopleWire as P
 import nl.streamcore.ipc.RatingsCodec
 import nl.streamcore.ipc.RatingsWire as R
 import org.json.JSONArray
@@ -47,6 +49,9 @@ class MetadataLookupService:Service(){
     /** The daily check of the list can wait on a slow network; a film that somebody opens must not wait with it. */
     private val listsIndex=Executors.newSingleThreadExecutor()
     private val ratingsWorker=Executors.newSingleThreadExecutor()
+    /** Somebody looks at these people now; a long list or film series in the other queue must not hold them up. */
+    private val peopleApi=TmdbClient()
+    private val peopleWorker=Executors.newSingleThreadExecutor()
     private val imdb by lazy{ImdbRatings(applicationContext)}
     private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
     private val listsClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
@@ -143,6 +148,7 @@ class MetadataLookupService:Service(){
             if(!pairing.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
             if(r.op in L.STATUS..L.SERIES_INDEX){receiveLists(r);return}
             if(r.op==R.STATUS || r.op==R.LOOKUP){receiveRatings(r);return}
+            if(r.op==P.WORK){receivePeople(r);return}
             if(r.op==W.CANCEL){
                 if(active?.let{it.uid==r.uid && it.reply.binder==reply.binder && it.id==b.getString("target")}==true){
                     cancelled=true;api.cancel();artwork.cancel();cancelImages()
@@ -153,7 +159,7 @@ class MetadataLookupService:Service(){
                 // Credential decryption is performed on the worker, not the Binder handler.
                 if(active!=null){respond(r,Result(W.BUSY));return}
                 start(r){token->
-                    Result(if(token!=null)W.OK else W.SETUP_REQUIRED,Bundle().apply{putString("capabilities",W.CAPABILITIES)})
+                    Result(if(token!=null)W.OK else W.SETUP_REQUIRED,Bundle().apply{putString("capabilities",W.CAPABILITIES+","+P.CAPABILITY)})
                 };return
             }
             if(r.op !in setOf(W.SEARCH,W.DETAILS,W.ARTWORK,W.PREFETCH,W.REFRESH)){respond(r,Result(W.INVALID));return}
@@ -225,10 +231,10 @@ class MetadataLookupService:Service(){
             respond(r,Result(W.OK));return
         }
         if(r.op==L.ARTWORK){
-            val paths=b.getStringArrayList("artwork").orEmpty();val large=b.getBoolean("large");val landscape=b.getBoolean("landscape")
+            val paths=b.getStringArrayList("artwork").orEmpty();val large=b.getBoolean("large");val landscape=b.getBoolean("landscape");val portrait=b.getBoolean(P.PORTRAIT)
             if(paths.size !in 1..L.MAX_ARTWORK || paths.any{imagePath(it)==null}){respond(r,Result(W.INVALID));return}
             startLists(r,listsImages){Result(W.OK,Bundle().apply{paths.forEachIndexed{i,path->
-                if(listsPending.containsKey(r.id))listsArtwork.fetch(path,landscape,large)?.let{putByteArray("image$i",it)}
+                if(listsPending.containsKey(r.id))listsArtwork.fetch(path,landscape,large,portrait)?.let{putByteArray("image$i",it)}
             }})}
             return
         }
@@ -273,6 +279,16 @@ class MetadataLookupService:Service(){
             if(r.op==R.STATUS)Result(W.OK,Bundle().apply{putString(R.FEATURES,R.FEATURE);putString("sources",RatingsCodec.sources(sources))})
             else if(sources.none{it.id==source && !it.own})Result(W.INVALID)
             else Result(W.OK,Bundle().apply{putString("scores",RatingsCodec.scores(if(source==RatingSources.DEMO)demo?.audience(ids).orEmpty() else imdb.find(ids)))})
+        }
+    }
+    private fun receivePeople(r:Request){
+        val b=r.data;val person=b.getString("person").orEmpty();val language=b.getString("language").orEmpty()
+        if(!People.reference.matches(person) || !language.matches(Regex("[a-z]{2}(-[A-Z]{2})?")) || b.getString("namespace")!=DemoMetadata.namespaceOf(person)){respond(r,Result(W.INVALID));return}
+        val dutch=b.getString("appLanguage","nl")!="en"
+        startLists(r,peopleWorker){
+            val token=access() ?: return@startLists Result(W.SETUP_REQUIRED)
+            val notice=if(DemoMetadata.isDemo(person))DemoMode.data?.notice.orEmpty() else ListWords.of(ExternalLists.NOTICE,dutch)
+            listResult(People(peopleApi).work(person,language,token,notice)){putString("work",PeopleCodec.work(it))}
         }
     }
     private fun <T> listResult(outcome:ListOutcome<T>,fill:Bundle.(T)->Unit):Result=when(outcome){
@@ -486,7 +502,7 @@ class MetadataLookupService:Service(){
     }
     override fun onDestroy(){
         destroyed=true;releaseAllExtras();extrasWorker.shutdownNow()
-        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow();ratingsWorker.shutdownNow()
+        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow();peopleApi.cancel();peopleWorker.shutdownNow();ratingsWorker.shutdownNow()
         api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null

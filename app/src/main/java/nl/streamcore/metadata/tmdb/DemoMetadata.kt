@@ -93,6 +93,8 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
         .put("genre_ids",JSONArray(genres(o))).put("original_language",o.getString("originalLanguage")).put("popularity",popularity(o))
         .put("poster_path",picture(o.optString("poster"))).put("backdrop_path",picture(o.optString("backdrop")))
     private fun picture(name:String):Any=if(name.isEmpty())JSONObject.NULL else "$PICTURE$name.jpg"
+    /** Not everybody has one, so the demo also shows what stands in for it. */
+    private fun portrait(p:JSONObject):Any=p.optString("photo").let{if(it.isEmpty())JSONObject.NULL else "$PORTRAIT$it.jpg"}
     private fun collection(c:JSONObject,q:Query)=JSONObject().put("id",c.getLong("id")).put("name",c.name(q)).put("overview",c.name(q,"overview")).put("poster_path",picture(c.optString("poster")))
     private fun page(rows:List<JSONObject>,q:Query):JSONObject{
         val page=(q["page"]?.toIntOrNull() ?: 1).coerceAtLeast(1)
@@ -154,7 +156,7 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
         put("genres",JSONArray(data.getJSONObject("genres").getJSONArray(if(movie(o))"movie" else "tv").objects().filter{it.getInt("id") in genres(o)}.map{JSONObject().put("id",it.getInt("id")).put("name",it.name(q,"name"))}))
         if(o.has("audience"))put("external_ids",JSONObject().put(RatingSources.DEMO_NAMESPACE,o.getLong("id").toString()))
         put("videos",videos());put("recommendations",page(related(o),q))
-        put("credits",JSONObject().apply{for((key,role) in listOf("cast" to "character","crew" to "job"))put(key,JSONArray(o.getJSONArray(key).objects().map{JSONObject().put("name",people.getValue(it.getLong("person")).getString("name")).put(role,it.getString(role))}))})
+        put("credits",JSONObject().apply{for((key,role) in listOf("cast" to "character","crew" to "job"))put(key,JSONArray(o.getJSONArray(key).objects().map{val p=people.getValue(it.getLong("person"));JSONObject().put("id",p.getLong("id")).put("name",p.getString("name")).put("profile_path",portrait(p)).put(role,it.getString(role))}))})
         put("production_companies",JSONArray().put(JSONObject().put("name","StreamCore Demo")))
         val ages=o.getJSONObject("certification")
         if(movie(o)){
@@ -181,6 +183,7 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
         const val SCHEMA=1
         const val NAMESPACE="DEMO"
         const val PICTURE="/scdemo-"
+        const val PORTRAIT="/scdemo-people-"
         private val demo=Regex("99[0-9]{8}")
         fun isDemo(id:String)=demo.matches(id)
         fun namespaceOf(id:String)=if(isDemo(id))NAMESPACE else ExternalLists.NAMESPACE
