@@ -414,7 +414,7 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
         private const val SEASON_BATCH=60
         private const val MAX_BATCHES=25
         private val day=Regex("(18|19|20|21)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])")
-        const val NOTICE="Bron: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB."
+        const val NOTICE="Bron: TMDB. This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
         const val DEMO_NOTICE="Fictieve demogegevens."
         /** The same explanation without the name of a service that was not asked. */
         fun neutral(text:String)=text.replace("TMDB-","demo-").replace("op TMDB","in de demo").replace("van TMDB","van de demo").replace("TMDB kan","De demo kan")

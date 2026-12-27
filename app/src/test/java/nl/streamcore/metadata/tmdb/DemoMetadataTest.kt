@@ -45,6 +45,17 @@ class DemoMetadataTest{
         }
         assertTrue(outside.isEmpty())
     }
+    /** Every title with a score also has one of the second demo source, found through the identifier in its details. */
+    @Test fun theOrderOfScoresHasSomethingToShow(){
+        val scored=(rows("movies")+rows("series")).filter{it.optInt("votes")>0};assertTrue(scored.size>=60)
+        for(o in scored){
+            val id=o.getLong("id").toString();val kind=if(o.has("released"))"MOVIE" else "SERIES";val match=Match(id,"x",kind,null,"",null,null)
+            val known=JSONObject(mapDetails(match,checkNotNull(demo.answer(detailUrl(match,nl),true)),nl).extended).getJSONArray("identifiers").getJSONObject(0)
+            assertEquals(RatingSources.DEMO_NAMESPACE,known.getString("namespace"))
+            assertTrue(demo.audience(listOf(known.getString("value"))).single().let{it.valid() && it.votes!=o.getInt("votes")})
+        }
+        assertEquals(listOf(RatingSources.DEMO,"own"),RatingSources.all(null,demo,true).map{it.id});assertTrue(RatingSources.all(null,demo,true).all{it.valid()})
+    }
     @Test fun everyCollectionHasAStoryOrder(){
         val index=lists.seriesIndex().value();assertEquals(rows("collections").size,index.size)
         for(ref in index){

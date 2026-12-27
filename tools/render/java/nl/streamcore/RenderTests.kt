@@ -257,3 +257,14 @@ class SyncRenderTest:RenderBase(){
         }
     }
 }
+/** The invented second source of scores: on a film, and its place in the order. */
+class RatingsRenderTest:RenderBase(){
+    @Test fun ratings()=film{
+        tap("Films");settle(8000);open("Asfaltkoning");shot("rating-film")
+        assertEquals(2,TitleRatings.state.value.sources.size);assertTrue(TitleRatings.state.value.scores.isNotEmpty());back()
+        tap("Instellingen");settle(2000);tap("Metadata, trailers en processen");tap("Metadata ophalen")
+        for(i in 1..12)if(ui.onAllNodes(hasTestTag("rating-order")).fetchSemanticsNodes().isEmpty())scroll() else break
+        scroll(.3f);shot("rating-order");tree("rating-order");tap(" omlaag",0);settle(2000);shot("rating-order2")
+        assertTrue("The own source is first now",TitleRatings.state.value.sources.first().own)
+    }
+}

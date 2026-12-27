@@ -48,6 +48,8 @@ Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. Th
 | 19 | EPISODES (`episodes.v1`, v0.3.0-alpha) | namespace, series identifier, language | `schedule`: ended, complete, seasons with number, release date and title per episode |
 | 20 | SERIES (`series.v1`, v0.5.0-alpha) | list (series id) **or** namespace and externalId; language | `series`: films in order of release, story order, note, complete, attribution. Absent when the film is in no series |
 | 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first. Since v0.6.1-alpha also `revisions`: a mark per series that changes with its contents |
+| 22 | STATUS of ratings (`ratings.v1`, v0.8.2) | none | `features` with `ratings.v1`; `sources` that are on, best first: id, label, notice, namespace of the identifier it knows, and a mark that changes with the scores |
+| 23 | LOOKUP of ratings (`ratings.v1`, v0.8.2) | source, up to 200 identifiers | `scores`: identifier, rating and votes; an identifier without a score is left out |
 
 Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 
