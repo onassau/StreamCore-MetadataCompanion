@@ -268,3 +268,33 @@ class RatingsRenderTest:RenderBase(){
         assertTrue("The own source is first now",TitleRatings.state.value.sources.first().own)
     }
 }
+/** The people in a film, one of them with everything they made, and a title from there that is not in the catalog. */
+class CastRenderTest:RenderBase(){
+    private fun counts()=ui.onAllNodesWithTag("person-counts",useUnmergedTree=true).fetchSemanticsNodes().size
+    @Test fun cast()=film{
+        // Nothing is known yet and the lookup waits for its turn: the row keeps its place.
+        assertTrue(work{withTimeout(30_000){while(!DetailLookupGate.mutex.tryLock())delay(20);true}});work{MetadataCache(MetadataCacheDb.get(app),CatalogEngine(app).crypto,CatalogEngine(app).db).clear()}
+        tap("Films");settle(4000);open("Asfaltkoning");scroll(.3f);shot("cast-loading");assertEquals(0,counts());DetailLookupGate.mutex.unlock();settle(6000)
+        for(i in 1..8)if(counts()<2){scroll(.3f);settle(1500)} else break
+        shot("cast");tree("cast");assertTrue("Counts under the photos",counts()>=2)
+        tap("Mira Valkenhorst");settle(5000);shot("person");tree("person")
+        assertEquals("Films and series",2,ui.onAllNodesWithTag("person-total",useUnmergedTree=true).fetchSemanticsNodes().size)
+        // Two of the films of this one are not in the demo catalog.
+        back();tap("Elias Stormhoek");settle(5000);shot("person2")
+        val missing=hasText(AppLanguage.text("Niet beschikbaar")) and hasClickAction()
+        for(i in 1..4)if(ui.onAllNodes(missing).fetchSemanticsNodes().isEmpty())scroll(.5f) else break
+        ui.onAllNodes(missing)[0].performClick();settle(5000);shot("person-title");tree("person-title");scroll(.5f);shot("person-title2")
+        repeat(2){back()}
+        assertTrue("Back at the film",counts()>=2)
+        // Stored before the add-on knew people: the first visit after its update completes the title.
+        back();val pack=shadowOf(app.packageManager).getInternalMutablePackageInfo("nl.streamcore.metadata.tmdb")
+        val engine=CatalogEngine(app);val film=work{engine.dao.activeIds(DemoProvider.SOURCE,"MOVIE").map{engine.crypto.media(engine.dao.playableRow(DemoProvider.SOURCE,"MOVIE",it)!!)}}.filter{"Asfaltkoning" in it.title || "Asphalt King" in it.title}
+        val cache=MetadataCache(MetadataCacheDb.get(app),engine.crypto,engine.db);val language=MetadataPreferences(app).language();val then=System.currentTimeMillis()-1000
+        val old=work{film.count{m->
+            val key=metadataCacheKey(m,language);val known=cache.read(key) ?: return@count false;fun names(c:List<MetadataCredit>)=c.map{it.copy(person=null,photo=null)}
+            cache.save(key,known.copy(extended=known.extended!!.let{it.copy(cast=names(it.cast),crew=names(it.crew))}),now=then,identity=MetadataFilterIdentity.from(m),language=language,match=cache.match(key))
+        }};assertTrue(old>0);pack.lastUpdateTime=System.currentTimeMillis()
+        open("Asfaltkoning");for(i in 1..8)if(counts()<2){scroll(.3f);settle(1500)} else break
+        shot("cast-completed");assertTrue("An older title is completed",counts()>=2)
+    }
+}

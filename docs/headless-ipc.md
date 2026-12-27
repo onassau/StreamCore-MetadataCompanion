@@ -50,6 +50,13 @@ Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. Th
 | 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first. Since v0.6.1-alpha also `revisions`: a mark per series that changes with its contents |
 | 22 | STATUS of ratings (`ratings.v1`, v0.8.2) | none | `features` with `ratings.v1`; `sources` that are on, best first: id, label, notice, namespace of the identifier it knows, and a mark that changes with the scores |
 | 23 | LOOKUP of ratings (`ratings.v1`, v0.8.2) | source, up to 200 identifiers | `scores`: identifier, rating and votes; an identifier without a score is left out |
+| 24 | WORK of a person (`people.v1`, v0.8.3) | namespace, person reference, language | `work`: at most 300 films and series, best known first, each once with all roles; how many released ones are left out; attribution |
+
+### People (`people.v1`, v0.8.3)
+
+A credit in the `extended` answer of DETAILS has two optional extra fields: `person`, an opaque reference, and `photo`, an artwork key. An older StreamCore ignores them. STATUS (operation 1) names the capability `people`. ARTWORK (16) takes an optional `portrait`: 185 pixels wide, or 632 high with `large`.
+
+Creators of a series are part of its crew. The best known jobs come first, because the crew stops at 20 rows. The work of a person comes from one request, `person/{id}/combined_credits`. Left out: adult titles, talk shows, news and the jobs *Thanks* and *In Memory Of*. The answer may be up to 256 Ki characters. It has its own queue, so a long list does not hold it up. All requests share one pace. [What StreamCore does with it](https://github.com/onassau/StreamCore/blob/develop/docs/cast-and-crew.md).
 
 Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 

@@ -33,7 +33,7 @@ internal object DemoMode{
     }
     fun isPicture(path:String)=path.startsWith(DemoMetadata.PICTURE)
     fun picture(path:String,landscape:Boolean):ByteArray?=if(!on)null else
-        checkNotNull(app).assets.open((if(landscape)"backdrops/" else "posters/")+path.removePrefix(DemoMetadata.PICTURE)).use{it.readBytes()}
+        checkNotNull(app).assets.open(if(path.startsWith(DemoMetadata.PORTRAIT))"people/"+path.removePrefix(DemoMetadata.PORTRAIT) else (if(landscape)"backdrops/" else "posters/")+path.removePrefix(DemoMetadata.PICTURE)).use{it.readBytes()}
     fun trailer():MediaReader=AssetReader(checkNotNull(app).assets.openFd(checkNotNull(data).trailerFile))
     /** With the demo alone, only its own series can be opened. */
     fun series(token:String?,own:FilmSeries=FilmSeries.bundled):FilmSeries=data?.let{FilmSeries(it.filmSeries+if(token==TOKEN)emptyList() else own.all)} ?: own
