@@ -84,7 +84,7 @@ class LookupActivity:ComponentActivity(){
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
                     theme=experience.getString("theme","system") ?: "system",together=together,
-                    series=SeriesList(this).state(),version=packageManager.getPackageInfo(packageName,0).versionName.orEmpty(),demo=DemoMode.on)
+                    series=SeriesList(this).state(),imdb=ImdbRatings(this).state(),version=packageManager.getPackageInfo(packageName,0).versionName.orEmpty(),demo=DemoMode.on)
             }
             CompanionExperience(snapshot,nl,busy,modernStatus,
                 CompanionActions(
@@ -116,7 +116,9 @@ class LookupActivity:ComponentActivity(){
                     close={finish()},
                     updateSeries={SeriesList(this).enabled=it;refresh()},
                     checkSeries={checkSeries()},
-                    allSources={TrailerSources.registry.forEach{TrailerSources(this).setEnabled(it.id,true)};SeriesList(this).enabled=true;refresh()},
+                    imdb={on->ImdbRatings(this).enabled=on;refresh();if(on)fetchImdb() else message(tr("IMDb-cijfers verwijderd van dit toestel.","IMDb scores removed from this device."))},
+                    fetchImdb={fetchImdb()},
+                    allSources={TrailerSources.registry.forEach{TrailerSources(this).setEnabled(it.id,true)};SeriesList(this).enabled=true;val more=!ImdbRatings(this).enabled;ImdbRatings(this).enabled=true;refresh();if(more)fetchImdb()},
                     language={experience.edit().putString("language",it).apply();modernStatus="";refresh()}
                 ))
         }
@@ -150,6 +152,13 @@ class LookupActivity:ComponentActivity(){
                 SeriesListResult.CURRENT->tr("De lijst is actueel.","The list is up to date.")
                 SeriesListResult.FAILED->tr("Geen nieuwe lijst kunnen ophalen. De huidige lijst blijft werken.","Could not fetch a new list. The current list keeps working.")
             })
+        }
+    }
+    private fun fetchImdb(){
+        work(tr("IMDb-cijfers ophalen…","Fetching IMDb scores…"),{ImdbRatings(applicationContext).refresh()}){ok->
+            refresh()
+            message(if(ok)tr("IMDb-cijfers opgehaald. StreamCore neemt ze vanzelf over.","IMDb scores fetched. StreamCore takes them over by itself.")
+                else tr("IMDb-cijfers nu niet op te halen. Het wordt later vanzelf opnieuw geprobeerd; tot dan gelden de cijfers van TMDB.","Could not fetch IMDb scores now. It is tried again later by itself; until then the scores of TMDB count."))
         }
     }
     private fun testSource(id:String){
@@ -242,7 +251,7 @@ class LookupActivity:ComponentActivity(){
                 })
             }
         }
-        column.addView(label("This product uses the TMDB API but is not endorsed or certified by TMDB."))
+        column.addView(label(TMDB_NOTICE))
         column.addView(label(tr("Bron van gegevens en afbeeldingen: The Movie Database (TMDB). Alleen voor privégebruik.","Data and artwork source: The Movie Database (TMDB). Private acceptance only.")))
         button(tr("Officiële logo's en bronvermelding","Official logos and attribution")){openOfficial("https://www.themoviedb.org/about/logos-attribution")}
         button(tr("API-voorwaarden en aanmelden","API terms and registration")){openOfficial("https://developer.themoviedb.org/docs/getting-started")}

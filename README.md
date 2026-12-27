@@ -96,6 +96,7 @@ With your own token as well, demo titles stay on your device and all others are 
 
 | | |
 | --- | --- |
+| [IMDb ratings](docs/imdb-ratings.md) (development) | The score and votes of IMDb, off by default. In StreamCore you choose whether IMDb or TMDB comes first |
 | [Season schedules](docs/headless-ipc.md) | Seasons, episodes and release dates, so StreamCore shows what is missing and what is coming |
 | [Setup with StreamCore](docs/headless-ipc.md) | One short page during the first start: identity, metadata and trailers |
 | [Careful with the service](docs/headless-ipc.md) | At least 300 ms between requests, at most 240 a minute, slower at once when the service asks |
@@ -118,7 +119,7 @@ You can revoke the pairing or delete the token in the Companion. Metadata that S
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
 | [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.2 (build 23)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
@@ -136,7 +137,7 @@ Made for StreamCore v0.8.1; v0.8.0 works too. Older StreamCore versions miss fea
 
 The Companion holds your API token with AES-256-GCM and the Android Keystore. It sends title, kind, year and language, and the numbers of chosen titles, to the service. Never stream addresses, passwords or viewing history. Artwork comes from the service's own image server over HTTPS. There is no telemetry, and no live token in the automated tests.
 
-With *Film series → Update timelines over the internet* on (the default), the app also fetches one public text file from GitHub, at most once a day. Nothing is sent along; GitHub sees your IP address. External services have their own terms and privacy practices.
+With *Film series → Update timelines over the internet* on (the default), the app also fetches one public text file from GitHub, at most once a day. Nothing is sent along; GitHub sees your IP address. With *Ratings → Scores from IMDb* on (off by default), it fetches one file with all scores from IMDb, at most once a day, or once a week over mobile data. IMDb sees your IP address, never your titles. External services have their own terms and privacy practices.
 
 ## Where the Companion is going — roadmap
 
@@ -158,7 +159,11 @@ Tests use synthetic data and need no token. Everything that knows TMDB lives her
 
 ## Attribution and distribution
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. The owner reviewed provider rights and attribution and authorized public source and APK distribution on 22 December 2026. This is the owner's documented decision, not an independent legal assessment or provider endorsement. Official TMDB branding is not bundled; use the approved logo that you import yourself. The separation from StreamCore is designed with F-Droid AntiFeatures in mind; no F-Droid approval or classification is claimed.
+This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+
+Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb ratings are off until you switch them on, and are for personal, non-commercial use. No IMDb logo or branding is used.
+
+The owner reviewed provider rights and attribution and authorized public source and APK distribution on 22 December 2026. This is the owner's documented decision, not an independent legal assessment or provider endorsement. Official TMDB branding is not bundled; use the approved logo that you import yourself. The separation from StreamCore is designed with F-Droid AntiFeatures in mind; no F-Droid approval or classification is claimed.
 
 TMDB references: [authentication](https://developer.themoviedb.org/docs/authentication-application) · [search and details](https://developer.themoviedb.org/docs/search-and-query-for-details)
 

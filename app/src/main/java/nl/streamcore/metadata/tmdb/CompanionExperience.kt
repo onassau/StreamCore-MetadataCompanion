@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,7 +47,8 @@ internal data class CompanionSnapshot(
     val metadataHost:String?, val metadataPaired:Boolean, val trailerHost:String?, val trailerPaired:Boolean,
     val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
     val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String,
-    val series:SeriesListState, val version:String, val demo:Boolean=false, val together:Boolean=false
+    val series:SeriesListState, val version:String, val demo:Boolean=false, val together:Boolean=false,
+    val imdb:ImdbState=ImdbState()
 ){
     val accountReady get()=token && logo!=null && reviewed
     val metadataConfigured get()=demo || accountReady
@@ -58,7 +60,8 @@ internal data class CompanionActions(
     val importLogo:()->Unit, val removeLogo:()->Unit, val review:(Boolean)->Unit, val openOfficial:(String)->Unit,
     val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
     val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit,
-    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}, val allSources:()->Unit={}, val language:(String)->Unit={}
+    val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}, val allSources:()->Unit={}, val language:(String)->Unit={},
+    val imdb:(Boolean)->Unit={}, val fetchImdb:()->Unit={}
 )
 private val darkColors=darkColorScheme(
     primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
@@ -205,6 +208,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 t("Gebruik je eigen Read Access Token. Deze stap is optioneel voor trailers.","Use your own Read Access Token. This step is optional for trailers."))
             Panel{Credentials(s,t,busy,a)}
             Panel{Attribution(s,t,busy,a)}
+            Panel{ImdbScores(s,t,busy,a)}
         }
         2->{
             Heading(t("Trailerbronnen","Trailer sources"),
@@ -252,7 +256,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     Text(t("Logo & bronvermelding","Logo & attribution"),fontWeight=FontWeight.SemiBold)
     val image=remember(s.logo?.lastModified()){s.logo?.let{BitmapFactory.decodeFile(it.path)?.asImageBitmap()}}
     if(image!=null)Image(image,"TMDB official logo",modifier=Modifier.widthIn(max=140.dp).heightIn(max=76.dp))
-    Text("This product uses the TMDB API but is not endorsed or certified by TMDB.",style=MaterialTheme.typography.bodySmall)
+    Text(TMDB_NOTICE,style=MaterialTheme.typography.bodySmall)
     Action(t("Officieel TMDB-logo","Official TMDB logo"),!busy){a.openOfficial("https://www.themoviedb.org/about/logos-attribution")}
     Action(t("API-documentatie en voorwaarden","API documentation and terms"),!busy){a.openOfficial("https://developer.themoviedb.org/docs/getting-started")}
     Action(if(s.logo==null)t("Goedgekeurd PNG-logo importeren","Import approved PNG logo") else t("Logo vervangen","Replace logo"),!busy,a.importLogo)
@@ -314,6 +318,26 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         OutlinedTextField(port,{port=it.filter(Char::isDigit).take(5)},label={Text(t("Poort","Port"))},singleLine=true,enabled=!busy && !enabled,modifier=Modifier.fillMaxWidth())
     }
 }
+@Composable private fun ImdbScores(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Row(Modifier.fillMaxWidth().toggleable(s.imdb.enabled,enabled=!busy,role=Role.Switch,onValueChange=a.imdb).testTag("imdb-ratings"),verticalAlignment=Alignment.CenterVertically){
+        Column(Modifier.weight(1f).padding(end=12.dp)){
+            Text(t("Cijfers van IMDb","Scores from IMDb"),style=MaterialTheme.typography.titleMedium)
+            Text(t("Vaak meer stemmen dan TMDB. Voor eigen gebruik haalt dit toestel hooguit één keer per dag één bestand met alle cijfers op (ongeveer 8 MB, via mobiele data één keer per week). IMDb ziet je IP-adres, niet welke titels je hebt. Teksten en posters blijven van TMDB. In StreamCore kies je welke bron voorgaat.",
+                "Often more votes than TMDB. For your own use, this device fetches one file with all scores at most once a day (about 8 MB, once a week over mobile data). IMDb sees your IP address, not which titles you have. Texts and posters still come from TMDB. StreamCore is where you choose which source goes first."),style=MaterialTheme.typography.bodySmall)
+        }
+        Switch(s.imdb.enabled,null,enabled=!busy)
+    }
+    if(s.imdb.enabled){
+        Text(when{
+            s.imdb.count>0->java.text.NumberFormat.getIntegerInstance().format(s.imdb.count)+t(" titels met een cijfer · "," titles with a score · ")+DateFormat.getDateTimeInstance().format(Date(s.imdb.fetchedAt))
+            s.imdb.busy->t("Cijfers worden opgehaald…","Fetching scores…")
+            s.imdb.failed->t("Nog niet opgehaald. Tot dan gelden de cijfers van TMDB.","Not fetched yet. Until then the scores of TMDB count.")
+            else->t("Nog geen cijfers op dit toestel.","No scores on this device yet.")
+        },style=MaterialTheme.typography.bodySmall)
+        Action(t("Nu ophalen","Fetch now"),!busy,a.fetchImdb)
+    }
+    Text(ImdbRatings.NOTICE,style=MaterialTheme.typography.bodySmall)
+}
 @Composable private fun SeriesUpdates(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Row(verticalAlignment=Alignment.CenterVertically){
         Column(Modifier.weight(1f)){
@@ -349,7 +373,8 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
             },enabled,busy,"source-"+source.id){a.enableSource(source.id,it)}
         }
         Choice(t("Filmreeksen bijwerken","Update film series"),t("Haalt af en toe een nieuwe lijst met tijdlijnen op bij GitHub","Occasionally fetches a new list of timelines from GitHub"),s.series.enabled,busy,"series-updates",a.updateSeries)
-        if(!s.series.enabled || s.sources.any{!it.second})OutlinedButton(onClick=a.allSources,enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("together-all")){Text(t("Alles aanzetten","Switch everything on"))}
+        Choice(t("Cijfers van IMDb","Scores from IMDb"),t("Meer stemmen per titel. Haalt hooguit één keer per dag een bestand met alle cijfers op. ","More votes per title. Fetches one file with all scores, at most once a day. ")+ImdbRatings.NOTICE,s.imdb.enabled,busy,"imdb-ratings",a.imdb)
+        if(!s.series.enabled || !s.imdb.enabled || s.sources.any{!it.second})OutlinedButton(onClick=a.allSources,enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("together-all")){Text(t("Alles aanzetten","Switch everything on"))}
     }
 }
 @Composable private fun Choice(title:String,detail:String,on:Boolean,busy:Boolean,tag:String,change:(Boolean)->Unit){
@@ -421,6 +446,7 @@ private const val SUPPORT_PAGE="https://github.com/onassau/StreamCore/blob/devel
     Readiness(s,t)
     DemoPanel(s,t,busy,a)
     Section(t("Verbindingen & API-token","Connections & API token")){Credentials(s,t,busy,a)}
+    Section(t("Beoordelingen","Ratings"),Icons.Default.Star,tag="section-ratings"){ImdbScores(s,t,busy,a)}
     Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
     Section(t("Filmreeksen","Film series"),tag="section-series"){SeriesUpdates(s,t,busy,a)}
     Section(t("Voorkeuren","Preferences")){

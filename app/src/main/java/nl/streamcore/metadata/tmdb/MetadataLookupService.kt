@@ -9,6 +9,8 @@ import nl.streamcore.ipc.ExtrasResultCodec
 import nl.streamcore.ipc.ExtrasWire as X
 import nl.streamcore.ipc.ListsCodec
 import nl.streamcore.ipc.ListsWire as L
+import nl.streamcore.ipc.RatingsCodec
+import nl.streamcore.ipc.RatingsWire as R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -44,6 +46,8 @@ class MetadataLookupService:Service(){
     private val listsImages=Executors.newSingleThreadExecutor()
     /** The daily check of the list can wait on a slow network; a film that somebody opens must not wait with it. */
     private val listsIndex=Executors.newSingleThreadExecutor()
+    private val ratingsWorker=Executors.newSingleThreadExecutor()
+    private val imdb by lazy{ImdbRatings(applicationContext)}
     private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
     private val listsClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
     @Volatile private var listsRunning:String?=null
@@ -138,6 +142,7 @@ class MetadataLookupService:Service(){
             if(r.op in setOf(W.EXTRAS_STATUS,X.SEARCH,X.OPEN,X.RELEASE)){receiveExtras(r);return}
             if(!pairing.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
             if(r.op in L.STATUS..L.SERIES_INDEX){receiveLists(r);return}
+            if(r.op==R.STATUS || r.op==R.LOOKUP){receiveRatings(r);return}
             if(r.op==W.CANCEL){
                 if(active?.let{it.uid==r.uid && it.reply.binder==reply.binder && it.id==b.getString("target")}==true){
                     cancelled=true;api.cancel();artwork.cancel();cancelImages()
@@ -254,6 +259,20 @@ class MetadataLookupService:Service(){
                 L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
                 else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
             }
+        }
+    }
+    /** Reads a local table; a download happens beside it and never holds up an answer. */
+    private fun receiveRatings(r:Request){
+        val b=r.data;val source=b.getString("source").orEmpty();val ids=b.getStringArrayList("ids").orEmpty()
+        if(r.op==R.LOOKUP && (!R.sourceId.matches(source) || ids.size !in 1..R.MAX_IDS || ids.any{!R.externalId.matches(it)})){respond(r,Result(W.INVALID));return}
+        startLists(r,ratingsWorker){
+            val token=access() ?: return@startLists Result(W.SETUP_REQUIRED)
+            val only=token==DemoMode.TOKEN;val demo=DemoMode.data
+            if(!only)imdb.refreshSoon()
+            val sources=RatingSources.all(imdb.source(),demo,only)
+            if(r.op==R.STATUS)Result(W.OK,Bundle().apply{putString(R.FEATURES,R.FEATURE);putString("sources",RatingsCodec.sources(sources))})
+            else if(sources.none{it.id==source && !it.own})Result(W.INVALID)
+            else Result(W.OK,Bundle().apply{putString("scores",RatingsCodec.scores(if(source==RatingSources.DEMO)demo?.audience(ids).orEmpty() else imdb.find(ids)))})
         }
     }
     private fun <T> listResult(outcome:ListOutcome<T>,fill:Bundle.(T)->Unit):Result=when(outcome){
@@ -467,7 +486,7 @@ class MetadataLookupService:Service(){
     }
     override fun onDestroy(){
         destroyed=true;releaseAllExtras();extrasWorker.shutdownNow()
-        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow()
+        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow();ratingsWorker.shutdownNow()
         api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null

@@ -1,5 +1,6 @@
 package nl.streamcore.metadata.tmdb
 
+import nl.streamcore.ipc.ExternalScore
 import okhttp3.HttpUrl
 import org.json.JSONArray
 import org.json.JSONObject
@@ -30,6 +31,8 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
 
     private fun titles(o:JSONObject)=(listOf(o.getJSONObject("title").getString("nl"),o.getJSONObject("title").getString("en"),o.getString("originalTitle"))+
         o.getJSONArray("aliases").let{a->(0 until a.length()).map(a::getString)}).map{titleTokens(it).joinToString(" ")}.distinct()
+    /** Invented scores of a second source, so the order of sources has something to show. */
+    fun audience(ids:List<String>)=ids.distinct().mapNotNull{id->(movies[id.toLongOrNull()] ?: series[id.toLongOrNull()])?.optJSONObject("audience")?.let{ExternalScore(id,it.getDouble("rating"),it.getInt("votes"))}}
     /** A title that exists here in full; used to keep demo titles away from other sources. */
     fun knows(title:String)=titleTokens(title).joinToString(" ").let{it.isNotEmpty() && it in names}
 
@@ -149,6 +152,7 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     private fun videos()=JSONObject().put("results",JSONArray().put(JSONObject().put("type","Trailer").put("site","Demo").put("name",trailerTitle).put("iso_639_1","en")))
     private fun details(o:JSONObject,q:Query)=row(o,q).apply{
         put("genres",JSONArray(data.getJSONObject("genres").getJSONArray(if(movie(o))"movie" else "tv").objects().filter{it.getInt("id") in genres(o)}.map{JSONObject().put("id",it.getInt("id")).put("name",it.name(q,"name"))}))
+        if(o.has("audience"))put("external_ids",JSONObject().put(RatingSources.DEMO_NAMESPACE,o.getLong("id").toString()))
         put("videos",videos());put("recommendations",page(related(o),q))
         put("credits",JSONObject().apply{for((key,role) in listOf("cast" to "character","crew" to "job"))put(key,JSONArray(o.getJSONArray(key).objects().map{JSONObject().put("name",people.getValue(it.getLong("person")).getString("name")).put(role,it.getString(role))}))})
         put("production_companies",JSONArray().put(JSONObject().put("name","StreamCore Demo")))

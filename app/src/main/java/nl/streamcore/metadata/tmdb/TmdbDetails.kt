@@ -52,7 +52,7 @@ internal fun mapDetails(selected:Match,j:JSONObject,language:String):EnrichedMat
     // Opaque namespace/value pairs are not rendered by the Core host.
     val identifiers=JSONArray()
     j.optJSONObject("external_ids")?.let{o->
-        listOf("imdb_id","tvdb_id","wikidata_id").forEach{k->
+        listOf("imdb_id","tvdb_id","wikidata_id",RatingSources.DEMO_NAMESPACE).forEach{k->
             o.str(k,128).takeIf{it.isNotBlank()}?.let{identifiers.put(JSONObject().put("namespace",k).put("value",it))}
         }
     }
