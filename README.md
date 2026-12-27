@@ -117,9 +117,9 @@ You can revoke the pairing or delete the token in the Companion. Metadata that S
 <!-- versions -->
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | **v0.8.2 (build 114)** | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | **v0.8.1 (build 22)** | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
 ![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
@@ -128,7 +128,7 @@ A test build is a debug build, not a release. Open the newest successful run and
 
 **Latest signed release: v0.8.1 (build 22), 26 December 2026.** Signing, certificate check, emulator upgrade from v0.8.0 and security scans succeeded. Lists, film series and trailers still need testing on a physical phone. [Release notes](docs/releases/v0.8.1.md) · [All releases](https://github.com/onassau/StreamCore-MetadataCompanion/releases)
 
-Made for StreamCore v0.8.1; v0.8.0 works too. Older StreamCore versions miss features: film series need v0.7.8, season schedules v0.7.1, lists v0.7.0 and trailers v0.6.15.
+Made for StreamCore v0.8.1; v0.8.0 works too. Older StreamCore versions miss features: film series need v0.7.8, season schedules v0.7.1, lists v0.7.0 and trailers v0.6.15. [Compatibility per build](https://github.com/onassau/StreamCore/blob/develop/docs/compatibility.md)
 
 > The panels show the real apps on a test system, with demo data; the drawn pictures are illustrations.
 
