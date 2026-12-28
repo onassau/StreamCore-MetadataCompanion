@@ -48,8 +48,9 @@ internal data class CompanionSnapshot(
     val sources:List<Pair<TrailerSources.Source,Boolean>>, val route:Triple<Boolean,String,Int>, val caller:String?, val pin:String?,
     val extrasOnly:Boolean, val lastCheck:Long, val traffic:ApiTrafficSnapshot, val theme:String,
     val series:SeriesListState, val version:String, val demo:Boolean=false, val together:Boolean=false,
-    val imdb:ImdbState=ImdbState()
+    val imdb:ImdbState=ImdbState(), val subtitles:List<SubtitleSourceState> =emptyList()
 ){
+    val subtitlesReady get()=metadataPaired && subtitles.any{it.enabled && it.key}
     val accountReady get()=token && logo!=null && reviewed
     val metadataConfigured get()=demo || accountReady
     val trailersReady get()=trailerPaired && (demo || sources.any{it.second})
@@ -61,7 +62,8 @@ internal data class CompanionActions(
     val enableSource:(String,Boolean)->Unit, val testSource:(String)->Unit, val route:(Boolean,String,Int)->Unit, val authorize:(Boolean)->Unit, val revoke:(Boolean)->Unit,
     val launchCore:()->Unit, val theme:(String)->Unit, val refresh:()->Unit, val close:()->Unit,
     val updateSeries:(Boolean)->Unit, val checkSeries:()->Unit, val demo:(Boolean)->Unit={}, val allSources:()->Unit={}, val language:(String)->Unit={},
-    val imdb:(Boolean)->Unit={}, val fetchImdb:()->Unit={}
+    val imdb:(Boolean)->Unit={}, val fetchImdb:()->Unit={},
+    val subtitle:(String,Boolean)->Unit={_,_->}, val subtitleAccount:(String)->Unit={}, val forgetSubtitle:(String)->Unit={}, val testSubtitle:(String)->Unit={}
 )
 private val darkColors=darkColorScheme(
     primary=Color(0xFFA6D8B5), onPrimary=Color(0xFF173B25), secondaryContainer=Color(0xFF304E39),
@@ -184,6 +186,13 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                 s.trailerPaired->t("Gekoppeld · kies een trailerbron","Paired · choose a trailer source")
                 else->t("Optioneel · koppel vanuit StreamCore","Optional · pair from StreamCore")
             },s.trailersReady)
+        HorizontalDivider()
+        Line(t("Extra ondertitels","Extra subtitles"),when{
+            s.subtitlesReady->s.subtitles.filter{it.enabled && it.key}.joinToString(" · "){it.label}
+            s.subtitles.any{it.enabled && it.key}->t("Bron staat aan · koppel metadata met StreamCore","Source is on · pair metadata with StreamCore")
+            s.subtitles.any{it.enabled}->t("Vul nog een sleutel in","A key still has to be filled in")
+            else->t("Optioneel · kies een ondertitelbron","Optional · choose a subtitle source")
+        },s.subtitlesReady)
     }
 }
 @Composable private fun Wizard(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
@@ -211,9 +220,11 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
             Panel{ImdbScores(s,t,busy,a)}
         }
         2->{
-            Heading(t("Trailerbronnen","Trailer sources"),
-                t("Kies optionele bronnen. Metadata en trailers hebben afzonderlijke toestemming.","Choose optional sources. Metadata and trailers have separate permissions."))
+            Heading(t("Trailers en ondertitels","Trailers and subtitles"),
+                t("Kies optionele bronnen. Trailers hebben een eigen toestemming; ondertitels horen bij metadata.","Choose optional sources. Trailers have a permission of their own; subtitles belong to metadata."))
             Sources(s,t,busy,a)
+            Text(t("Extra ondertitels","Extra subtitles"),style=MaterialTheme.typography.titleMedium)
+            Subtitles(s,t,busy,a)
         }
         3->{
             Heading(t("Koppelen met StreamCore","Pair with StreamCore"),
@@ -338,6 +349,37 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
     }
     Text(ImdbRatings.NOTICE,style=MaterialTheme.typography.bodySmall)
 }
+private fun subtitleDetail(id:String,t:Copy)=when(id){
+    "opensubtitles"->t("Films en series in bijna elke taal. Gratis account en eigen sleutel nodig. Volgens de dienst 5 ondertitels per dag met alleen een sleutel, en meer als je ook inlogt.","Films and series in almost every language. Needs a free account and your own key. According to the service 5 subtitles a day with only a key, and more when you also sign in.")
+    "subdl"->t("Films en series, ook hele seizoenen. Gratis account en eigen sleutel nodig. Volgens de dienst tot 300 ondertitels per dag.","Films and series, including whole seasons. Needs a free account and your own key. According to the service up to 300 subtitles a day.")
+    else->t("Alleen series, zonder account. Geeft de ondertitels van Addic7ed door.","Series only, without an account. Passes on the subtitles of Addic7ed.")
+}
+private fun subtitleAccountPage(id:String)=if(id=="opensubtitles")"https://www.opensubtitles.com/consumers" else "https://subdl.com/panel/api"
+@Composable private fun Subtitles(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
+    Text(t("Zoekt ondertitels bij de film of aflevering die je opent, in de talen die je in StreamCore kiest. Een bron ziet dan je IP-adres en om welke titel het gaat, niet je IPTV-account of de naam van je stream. Volgorde, talen en automatisch ophalen stel je in StreamCore in.",
+        "Finds subtitles for the film or episode that you open, in the languages you choose in StreamCore. A source then sees your IP address and which title it is, not your IPTV account or the name of your stream. Order, languages and automatic fetching are set in StreamCore."),style=MaterialTheme.typography.bodySmall)
+    s.subtitles.forEach{source->Panel{
+        Row(Modifier.fillMaxWidth().toggleable(source.enabled,enabled=!busy,role=Role.Switch,onValueChange={a.subtitle(source.id,it)}).testTag("subtitles-"+source.id),verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f).padding(end=12.dp)){
+                Text(source.label,style=MaterialTheme.typography.titleMedium)
+                Text(subtitleDetail(source.id,t),style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(source.enabled,null,enabled=!busy)
+        }
+        if(source.enabled && source.id!="gestdown"){
+            Text(when{
+                !source.key->t("Nog geen sleutel ingevuld.","No key filled in yet.")
+                source.login->t("Sleutel en login versleuteld op dit toestel.","Key and login encrypted on this device.")
+                source.id=="opensubtitles"->t("Sleutel versleuteld op dit toestel, zonder login.","Key encrypted on this device, without a login.")
+                else->t("Sleutel versleuteld op dit toestel.","Key encrypted on this device.")
+            }+(source.quota?.let{q->" "+t("Vandaag nog ","Left today: ")+q.remaining+(q.allowed?.let{t(" van "," of ")+it}.orEmpty())+t(" te gaan.",".")}.orEmpty()),style=MaterialTheme.typography.bodyMedium)
+            if(!source.key)Action(t("Gratis sleutel aanmaken","Create a free key"),!busy){a.openOfficial(subtitleAccountPage(source.id))}
+            Action(if(source.key)t("Sleutel wijzigen","Change key") else t("Sleutel invullen","Fill in key"),!busy){a.subtitleAccount(source.id)}
+        }
+        if(source.enabled && source.key)Action(t("Bron testen","Test source"),!busy){a.testSubtitle(source.id)}
+        if(source.key && source.id!="gestdown")ConfirmAction(t("Sleutel verwijderen","Remove key"),t("Deze bron werkt pas weer als je opnieuw een sleutel invult.","This source works again only after you fill in a key."),!busy){a.forgetSubtitle(source.id)}
+    }}
+}
 @Composable private fun SeriesUpdates(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Row(verticalAlignment=Alignment.CenterVertically){
         Column(Modifier.weight(1f)){
@@ -354,7 +396,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
 /** During the first start of StreamCore: both permissions and every choice on one page. */
 @Composable private fun Together(s:CompanionSnapshot,t:Copy,busy:Boolean,a:CompanionActions){
     Heading(t("Koppelen met StreamCore","Pair with StreamCore"),
-        t("Je geeft deze app toegang tot metadata, afbeeldingen en trailers. Intrekken kan altijd in deze add-on.","You give this app access to metadata, artwork and trailers. You can always revoke it in this add-on."))
+        t("Je geeft deze app toegang tot metadata, afbeeldingen, ondertitels en trailers. Intrekken kan altijd in deze add-on.","You give this app access to metadata, artwork, subtitles and trailers. You can always revoke it in this add-on."))
     Panel{
         Text(s.caller.orEmpty(),style=MaterialTheme.typography.titleMedium)
         Text("SHA-256 "+(s.pin?:t("Niet beschikbaar","Not available")),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -374,7 +416,14 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
         }
         Choice(t("Filmreeksen bijwerken","Update film series"),t("Haalt af en toe een nieuwe lijst met tijdlijnen op bij GitHub","Occasionally fetches a new list of timelines from GitHub"),s.series.enabled,busy,"series-updates",a.updateSeries)
         Choice(t("Cijfers van IMDb","Scores from IMDb"),t("Meer stemmen per titel. Haalt hooguit één keer per dag een bestand met alle cijfers op. ","More votes per title. Fetches one file with all scores, at most once a day. ")+ImdbRatings.NOTICE,s.imdb.enabled,busy,"imdb-ratings",a.imdb)
-        if(!s.series.enabled || !s.imdb.enabled || s.sources.any{!it.second})OutlinedButton(onClick=a.allSources,enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("together-all")){Text(t("Alles aanzetten","Switch everything on"))}
+        s.subtitles.forEach{source->
+            Choice(t("Ondertitels van ","Subtitles from ")+source.label,subtitleDetail(source.id,t),source.enabled,busy,"subtitles-"+source.id){a.subtitle(source.id,it)}
+            if(source.enabled && !source.key)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                TextButton(onClick={a.openOfficial(subtitleAccountPage(source.id))},enabled=!busy){Text(t("Sleutel aanmaken","Create key"))}
+                TextButton(onClick={a.subtitleAccount(source.id)},enabled=!busy){Text(t("Sleutel invullen","Fill in key"))}
+            }
+        }
+        if(!s.series.enabled || !s.imdb.enabled || s.subtitles.any{it.id=="gestdown" && !it.enabled} || s.sources.any{!it.second})OutlinedButton(onClick=a.allSources,enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("together-all")){Text(t("Alles aanzetten","Switch everything on"))}
     }
 }
 @Composable private fun Choice(title:String,detail:String,on:Boolean,busy:Boolean,tag:String,change:(Boolean)->Unit){
@@ -448,6 +497,7 @@ private const val SUPPORT_PAGE="https://github.com/onassau/StreamCore/blob/devel
     Section(t("Verbindingen & API-token","Connections & API token")){Credentials(s,t,busy,a)}
     Section(t("Beoordelingen","Ratings"),Icons.Default.Star,tag="section-ratings"){ImdbScores(s,t,busy,a)}
     Section(t("Trailerbronnen","Trailer sources"),Icons.Default.PlayArrow){Sources(s,t,busy,a)}
+    Section(t("Ondertitelbronnen","Subtitle sources"),Icons.Default.Info,tag="section-subtitles"){Subtitles(s,t,busy,a)}
     Section(t("Filmreeksen","Film series"),tag="section-series"){SeriesUpdates(s,t,busy,a)}
     Section(t("Voorkeuren","Preferences")){
         Text(t("Taal van de app","App language"),fontWeight=FontWeight.SemiBold)

@@ -98,6 +98,7 @@ With your own token as well, demo titles stay on your device and all others are 
 | --- | --- |
 | [IMDb ratings](docs/imdb-ratings.md) (development) | The score and votes of IMDb, off by default. In StreamCore you choose whether IMDb or TMDB comes first |
 | [Cast and crew with photos](https://github.com/onassau/StreamCore/blob/develop/docs/cast-and-crew.md) (development) | A photo with everybody in the credits, and all films and series of the person you tap, with StreamCore v0.8.5 |
+| [Extra subtitles](docs/subtitles.md) (development) | Subtitles in your language when the stream has none, from OpenSubtitles.com, SubDL or Gestdown. Every source is off until you switch it on; with StreamCore v0.8.17 |
 | [Season schedules](docs/headless-ipc.md) | Seasons, episodes and release dates, so StreamCore shows what is missing and what is coming |
 | [Setup with StreamCore](docs/headless-ipc.md) | One short page during the first start: identity, metadata and trailers |
 | [Careful with the service](docs/headless-ipc.md) | At least 300 ms between requests, at most 240 a minute, slower at once when the service asks |
@@ -120,7 +121,7 @@ You can revoke the pairing or delete the token in the Companion. Metadata that S
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
 | [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.3 (build 24)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.4 (build 25)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
@@ -138,7 +139,7 @@ Made for StreamCore v0.8.1; v0.8.0 works too. Older StreamCore versions miss fea
 
 The Companion holds your API token with AES-256-GCM and the Android Keystore. It sends title, kind, year and language, and the numbers of chosen titles, to the service. Never stream addresses, passwords or viewing history. Artwork comes from the service's own image server over HTTPS. There is no telemetry, and no live token in the automated tests.
 
-With *Film series → Update timelines over the internet* on (the default), the app also fetches one public text file from GitHub, at most once a day. Nothing is sent along; GitHub sees your IP address. With *Ratings → Scores from IMDb* on (off by default), it fetches one file with all scores from IMDb, at most once a day, or once a week over mobile data. IMDb sees your IP address, never your titles. External services have their own terms and privacy practices.
+With *Film series → Update timelines over the internet* on (the default), the app also fetches one public text file from GitHub, at most once a day. Nothing is sent along; GitHub sees your IP address. With *Ratings → Scores from IMDb* on (off by default), it fetches one file with all scores from IMDb, at most once a day, or once a week over mobile data. IMDb sees your IP address, never your titles. With a source under *Subtitle sources* on (all off by default), that source gets the title and the languages when subtitles are looked for; [what it learns](docs/subtitles.md#what-a-source-learns). External services have their own terms and privacy practices.
 
 ## Where the Companion is going — roadmap
 
@@ -156,7 +157,7 @@ gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
 Tests use synthetic data and need no token. Everything that knows TMDB lives here, outside StreamCore. Integration tests are pinned to StreamCore source `437dc448115cde03ea6d38c2406fb4135ad8acc6`.
 
-[Headless IPC](docs/headless-ipc.md) · [Matching](docs/intelligent-matching.md) · [Lists](docs/lists.md) · [Film series](docs/film-series.md) · [Release policy](docs/migration.md) · [Screens and pictures](tools/render/README.md) · [Maintainer guide](AGENTS.md)
+[Headless IPC](docs/headless-ipc.md) · [Matching](docs/intelligent-matching.md) · [Lists](docs/lists.md) · [Film series](docs/film-series.md) · [Subtitles](docs/subtitles.md) · [Release policy](docs/migration.md) · [Screens and pictures](tools/render/README.md) · [Maintainer guide](AGENTS.md)
 
 ## Attribution and distribution
 

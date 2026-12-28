@@ -51,6 +51,13 @@ Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. Th
 | 22 | STATUS of ratings (`ratings.v1`, v0.8.2) | none | `features` with `ratings.v1`; `sources` that are on, best first: id, label, notice, namespace of the identifier it knows, and a mark that changes with the scores |
 | 23 | LOOKUP of ratings (`ratings.v1`, v0.8.2) | source, up to 200 identifiers | `scores`: identifier, rating and votes; an identifier without a score is left out |
 | 24 | WORK of a person (`people.v1`, v0.8.3) | namespace, person reference, language | `work`: at most 300 films and series, best known first, each once with all roles; how many released ones are left out; attribution |
+| 25 | STATUS of subtitles (`subtitles.v1`, v0.8.4) | none | `features` with `subtitles.v1`; `sources` that are on: id, label, notice, ready, and what is left for today when known |
+| 26 | SEARCH for subtitles (`subtitles.v1`, v0.8.4) | `query`: up to 4 names, film or episode, year, season, episode, up to 4 languages, namespace and identifier | `result`: at most 80 offers with an opaque reference, language, release and marks, and the outcome per source |
+| 27 | FETCH subtitles (`subtitles.v1`, v0.8.4) | reference | `text`: SRT or WebVTT as gzip, at most 512 KB packed and 2 MB of text |
+
+### Subtitles (`subtitles.v1`, v0.8.4)
+
+Needs only the pairing for metadata, no TMDB token. The outcome per source is `ok`, `none`, `failed`, `limit` or `account`, so a failure is never told as "nothing found". A reference is unknown to StreamCore and valid as long as the service runs. FETCH answers with the usual rate limit status when a source is used up, and never with an address. Subtitles have a queue of their own. [The sources](subtitles.md)
 
 ### People (`people.v1`, v0.8.3)
 
