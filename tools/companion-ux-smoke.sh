@@ -24,6 +24,6 @@ for path in files:
 PY
 adb shell rm -rf /sdcard/Download/streamcore-ux
 # Gradle may uninstall the test app. Reset only if it is still installed.
-if adb shell pm path nl.streamcore.metadata.tmdb | grep -q '^package:'; then
-  adb shell pm clear nl.streamcore.metadata.tmdb | grep -q Success
+if adb shell pm path nl.streamcore.metadata.tmdb.uat | grep -q '^package:'; then
+  adb shell pm clear nl.streamcore.metadata.tmdb.uat | grep -q Success
 fi

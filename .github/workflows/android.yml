@@ -52,7 +52,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify "$apk"
           badging=$("$tools/aapt" dump badging "$apk")
-          grep -q "^package: name='nl.streamcore.metadata.tmdb' " <<< "$badging"
+          grep -q "^package: name='nl.streamcore.metadata.tmdb.uat' " <<< "$badging"
           version=$(printf '%s\n' "$badging" | python3 tools/apk-version.py)
           build_label=$(printf '%s\n' "$badging" | python3 tools/apk-version.py --build-label)
           mkdir -p dist

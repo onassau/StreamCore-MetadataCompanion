@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Debug only: synthetic loopback server for instrumentation. All other cleartext stays blocked. -->
-    <application android:networkSecurityConfig="@xml/debug_network" />
+    <application android:label="StreamCore - Metadata Companion Test" android:networkSecurityConfig="@xml/debug_network" tools:replace="android:label" />
 </manifest>
