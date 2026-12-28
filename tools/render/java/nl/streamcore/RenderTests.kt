@@ -298,3 +298,30 @@ class CastRenderTest:RenderBase(){
         shot("cast-completed");assertTrue("An older title is completed",counts()>=2)
     }
 }
+/** Extra subtitles of the demo: found through the real connection, chosen by hand, fetched by themselves, and their settings. */
+class SubtitlesRenderTest:RenderBase(){
+    private fun titles(kind:String)=work{val e=CatalogEngine(app);e.dao.activeIds(DemoProvider.SOURCE,kind).map{e.crypto.media(e.dao.playableRow(DemoProvider.SOURCE,kind,it)!!)}}
+    private fun kept(m:Media)=(work{ExtraSubtitles.kept(app,ProfileContext.LOCAL,m)} as? KeptSubtitle.Text)?.subtitle
+    private fun offers()=ui.onAllNodesWithTag("subtitle-offer").fetchSemanticsNodes().size
+    @Test fun subtitles()=film{
+        // By itself: only without the wished language, also for an episode, and the result is kept.
+        val wish=if(dutch)"nl" else "en";val films=titles("MOVIE").filter{local("Asfaltkoning") in it.title || "Asfaltkoning" in it.title};val film=films.first()
+        assertNull("Already spoken in this language",work{ExtraSubtitles.automatic(app,ProfileContext.LOCAL,film,wish)})
+        val found=work{ExtraSubtitles.automatic(app,ProfileContext.LOCAL,film,"ja")}!!;assertEquals(wish,found.language);assertFalse(found.machine || found.hearing);assertEquals(found,kept(film))
+        val series=titles("SERIES").first{"Silent Orbit" in it.title}
+        val episode=Media("e1",DemoProvider.SOURCE,"S01E02",MediaKind.EPISODE,"https://example.invalid/e1",seriesId=series.id,season=1,episode=2)
+        assertTrue("S01E02" in work{ExtraSubtitles.automatic(app,ProfileContext.LOCAL,episode,"ja")}!!.release)
+        // By hand, from the menu of the film.
+        tap("Films");settle(4000);open("Asfaltkoning");tap("Afspeelopties",0);settle(500);shot("subtitles-menu");tap("Extra ondertitels");settle(3000)
+        shot("subtitles");tree("subtitles");assertEquals("Without machine translations",2,offers())
+        ui.onNodeWithTag("subtitle-language-"+(if(dutch)"en" else "nl")).performClick();settle(2500);tap("Ook machinevertaling");settle(1000);assertTrue(offers()>=4);shot("subtitles-filters")
+        tap("Meer talen");settle(1000);shot("subtitles-languages");tap("Minder talen");tap("BluRay");settle(3000)
+        val chosen=films.mapNotNull(::kept).single{it.chosen};assertTrue(chosen.hearing);assertEquals("The finder closed",0,offers())
+        // The lines over a picture, as the player draws them.
+        back()
+        val view=arrayOfNulls<android.view.View>(1)
+        show.onActivity{a->view[0]=androidx.compose.ui.platform.ComposeView(a).also{v->v.setBackgroundColor(android.graphics.Color.rgb(38,66,52));v.setContent{StreamTheme{SubtitleOverlay(chosen,1f,{6000L},androidx.compose.ui.Modifier)}};a.addContentView(v,android.view.ViewGroup.LayoutParams(-1,500))}}
+        settle(2000);shot("subtitles-overlay");show.onActivity{(view[0]!!.parent as android.view.ViewGroup).removeView(view[0])}
+        tap("Instellingen");settle(2000);tap("Voorkeuren");tap("Extra ondertitels");settle(3000);shot("subtitles-settings");tree("subtitles-settings");scroll();shot("subtitles-settings2")
+    }
+}

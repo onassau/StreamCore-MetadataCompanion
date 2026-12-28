@@ -72,7 +72,7 @@ class CompanionExperienceTest {
             check(compose.onAllNodesWithText("TMDB",substring=true).fetchSemanticsNodes().isNotEmpty())
             compose.onNodeWithTag("onboarding-next").performClick()
             compose.onNodeWithText("Digital Digest").assertExists()
-            capture("03-trailers","Trailer sources","Trailerbronnen")
+            capture("03-trailers","Trailers and subtitles","Trailers en ondertitels")
             // Opening another app is off until the user chooses it here, and the choice survives.
             compose.onNodeWithTag("source-youtube").performScrollTo().assertIsOff().performClick().assertIsOn()
             check(TrailerSources(context).descriptors(false).isEmpty() && TrailerSources(context).descriptors(true).single().id=="youtube")
