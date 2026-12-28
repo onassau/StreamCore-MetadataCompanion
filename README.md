@@ -126,7 +126,7 @@ You can revoke the pairing or delete the token in the Companion. Metadata that S
 
 ![Tested, then signed after approval by the owner, then an update for your installed app.](docs/diagrams/tour/versions.svg)
 
-A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. From v0.8.3 it installs as a separate app, **Metadata Companion Test**, next to the release, and starts empty: add your own token and logo there and choose it in StreamCore under Add-ons. Every test build has its own temporary signature, so Android will not install it over another test build; remove the older one first. Removing the installed app also deletes its local data.
+A test build is a debug build, not a release. Open the newest successful run and download the APK under **Artifacts**; this needs a GitHub login. From v0.8.3 it installs as a separate app, **Metadata Companion Test**, next to the release, and starts empty: add your own token and logo there and choose it in StreamCore under Add-ons. All test builds have [the same test signature](docs/continuous-security.md#test-builds), so a newer one installs over an older one and keeps your data. An older test build with a temporary signature has to be removed once. Removing the installed app also deletes its local data.
 
 **Latest signed release: v0.8.1 (build 22), 26 December 2026.** Signing, certificate check, emulator upgrade from v0.8.0 and security scans succeeded. Lists, film series and trailers still need testing on a physical phone. [Release notes](docs/releases/v0.8.1.md) · [All releases](https://github.com/onassau/StreamCore-MetadataCompanion/releases)
 
