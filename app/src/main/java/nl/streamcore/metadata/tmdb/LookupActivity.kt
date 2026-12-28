@@ -193,8 +193,9 @@ class LookupActivity:ComponentActivity(){
         if(ok){setResult(RESULT_OK);finish()}else message(tr("Identiteit kon niet worden bevestigd.","Host identity could not be verified."))
     }
     private fun openCore(){
-        val launch=packageManager.getLaunchIntentForPackage("nl.streamcore")
-            ?:packageManager.getLaunchIntentForPackage("nl.streamcore.uat")
+        // A test build belongs to StreamCore Test first, the release to StreamCore.
+        val hosts=listOf("nl.streamcore","nl.streamcore.uat").let{if(packageName.endsWith(".uat"))it.reversed() else it}
+        val launch=hosts.firstNotNullOfOrNull{packageManager.getLaunchIntentForPackage(it)}
         if(launch==null){message(tr("StreamCore is niet geïnstalleerd.","StreamCore is not installed."));return}
         runCatching{startActivity(launch)}.onFailure{message(tr("StreamCore kon niet worden geopend.","Could not open StreamCore."))}
     }
