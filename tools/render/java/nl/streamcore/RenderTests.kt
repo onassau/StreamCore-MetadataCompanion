@@ -298,6 +298,28 @@ class CastRenderTest:RenderBase(){
         shot("cast-completed");assertTrue("An older title is completed",counts()>=2)
     }
 }
+/** A film in two collections, one of which is only found through the film; then its contents are changed by hand. */
+class CollectionsRenderTest:RenderBase(){
+    private fun place(text:String)=ui.onAllNodes(hasText(AppLanguage.text(text),substring=true)).fetchSemanticsNodes().size
+    /** The rows of the editor stand in a column that scrolls by itself, so the ordinary tap finds them everywhere. */
+    private fun tag(name:String){ui.onNodeWithTag(name).performClick();settle(2500)}
+    @Test fun collections()=film{
+        tap("Films");settle(8000);tag("billboard-title");settle(3000);shot("collections-title");assertTrue("The title opens the details",place("Beschikbare streams")>0);back()
+        open("De Wachter van Kaap Noord");for(i in 1..8)if(place("Meer collecties")==0){scroll(.3f);settle(1500)} else break
+        shot("collections-closed");tree("collections-closed");assertEquals("One of eight",1,place("Deel "))
+        // The heading exists before it is in view, and a tap below the picture lands somewhere else.
+        val more=hasText(AppLanguage.text("Meer collecties"),substring=true) and hasClickAction()
+        for(i in 1..8){val at=ui.onNode(more).fetchSemanticsNode();if(at.boundsInRoot.height<40f || at.boundsInRoot.bottom>1500f)scroll(.3f) else break}
+        shot("collections-more");tap("Meer collecties");settle(3000);scroll(.45f);shot("collections-open");tree("collections-open")
+        assertEquals("Both collections",2,place("Deel "))
+        val menus=ui.onAllNodes(hasTestTag("series-menu"));menus[menus.fetchSemanticsNodes().size-1].performClick();settle(1000);shot("collections-menu");tag("series-edit");shot("collections-editor");tree("collections-editor")
+        tag("series-add");shot("collections-related");ui.onNodeWithTag("add-film-query").performTextReplacement("Koraal");settle(5000);shot("collections-search");tree("collections-search")
+        tag("add:Koraal");shot("collections-added");repeat(2){back()}
+        val out=ui.onAllNodes(hasContentDescription(AppLanguage.text("{0} weglaten").replace("{0}","").trim(),substring=true) and hasClickAction());assertEquals("Three and the new one",4,out.fetchSemanticsNodes().size)
+        out[1].performClick();settle(2500);shot("collections-changed");tree("collections-changed");assertTrue(place("Weggelaten uit deze reeks")>0)
+        back();settle(2000);shot("collections-after")
+    }
+}
 /** Extra subtitles of the demo: found through the real connection, chosen by hand, fetched by themselves, and their settings. */
 class SubtitlesRenderTest:RenderBase(){
     private fun titles(kind:String)=work{val e=CatalogEngine(app);e.dao.activeIds(DemoProvider.SOURCE,kind).map{e.crypto.media(e.dao.playableRow(DemoProvider.SOURCE,kind,it)!!)}}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "namespace": "DEMO",
   "notice": {"nl": "Fictieve demogegevens uit de Metadata Companion. Niet afkomstig van TMDB.", "en": "Fictional demo data from the Metadata Companion. Not sourced from TMDB."},
   "trailer": {"file": "video/bbb-trailer.mp4", "title": "Big Buck Bunny – trailer", "seconds": 33},
@@ -239,6 +239,20 @@
         {"movie": 9900001055, "label": "2 · Zomer"},
         {"movie": 9900001057, "label": "3 · Herfst"},
         {"movie": 9900001054, "label": "4 · Winter"}
+      ]
+    },
+    {
+      "id": 9900003007,
+      "key": "demo-first-keepers",
+      "own": true,
+      "title": {"nl": "De Eerste Wachters", "en": "The First Keepers"},
+      "overview": {"nl": "De drie films over de eerste bewoners van de vuurtoren.", "en": "The three films about the first people in the lighthouse."},
+      "note": "",
+      "poster": "het-zwijgende-baken",
+      "story": [
+        {"movie": 9900001028},
+        {"movie": 9900001027},
+        {"movie": 9900001029}
       ]
     }
   ],

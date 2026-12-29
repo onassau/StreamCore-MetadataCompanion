@@ -57,7 +57,7 @@ class DemoMetadataTest{
         assertEquals(listOf(RatingSources.DEMO,"own"),RatingSources.all(null,demo,true).map{it.id});assertTrue(RatingSources.all(null,demo,true).all{it.valid()})
     }
     @Test fun everyCollectionHasAStoryOrder(){
-        val index=lists.seriesIndex().value();assertEquals(rows("collections").size,index.size)
+        val index=lists.seriesIndex().value();assertEquals(rows("collections").count{!it.optBoolean("own")},index.size)
         for(ref in index){
             val s=lists.series(ref.id,nl,token).value()!!
             assertTrue(s.title,s.complete && s.items.all{it.namespace=="DEMO" && it.valid()});assertEquals(s.items.map{it.externalId}.toSet(),s.timeline.map{it.externalId}.toSet())
@@ -65,6 +65,10 @@ class DemoMetadataTest{
             assertEquals(s,lists.seriesOf(s.items.first().externalId,nl,token).value());assertFalse(s.attribution.contains("endorsed"))
             assertNotNull(ListsCodec.series(s))
         }
+        // A film of a series can have a smaller collection of its own; a film without one says so.
+        val small=rows("collections").single{it.optBoolean("own")};val first=small.getJSONArray("story").getJSONObject(0).getLong("movie").toString()
+        assertEquals("c."+small.getLong("id"),lists.ownCollectionOf(first,nl,token).value()!!.id);assertNotEquals("c."+small.getLong("id"),lists.seriesOf(first,nl,token).value()!!.id)
+        assertNull(lists.ownCollectionOf("9900001050",nl,token).value())
         // The seasons were made in another order than they take place.
         val time=index.first{it.title=="Time Examples"}.let{lists.series(it.id,nl,token).value()!!}
         assertNotEquals(time.items.map{it.externalId},time.timeline.map{it.externalId})

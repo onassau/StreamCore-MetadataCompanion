@@ -19,6 +19,7 @@ With your own API token as well, demo titles come from here and all other titles
 - Demo identifiers have ten digits and start with `99`. That range keeps them apart from TMDB. They never change meaning.
 - Texts are `{nl, en}`. `aliases` are other titles under which a film is found.
 - `collections[].story` is the order in which the story takes place; the release order follows from `released`. An optional `label` names the moment.
+- A collection with `own` is not among the well-known series. It is found through its films, so *De Wachter van Kaap Noord* shows two collections.
 - A season has `firstAired` with `everyDays`, or `weekly`, which places it around the current week. The demo provider uses the same rule.
 - An announced film has no rating, votes or runtime.
 - `audience` is an optional second score with votes, from the invented source *Demo Publiek*. It shows the order of rating sources in StreamCore. A title without it keeps its own rating.

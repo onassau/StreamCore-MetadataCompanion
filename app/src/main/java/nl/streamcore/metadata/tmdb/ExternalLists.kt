@@ -241,8 +241,20 @@ internal class ExternalLists(private val api:TmdbClient,private val names:ListNa
     fun seriesOf(movie:String,language:String,token:String):ListOutcome<ExternalSeries?> =guard{
         val id=number(movie)
         known.ofFilm(id)?.let{return@guard featured(it,language,token)}
+        return@guard ownCollection(id,language,token)
+    }
+    /**
+     * The collection that TMDB itself names, for a film that may also be in a known series. Null when it holds every film
+     * that is known of that series: then it is the same series once more.
+     */
+    fun ownCollectionOf(movie:String,language:String,token:String):ListOutcome<ExternalSeries?> =guard{
+        val id=number(movie);val own=ownCollection(id,language,token)
+        val held=own?.items?.mapTo(HashSet()){it.externalId}.orEmpty()
+        own?.takeUnless{known.ofFilm(id)?.films?.all{it.id in held}==true}
+    }
+    private fun ownCollection(id:String,language:String,token:String):ExternalSeries?{
         val stored=names.read("member:$id") ?: (belongs(call(3,"movie/$id",mapOf("language" to language),token)) ?: "0").also{names.save("member:$id",it)}
-        if(stored=="0")null else collection(stored,language,token)
+        return if(stored=="0")null else collection(stored,language,token)
     }
     fun series(id:String,language:String,token:String):ListOutcome<ExternalSeries?> =guard{
         when{

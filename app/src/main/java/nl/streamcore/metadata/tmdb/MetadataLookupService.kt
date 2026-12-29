@@ -267,9 +267,9 @@ class MetadataLookupService:Service(){
                     // The demo works without a network and asks nothing outside this device.
                     if(token!=DemoMode.TOKEN)seriesList.refresh()
                     val now=lists(token)
-                    listResult(now.seriesIndex()){putString("index",ListsCodec.seriesIndex(it));putString("revisions",ListsCodec.revisions(now.seriesRevisions()))}
+                    listResult(now.seriesIndex()){putString("index",ListsCodec.seriesIndex(it));putString("revisions",ListsCodec.revisions(now.seriesRevisions()));putBoolean(L.OWN,true)}
                 }
-                L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
+                L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else if(b.getBoolean(L.OWN))lists.ownCollectionOf(external,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
                 else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
             }
         }
