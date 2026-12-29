@@ -320,6 +320,22 @@ class CollectionsRenderTest:RenderBase(){
         back();settle(2000);shot("collections-after")
     }
 }
+/** Changes to a film series that another device made: asked once, shared after a tap, and switched on and off in the menu and the settings. */
+class SeriesShareRenderTest:RenderBase(){
+    @Test fun share()=film{
+        tap("Films");settle(8000);tap("De Vuurtorenkronieken");settle(3000)
+        work{
+            val library=SeriesSync.library(app);val s=library.read().first{"Vuurtoren" in it.title};val (_,id)=library.origin(library.dao.series(s.key)!!)!!
+            val out=SharedFilm.of(library.items(listOf(s.films[1].ref)).single().second)
+            SeriesShare.receive(app,SeriesShareWire.EDIT,SharedSeries(id,System.currentTimeMillis(),"0123456789abcdef","Tablet",removed=listOf(out)).encode())
+        }
+        settle(3000);shot("share-offer");tree("share-offer");ui.onNodeWithTag("series-shared-accept").performClick();settle(4000);shot("share-accepted")
+        assertTrue(SeriesShare.sharing(app,ProfileContext.LOCAL));assertEquals(0,ui.onAllNodes(hasTestTag("series-shared")).fetchSemanticsNodes().size)
+        ui.onNodeWithTag("series-menu").performClick();settle(1000);shot("share-menu");ui.onNodeWithTag("series-edit").performClick();settle(2000);shot("share-editor");back();back()
+        tap("Instellingen");settle(2000);tap("Voorkeuren");settle(1000);tap("Filmreeksen");settle(2000);scroll();shot("share-settings");tree("share-settings")
+        tap("Reeksaanpassingen delen");settle(1500);assertFalse(SeriesShare.sharing(app,ProfileContext.LOCAL))
+    }
+}
 /** Extra subtitles of the demo: found through the real connection, chosen by hand, fetched by themselves, and their settings. */
 class SubtitlesRenderTest:RenderBase(){
     private fun titles(kind:String)=work{val e=CatalogEngine(app);e.dao.activeIds(DemoProvider.SOURCE,kind).map{e.crypto.media(e.dao.playableRow(DemoProvider.SOURCE,kind,it)!!)}}
