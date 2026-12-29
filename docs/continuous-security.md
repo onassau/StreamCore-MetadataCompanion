@@ -11,6 +11,7 @@ actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333,
 actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880,
 actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02,
 gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a,
+onassau/streamcore/.github/workflows/ecosystem-gate.yml@d49b4e7b90a48d6f1682de9518558941c02d7453,
 reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
 ```
 <!-- actions-allowlist:end -->
