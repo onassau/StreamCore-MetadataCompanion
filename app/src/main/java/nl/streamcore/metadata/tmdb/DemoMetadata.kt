@@ -17,13 +17,14 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     private fun table(name:String)=data.getJSONArray(name).objects().associateBy{it.getLong("id")}
     private val movies=table("movies");private val series=table("series");private val people=table("people")
     private val collections=table("collections");private val lists=table("lists");private val services=table("services")
+    /** A film in two collections belongs to the later one, like the smaller collection that a service names for it. */
     private val collectionOf=collections.values.flatMap{c->c.getJSONArray("story").objects().map{it.getLong("movie") to c}}.toMap()
     val notice:String=data.getJSONObject("notice").getString("nl")
     val trailerFile:String=data.getJSONObject("trailer").getString("file")
     val trailerTitle:String=data.getJSONObject("trailer").getString("title")
     val trailerSeconds:Int=data.getJSONObject("trailer").getInt("seconds")
-    /** Story orders, in the same form as the bundled knowledge about real series. */
-    val filmSeries=collections.values.map{c->FilmSeries.Series(c.getString("key"),c.getJSONObject("title").getString("nl"),listOf(c.getLong("id").toString()),c.getString("note"),
+    /** Story orders, in the same form as the bundled knowledge about real series. An own collection is only found through its films. */
+    val filmSeries=collections.values.filter{!it.optBoolean("own")}.map{c->FilmSeries.Series(c.getString("key"),c.getJSONObject("title").getString("nl"),listOf(c.getLong("id").toString()),c.getString("note"),
         c.getJSONArray("story").objects().map{FilmSeries.Film(it.getLong("movie").toString(),movies.getValue(it.getLong("movie")).getString("released").take(4).toInt(),it.optString("label"))})}
     /** People whose work was filmed, in the same form as the bundled writers. */
     val writers=people.values.filter{p->(movies.values+series.values).any{o->o.getJSONArray("crew").objects().any{it.getLong("person")==p.getLong("id") && it.getString("job") in Writers.jobs}}}.map{Writers.Writer(it.getLong("id").toString(),it.getString("name"))}

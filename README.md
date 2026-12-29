@@ -98,6 +98,7 @@ With your own token as well, demo titles stay on your device and all others are 
 | --- | --- |
 | [IMDb ratings](docs/imdb-ratings.md) (development) | The score and votes of IMDb, off by default. In StreamCore you choose whether IMDb or TMDB comes first |
 | [Cast and crew with photos](https://github.com/onassau/StreamCore/blob/develop/docs/cast-and-crew.md) (development) | A photo with everybody in the credits, and all films and series of the person you tap, with StreamCore v0.8.5 |
+| [Every collection of a film](docs/film-series.md#how-it-stays-correct) (development) | A prequel is part of the whole series and of a smaller collection; StreamCore shows both, from v0.9.2 (build 146) |
 | [Extra subtitles](docs/subtitles.md) (development) | Subtitles in your language when the stream has none, from OpenSubtitles.com, SubDL or Gestdown. Every source is off until you switch it on; with StreamCore v0.8.17 |
 | [Season schedules](docs/headless-ipc.md) | Seasons, episodes and release dates, so StreamCore shows what is missing and what is coming |
 | [Setup with StreamCore](docs/headless-ipc.md) | One short page during the first start: identity, metadata and trailers |
@@ -121,7 +122,7 @@ You can revoke the pairing or delete the token in the Companion. Metadata that S
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
 | [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.8.1 (build 113)](https://github.com/onassau/StreamCore/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.4 (build 25)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | **v0.8.5 (build 26)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.1 (build 22)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.1) | [see its develop branch](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop#versions) | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 

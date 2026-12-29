@@ -1,6 +1,6 @@
 # Known film series, best known first. Films are listed in the order in which their story takes place.
 # = key | title | TMDB collections | note            film: number year-of-release label | title
-# version 1
+# version 2
 # format 1
 # Raise the version with every change: apps only take over a higher one. Titles are only for review; everything shown comes from TMDB. Rules and origin: docs/film-series.md
 
@@ -197,8 +197,9 @@
 534 2009 | Terminator Salvation
 87101 2015 | Terminator Genisys
 290859 2019 | Terminator: Dark Fate
-= hunger-games | The Hunger Games | 131635 | 
+= hunger-games | The Hunger Games | 131635,1701563 | 
 695721 2023 | The Hunger Games: The Ballad of Songbirds & Snakes
+1300968 2026 | The Hunger Games: Sunrise on the Reaping
 70160 2012 | The Hunger Games
 101299 2013 | The Hunger Games: Catching Fire
 131631 2014 | The Hunger Games: Mockingjay - Part 1

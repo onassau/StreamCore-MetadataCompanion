@@ -28,6 +28,11 @@ object ListsWire{
     const val SERIES=20
     /** References of well-known film series, best known first. Contents are asked for one by one with SERIES. */
     const val SERIES_INDEX=21
+    /**
+     * Optional. In the answer to SERIES_INDEX: this extension can tell which collection a title has of its own. In a SERIES
+     * request for a title: asks for that one, and gets nothing when it adds nothing to the well-known series of the title.
+     */
+    const val OWN="own"
     const val MAX_SERVICES=20
     const val MAX_SEASONS=60
     const val MAX_EPISODES=2000

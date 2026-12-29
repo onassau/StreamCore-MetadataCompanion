@@ -7,7 +7,7 @@ Since v0.5.0-alpha the Companion tells StreamCore which films form a series, and
 ## Where the order comes from
 
 - **Year of release**: from TMDB. A collection there holds films and dates, nothing more.
-- **Timeline of the story**: TMDB has no field for this. Wikidata links a film to the previous and next one, but that is mostly the order of release. The Companion therefore carries its own list: [`film-series.txt`](../app/src/main/resources/film-series.txt), 79 series and 449 films. It was compiled by hand from general knowledge and compared with published viewing guides for a part of the series. It is not an official source.
+- **Timeline of the story**: TMDB has no field for this. Wikidata links a film to the previous and next one, but that is mostly the order of release. The Companion therefore carries its own list: [`film-series.txt`](../app/src/main/resources/film-series.txt), 79 series and 450 films. It was compiled by hand from general knowledge and compared with published viewing guides for a part of the series. It is not an official source.
 
 Guides disagree about some series. Those have a note, which the app shows next to the switch: among others Marvel after *Avengers: Endgame*, X-Men, James Bond, Star Trek, Saw, The Conjuring and Terminator.
 
@@ -17,6 +17,8 @@ Guides disagree about some series. Those have a note, which the app shows next t
 - A film number is only accepted when the year is right, with one year of margin.
 - A film that TMDB has and the list does not know is added at its year of release. It has no place in the timeline until the list is extended, and StreamCore says so.
 - A series that could not be read in full is marked incomplete, so StreamCore tries again later.
+- A film of a known series can also be in a smaller TMDB collection of its own. Since v0.8.5 StreamCore (from build 146) may ask for that one too. It is left out when it holds every film that the list knows of the series, because then it is the same series once more.
+- One series can be spread over several TMDB collections. *The Hunger Games* is: the first four films are in one, the prequels in another. The list names both, so new parts of either are found.
 - Series outside the list come from the TMDB collection of the film itself, without a timeline.
 
 ## Updates without a new app

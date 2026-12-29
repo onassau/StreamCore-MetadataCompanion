@@ -46,8 +46,8 @@ Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. Th
 | 17 | CANCEL | target request UUID | none |
 | 18 | SERVICES | kind, title identifier, language | names of streaming services and their attribution |
 | 19 | EPISODES (`episodes.v1`, v0.3.0-alpha) | namespace, series identifier, language | `schedule`: ended, complete, seasons with number, release date and title per episode |
-| 20 | SERIES (`series.v1`, v0.5.0-alpha) | list (series id) **or** namespace and externalId; language | `series`: films in order of release, story order, note, complete, attribution. Absent when the film is in no series |
-| 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first. Since v0.6.1-alpha also `revisions`: a mark per series that changes with its contents |
+| 20 | SERIES (`series.v1`, v0.5.0-alpha) | list (series id) **or** namespace and externalId; language | `series`: films in order of release, story order, note, complete, attribution. Absent when the film is in no series. Since v0.8.5 with the optional boolean `own`: the collection that TMDB itself names for the film; absent when it adds nothing to the known series |
+| 21 | SERIES_INDEX (`series.v1`, v0.5.0-alpha) | language | `index`: at most 200 series, best known first. Since v0.6.1-alpha also `revisions`: a mark per series that changes with its contents. Since v0.8.5 also `own`: this version answers `own` in operation 20 |
 | 22 | STATUS of ratings (`ratings.v1`, v0.8.2) | none | `features` with `ratings.v1`; `sources` that are on, best first: id, label, notice, namespace of the identifier it knows, and a mark that changes with the scores |
 | 23 | LOOKUP of ratings (`ratings.v1`, v0.8.2) | source, up to 200 identifiers | `scores`: identifier, rating and votes; an identifier without a score is left out |
 | 24 | WORK of a person (`people.v1`, v0.8.3) | namespace, person reference, language | `work`: at most 300 films and series, best known first, each once with all roles; how many released ones are left out; attribution |
