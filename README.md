@@ -156,7 +156,7 @@ Independent Android application, package `nl.streamcore.metadata.tmdb`. JDK 17, 
 gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-Tests use synthetic data and need no token. Everything that knows TMDB lives here, outside StreamCore. Integration tests are pinned to StreamCore source `437dc448115cde03ea6d38c2406fb4135ad8acc6`.
+Tests use synthetic data and need no token. Everything that knows TMDB lives here, outside StreamCore. Integration tests are pinned to StreamCore source `9440aa1305c6bd3688a1e3aed766c96a6df5ad77`.
 
 [Headless IPC](docs/headless-ipc.md) · [Matching](docs/intelligent-matching.md) · [Lists](docs/lists.md) · [Film series](docs/film-series.md) · [Subtitles](docs/subtitles.md) · [Release policy](docs/migration.md) · [Screens and pictures](tools/render/README.md) · [Maintainer guide](AGENTS.md)
 
