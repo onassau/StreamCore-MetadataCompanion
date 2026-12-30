@@ -102,6 +102,7 @@ internal fun CompanionExperience(s:CompanionSnapshot,nl:Boolean,busy:Boolean,sta
                     Column(Modifier.weight(1f).padding(start=12.dp)){
                         Text("StreamCore",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                         Text("Metadata Companion",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(t("Versie ","Version ")+s.version,Modifier.testTag("app-version"),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick=a.close,enabled=!busy){Icon(Icons.Default.Close,t("Sluiten","Close"))}
                 }

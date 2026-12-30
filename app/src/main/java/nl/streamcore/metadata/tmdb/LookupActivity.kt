@@ -84,7 +84,7 @@ class LookupActivity:ComponentActivity(){
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
                     theme=experience.getString("theme","system") ?: "system",together=together,
-                    series=SeriesList(this).state(),imdb=ImdbRatings(this).state(),version=packageManager.getPackageInfo(packageName,0).versionName.orEmpty(),demo=DemoMode.on,subtitles=SubtitleSources(this).states())
+                    series=SeriesList(this).state(),imdb=ImdbRatings(this).state(),version=packageManager.getPackageInfo(packageName,0).let{it.versionName+" · build "+it.longVersionCode},demo=DemoMode.on,subtitles=SubtitleSources(this).states())
             }
             CompanionExperience(snapshot,nl,busy,modernStatus,
                 CompanionActions(
