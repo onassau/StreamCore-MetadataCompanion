@@ -27,7 +27,7 @@ class OwnRenderTest{
     private fun state(step:Int,paired:Boolean=false,on:Set<String> =emptySet(),host:String?=null,imdb:ImdbState=ImdbState(),subtitles:List<SubtitleSourceState> =subtitles())=CompanionSnapshot(
         step=step,token=paired,logo=null,reviewed=false,metadataHost="nl.streamcore".takeIf{paired},metadataPaired=paired,trailerHost="nl.streamcore".takeIf{paired},trailerPaired=paired,
         sources=TrailerSources.registry.map{it to (it.id in on)},route=Triple(false,"127.0.0.1",9050),caller=host,pin="6dbff9d6d88efc16f5c5a46c120c46e565b87c0e1d84b1036d49cd4b05093c93".takeIf{host!=null},
-        extrasOnly=false,lastCheck=0L,traffic=TmdbClient(traffic=ApiTraffic()).snapshot(),theme="dark",series=SeriesListState(true,1,79,false,0L),version="0.8.1",demo=true,together=host!=null,imdb=imdb,subtitles=subtitles)
+        extrasOnly=false,lastCheck=0L,traffic=TmdbClient(traffic=ApiTraffic()).snapshot(),theme="dark",series=SeriesListState(true,1,79,false,0L),version="0.8.6 · build 28",demo=true,together=host!=null,imdb=imdb,subtitles=subtitles)
     private fun subtitles(vararg on:String,key:Boolean=false)=SubtitleSources.LABELS.map{(id,label)->SubtitleSourceState(id,label,id in on,id=="gestdown" || key,key && id=="opensubtitles",if(key && id=="opensubtitles")SubtitleQuota(14,20) else null)}
     private fun shot(name:String){
         ui.waitForIdle();val v=ui.activity.window.decorView;val image=Bitmap.createBitmap(v.width,v.height,Bitmap.Config.ARGB_8888);v.draw(Canvas(image))
