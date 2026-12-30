@@ -2,7 +2,7 @@
 
 Independent add-on; preserve package nl.streamcore.metadata.tmdb and generic IPC compatibility. No changes to Core during migration prior to a successful APK and physical UAT. Maintain tests, synthetic network fixtures, lint, source/history secret scan, artifact scan, runtime inventory and Core integration gate. No real API credentials in code, logs, artifacts or CI. Owner confirmed provider rights and authorized public distribution on 2026-12-22. APKs must pass security gates before upload; official releases require explicit release authorization and documented UAT status. No weakening repository security. Use feature branches and PRs after bootstrap; auto-merge owner-authorized and scope-reviewed PRs only after all mandatory checks; no publication without explicit release authorization. VersionCode must increase for upgrades; independent SemVer. Signing only on reviewed release branch with independent environment-scoped key and certificate pin. Stop on mismatched APK package/version/signer/commit. Retain prior signed releases for upgrade testing.
 
-Branch names (confirmed by the owner, 30 December 2026, the same in all four repositories): `feature/v000-topic`, `fix/v000-topic`, `chore/topic`, `release/vX.Y.Z`. Never push work on an automatically assigned name such as `claude/...`; see [branching](docs/branches.md).
+Branch names (confirmed by the owner, 30 December 2026, the same in all four repositories): `feature/vX.Y.Z-topic`, `fix/vX.Y.Z-topic`, `chore/topic`, `release/vX.Y.Z`. Never push work on an automatically assigned name such as `claude/...`; see [branching](docs/branches.md).
 
 ## Product direction (22 December 2026)
 
