@@ -22,7 +22,11 @@ The pictures appear in `build/render/`. The state is invented: no token, no pair
 
 ## Panels and drawings
 
-`node tools/showcase.mjs <folder with @fontsource/inter> <folder with all pictures>` makes the panels of the README, `python3 tools/explain.py` the drawings.
+Add `-Drender.plain=true` for StreamCore on its own: no add-on is connected, and the demo stays. The panels of the StreamCore README come from that run, because what an add-on brings is shown in the repository of that add-on.
+
+`node tools/showcase.mjs <folder with @fontsource/inter> <folder with all pictures>` makes the panels of the README, `python3 tools/explain.py` the drawings. In StreamCore the pictures stand in `en/` and `nl/` of that folder, so that a Dutch panel shows the Dutch app.
+
+`PageRenderTests.kt` photographs one part of the app per class: library, Time Machine, settings, profiles, help, watching on another device and two accounts at one provider.
 
 This lives here because Core must not know any add-on by name. It is an init script: neither app build changes, and nothing of it reaches an APK.
 

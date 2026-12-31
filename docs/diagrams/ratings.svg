@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title description">
+<title id="title">Ratings in your order</title>
+<desc id="description">Several sources each have a score. The source at the top of your list decides which one you see; paired devices receive the scores as well.</desc>
+<rect width="720" height="300" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="125" y="40" font-size="20" fill="#f2faf6" font-weight="700" text-anchor="middle">The add-on reports</text>
+<text x="360" y="40" font-size="20" fill="#f2faf6" font-weight="700" text-anchor="middle">You choose the order</text>
+<text x="600" y="40" font-size="20" fill="#f2faf6" font-weight="700" text-anchor="middle">What you see</text>
+<rect x="20" y="56" width="210" height="200" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="255" y="56" width="210" height="200" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="490" y="56" width="210" height="200" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<rect x="35" y="74" width="180" height="72" rx="14" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="125" y="104" font-size="20" fill="#f2faf6" font-weight="700" text-anchor="middle">Source A</text>
+<text x="125" y="130" font-size="17" fill="#c0d3ca" text-anchor="middle">8.4 · 1,200 votes</text>
+<rect x="270" y="74" width="180" height="72" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="3"/>
+<text x="360" y="117" font-size="21" fill="#a1e8c1" font-weight="700" text-anchor="middle">1. Source A</text>
+<rect x="35" y="160" width="180" height="72" rx="14" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="125" y="190" font-size="20" fill="#f2faf6" font-weight="700" text-anchor="middle">Source B</text>
+<text x="125" y="216" font-size="17" fill="#c0d3ca" text-anchor="middle">7.0 · 5 votes</text>
+<rect x="270" y="160" width="180" height="72" rx="14" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="203" font-size="21" fill="#f2faf6" font-weight="700" text-anchor="middle">2. Source B</text>
+<text x="595" y="140" font-size="40" fill="#ffde99" font-weight="700" text-anchor="middle">★ 8.4</text>
+<text x="595" y="176" font-size="20" fill="#f2faf6" font-weight="700" text-anchor="middle">1,200 votes</text>
+<text x="595" y="204" font-size="18" fill="#c0d3ca" text-anchor="middle">Source A</text>
+<text x="360" y="284" font-size="19" fill="#c0d3ca" text-anchor="middle">No score from the first? Then the next one. Never mixed.</text>
+</g>
+</svg>

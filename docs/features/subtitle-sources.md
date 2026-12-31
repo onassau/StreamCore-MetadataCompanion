@@ -1,8 +1,12 @@
 # Subtitle sources
 
-*Development version (v0.8.4), with StreamCore v0.8.17.* [Back to the README](../README.md)
+<img src="../images/showcase/subtitles.webp" alt="Your language, even when the stream has none. A list of found subtitles, and the three sources with their switches." width="100%">
 
-The Companion can look for subtitles that a stream does not have. What the user sees, and when something happens by itself, stands in [extra subtitles](https://github.com/onassau/StreamCore/blob/develop/docs/extra-subtitles.md) of StreamCore. This page is about the sources.
+Many streams have no subtitles in your language. Switch on a source here, and StreamCore finds them with one tap.
+
+![Choose your language, one tap finds subtitles, and they stand under the film.](../diagrams/tour/subtitles.svg)
+
+The Companion can look for subtitles that a stream does not have. What the user sees, and when something happens by itself, stands in [extra subtitles](https://github.com/onassau/StreamCore-MetadataCompanion/blob/develop/docs/features/extra-subtitles.md) of StreamCore. This page is about the sources.
 
 | Source | What it has | What it needs |
 | --- | --- | --- |
@@ -16,7 +20,7 @@ An own key per user is on purpose: one key for everybody would stand in public s
 
 ## Setting up
 
-1. Open the Companion → **Subtitle sources** (in Dutch **Ondertitelbronnen**), or the step with trailers and subtitles during the first start. Every source is off until you switch it on.
+1. Open the Companion → **Subtitle sources**, or the step with trailers and subtitles during the first start. Every source is off until you switch it on.
 2. For OpenSubtitles.com: create a free account, then a key under *API consumers*. **Create a free key** opens that page. Fill in the key, and your user name and password if you want more per day.
 3. For SubDL: create a free account and copy the key from its API page.
 4. **Test source** tells whether the source answers and accepts the key. It fetches no subtitles, so nothing is used up.
@@ -40,7 +44,7 @@ A source sees your IP address and the title: the TMDB number, or else the name a
 | Languages in one request | All | One, because the answer does not name the language | One |
 | File | Text | ZIP; the right episode is chosen, a film in two halves is refused | Text |
 
-Limits hold for every answer: 512 KB for a file, a bounded ZIP, and 2 MB of text. A file is only accepted when it holds real subtitles in SRT or WebVTT. Files that are not UTF-8 are read with the character set that belongs to the language. The contract is `subtitles.v1`, see [headless IPC](headless-ipc.md#subtitles-subtitlesv1-v084).
+Limits hold for every answer: 512 KB for a file, a bounded ZIP, and 2 MB of text. A file is only accepted when it holds real subtitles in SRT or WebVTT. Files that are not UTF-8 are read with the character set that belongs to the language. The contract is `subtitles.v1`, see [headless IPC](../technical/headless-ipc.md#subtitles-subtitlesv1-v084).
 
 ## Demo
 

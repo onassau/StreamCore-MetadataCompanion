@@ -2,7 +2,7 @@
 
 The metadata half of the StreamCore demo, versioned with the code. The app reads `metadata.json`, `posters/`, `backdrops/`, `people/` and `video/` from its own APK. No token, no account and no internet connection is involved.
 
-Switch it on in the Companion with **Demo gebruiken**, and switch on the [demo provider of StreamCore](https://github.com/onassau/StreamCore/tree/develop/Demo-data). Each half works alone. Together they show the separation: Core knows streams, this app knows what the titles are about, and the two only meet through the ordinary add-on connection.
+Switch it on in the Companion with **Demo gebruiken**, and switch on the [demo provider of StreamCore](https://github.com/onassau/StreamCore/blob/develop/Demo-data). Each half works alone. Together they show the separation: Core knows streams, this app knows what the titles are about, and the two only meet through the ordinary add-on connection.
 
 With your own API token as well, demo titles come from here and all other titles from TMDB. Demo titles are never sent to TMDB or to a trailer source.
 

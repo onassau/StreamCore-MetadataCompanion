@@ -1,6 +1,6 @@
 # Headless metadata protocol v2
 
-Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](https://github.com/onassau/StreamCore/blob/develop/docs/architecture.md).
+Introduced in Core 0.5.5.2-alpha and companion 0.1.2-alpha. Current Core 0.5.12 and companion 0.1.3-alpha use v2 with the optional capabilities below. See [current boundaries and tests](https://github.com/onassau/StreamCore/blob/develop/docs/technical/architecture.md).
 
 ![Headless service and trust boundary](https://raw.githubusercontent.com/onassau/StreamCore/develop/docs/diagrams/headless-ipc.svg)
 
@@ -32,7 +32,7 @@ No source name/ID, playback URL, history, credentials or catalog dump crosses IP
 
 ## Optional extras operations (Companion v0.1.8-alpha)
 
-Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link. Since v0.5.0-alpha a host that names `link.v1` in STATUS and SEARCH also receives results marked `external`, if the user enabled them; OPEN then returns an opaque, immutable PendingIntent in `link`. STATUS lists enabled sources only. For all other results OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/companion-trailers.md).
+Operations 8–11 (`ExtrasWire`) have their own consent, queue and cancellation and do not need a metadata token. They never return a source link. Since v0.5.0-alpha a host that names `link.v1` in STATUS and SEARCH also receives results marked `external`, if the user enabled them; OPEN then returns an opaque, immutable PendingIntent in `link`. STATUS lists enabled sources only. For all other results OPEN grants the paired app read access to a temporary `content://` stream, withdrawn by RELEASE, disconnect or process death. [Contract and privacy](https://github.com/onassau/StreamCore/blob/develop/docs/technical/companion-trailers.md).
 
 ## Lists operations `lists.v1` (Companion v0.2.0-alpha)
 
@@ -59,13 +59,13 @@ Operations 12–21 (`ListsWire`) use the existing metadata pairing and token. Th
 
 ### Subtitles (`subtitles.v1`, v0.8.4)
 
-Needs only the pairing for metadata, no TMDB token. The outcome per source is `ok`, `none`, `failed`, `limit` or `account`, so a failure is never told as "nothing found". A reference is unknown to StreamCore and valid as long as the service runs. FETCH answers with the usual rate limit status when a source is used up, and never with an address. Subtitles have a queue of their own. [The sources](subtitles.md)
+Needs only the pairing for metadata, no TMDB token. The outcome per source is `ok`, `none`, `failed`, `limit` or `account`, so a failure is never told as "nothing found". A reference is unknown to StreamCore and valid as long as the service runs. FETCH answers with the usual rate limit status when a source is used up, and never with an address. Subtitles have a queue of their own. [The sources](../features/subtitle-sources.md)
 
 ### People (`people.v1`, v0.8.3)
 
 A credit in the `extended` answer of DETAILS has two optional extra fields: `person`, an opaque reference, and `photo`, an artwork key. An older StreamCore ignores them. STATUS (operation 1) names the capability `people`. ARTWORK (16) takes an optional `portrait`: 185 pixels wide, or 632 high with `large`.
 
-Creators of a series are part of its crew. The best known jobs come first, because the crew stops at 20 rows. The work of a person comes from one request, `person/{id}/combined_credits`. Left out: adult titles, talk shows, news and the jobs *Thanks* and *In Memory Of*. The answer may be up to 256 Ki characters. It has its own queue, so a long list does not hold it up. All requests share one pace. [What StreamCore does with it](https://github.com/onassau/StreamCore/blob/develop/docs/cast-and-crew.md).
+Creators of a series are part of its crew. The best known jobs come first, because the crew stops at 20 rows. The work of a person comes from one request, `person/{id}/combined_credits`. Left out: adult titles, talk shows, news and the jobs *Thanks* and *In Memory Of*. The answer may be up to 256 Ki characters. It has its own queue, so a long list does not hold it up. All requests share one pace. [What StreamCore does with it](https://github.com/onassau/StreamCore/blob/develop/docs/technical/cast-and-crew.md).
 
 Every answer has a size limit of 200 KB and is rejected as a whole when a field is unknown, duplicate or too large. No list tells whether a title is playable: Core decides that on the device. The service has no public endpoint to search other people's lists by name; use an address, a number, or a title that is in the list. References: [lists](https://developer.themoviedb.org/v4/reference/list-details), [movie lists](https://developer.themoviedb.org/reference/movie-lists), [rate limits](https://developer.themoviedb.org/docs/rate-limiting), [attribution](https://developer.themoviedb.org/docs/faq).
 
@@ -75,4 +75,4 @@ Existing v1 fallback unchanged. Unit/MockWebServer fixtures remain synthetic. Ne
 
 ## v2 optional capabilities — prefetch and refresh
 
-Existing operation numbers unchanged. STATUS advertises prefetch,refresh when supported. PREFETCH (6): session UUID and ordered handle list (1–20 unique handles from session), one batch per session; acknowledgment followed by POSTER_EVENT (101) messages with version, session, handle and <=96 KiB validated static poster bytes. Core checks reply UID, session and handle. Three concurrent workers. DETAILS cancels other jobs, uses the selected prefetched poster if the path matches, and retrieves selected artwork concurrently. REFRESH (7): opaque externalId, previously selected title/kind/year and language, only after pinned host/extension checks. Reply has ordinary validated record; Core compares external ID, provider and known year before saving. No service-specific URL or credential crosses IPC. Older companions lack optional capabilities; manual search still available. See [matching specification](intelligent-matching.md).
+Existing operation numbers unchanged. STATUS advertises prefetch,refresh when supported. PREFETCH (6): session UUID and ordered handle list (1–20 unique handles from session), one batch per session; acknowledgment followed by POSTER_EVENT (101) messages with version, session, handle and <=96 KiB validated static poster bytes. Core checks reply UID, session and handle. Three concurrent workers. DETAILS cancels other jobs, uses the selected prefetched poster if the path matches, and retrieves selected artwork concurrently. REFRESH (7): opaque externalId, previously selected title/kind/year and language, only after pinned host/extension checks. Reply has ordinary validated record; Core compares external ID, provider and known year before saving. No service-specific URL or credential crosses IPC. Older companions lack optional capabilities; manual search still available. See [matching specification](../history/intelligent-matching.md).
