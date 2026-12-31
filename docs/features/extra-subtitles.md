@@ -55,7 +55,7 @@ The TV gets them together with the film. StreamCore waits at most 20 seconds, an
 
 ## Limits
 
-- It needs Companion v0.8.4 and StreamCore v0.8.17 or later, so it is in the development version.
+- It needs Companion v0.8.4 and StreamCore v0.8.17 or later. Released on 31 December 2026 with v0.8.6 and StreamCore v0.9.3.
 - Real accounts at the sources were not part of the automated tests. [What is open](subtitle-sources.md#tested-and-what-is-open)
 
 ## Related

@@ -51,7 +51,7 @@ Does your source have more items with that name, then you can go to the next one
 
 ## Limits
 
-- It needs Companion v0.8.3 and StreamCore v0.8.5 or later, so it is in the development version. Possible titles are looked up from StreamCore v0.8.18.
+- It needs Companion v0.8.3 and StreamCore v0.8.5 or later. Released on 31 December 2026 with v0.8.6 and StreamCore v0.9.3. Possible titles are looked up from StreamCore v0.8.18.
 - The film database is filled by volunteers: a photo, a role or a film can be missing.
 
 ## Related
