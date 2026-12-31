@@ -9,6 +9,12 @@ import nl.streamcore.ipc.ExtrasResultCodec
 import nl.streamcore.ipc.ExtrasWire as X
 import nl.streamcore.ipc.ListsCodec
 import nl.streamcore.ipc.ListsWire as L
+import nl.streamcore.ipc.PeopleCodec
+import nl.streamcore.ipc.PeopleWire as P
+import nl.streamcore.ipc.RatingsCodec
+import nl.streamcore.ipc.RatingsWire as R
+import nl.streamcore.ipc.SubtitlesCodec
+import nl.streamcore.ipc.SubtitlesWire as T
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -44,6 +50,15 @@ class MetadataLookupService:Service(){
     private val listsImages=Executors.newSingleThreadExecutor()
     /** The daily check of the list can wait on a slow network; a film that somebody opens must not wait with it. */
     private val listsIndex=Executors.newSingleThreadExecutor()
+    private val ratingsWorker=Executors.newSingleThreadExecutor()
+    /** Somebody looks at these people now; a long list or film series in the other queue must not hold them up. */
+    private val peopleApi=TmdbClient()
+    private val peopleWorker=Executors.newSingleThreadExecutor()
+    /** Subtitle sources answer in seconds, not in a moment; a lookup or a list never waits for them. */
+    private val subtitles by lazy{SubtitleEngine.create(this)}
+    private val subtitlesWorker=Executors.newSingleThreadExecutor()
+    @Volatile private var subtitlesRunning:String?=null
+    private val imdb by lazy{ImdbRatings(applicationContext)}
     private val listsPending=java.util.concurrent.ConcurrentHashMap<String,IBinder>()
     private val listsClients=mutableMapOf<IBinder,IBinder.DeathRecipient>()
     @Volatile private var listsRunning:String?=null
@@ -138,6 +153,9 @@ class MetadataLookupService:Service(){
             if(r.op in setOf(W.EXTRAS_STATUS,X.SEARCH,X.OPEN,X.RELEASE)){receiveExtras(r);return}
             if(!pairing.authorized(r.uid)){respond(r,Result(W.UNPAIRED));return}
             if(r.op in L.STATUS..L.SERIES_INDEX){receiveLists(r);return}
+            if(r.op==R.STATUS || r.op==R.LOOKUP){receiveRatings(r);return}
+            if(r.op==P.WORK){receivePeople(r);return}
+            if(r.op in T.STATUS..T.FETCH){receiveSubtitles(r);return}
             if(r.op==W.CANCEL){
                 if(active?.let{it.uid==r.uid && it.reply.binder==reply.binder && it.id==b.getString("target")}==true){
                     cancelled=true;api.cancel();artwork.cancel();cancelImages()
@@ -148,7 +166,7 @@ class MetadataLookupService:Service(){
                 // Credential decryption is performed on the worker, not the Binder handler.
                 if(active!=null){respond(r,Result(W.BUSY));return}
                 start(r){token->
-                    Result(if(token!=null)W.OK else W.SETUP_REQUIRED,Bundle().apply{putString("capabilities",W.CAPABILITIES)})
+                    Result(if(token!=null)W.OK else W.SETUP_REQUIRED,Bundle().apply{putString("capabilities",W.CAPABILITIES+","+P.CAPABILITY)})
                 };return
             }
             if(r.op !in setOf(W.SEARCH,W.DETAILS,W.ARTWORK,W.PREFETCH,W.REFRESH)){respond(r,Result(W.INVALID));return}
@@ -216,14 +234,14 @@ class MetadataLookupService:Service(){
         val source=b.getString("source").orEmpty();val list=b.getString("list").orEmpty()
         if(r.op==L.CANCEL){
             val target=b.getString("target")
-            if(target!=null && listsPending[target]==client){listsPending.remove(target);if(listsRunning==target)listsApi.cancel()}
+            if(target!=null && listsPending[target]==client){listsPending.remove(target);if(listsRunning==target)listsApi.cancel();if(subtitlesRunning==target)subtitles.cancel()}
             respond(r,Result(W.OK));return
         }
         if(r.op==L.ARTWORK){
-            val paths=b.getStringArrayList("artwork").orEmpty();val large=b.getBoolean("large");val landscape=b.getBoolean("landscape")
+            val paths=b.getStringArrayList("artwork").orEmpty();val large=b.getBoolean("large");val landscape=b.getBoolean("landscape");val portrait=b.getBoolean(P.PORTRAIT)
             if(paths.size !in 1..L.MAX_ARTWORK || paths.any{imagePath(it)==null}){respond(r,Result(W.INVALID));return}
             startLists(r,listsImages){Result(W.OK,Bundle().apply{paths.forEachIndexed{i,path->
-                if(listsPending.containsKey(r.id))listsArtwork.fetch(path,landscape,large)?.let{putByteArray("image$i",it)}
+                if(listsPending.containsKey(r.id))listsArtwork.fetch(path,landscape,large,portrait)?.let{putByteArray("image$i",it)}
             }})}
             return
         }
@@ -249,10 +267,55 @@ class MetadataLookupService:Service(){
                     // The demo works without a network and asks nothing outside this device.
                     if(token!=DemoMode.TOKEN)seriesList.refresh()
                     val now=lists(token)
-                    listResult(now.seriesIndex()){putString("index",ListsCodec.seriesIndex(it));putString("revisions",ListsCodec.revisions(now.seriesRevisions()))}
+                    listResult(now.seriesIndex()){putString("index",ListsCodec.seriesIndex(it));putString("revisions",ListsCodec.revisions(now.seriesRevisions()));putBoolean(L.OWN,true)}
                 }
-                L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
+                L.SERIES->listResult(if(external.isEmpty())lists.series(list,language,token) else if(b.getBoolean(L.OWN))lists.ownCollectionOf(external,language,token) else lists.seriesOf(external,language,token)){s->s?.let{putString("series",ListsCodec.series(it))}}
                 else->listResult(lists.items(source,list,page,language,token)){putString("page",ListsCodec.page(it))}
+            }
+        }
+    }
+    /** Reads a local table; a download happens beside it and never holds up an answer. */
+    private fun receiveRatings(r:Request){
+        val b=r.data;val source=b.getString("source").orEmpty();val ids=b.getStringArrayList("ids").orEmpty()
+        if(r.op==R.LOOKUP && (!R.sourceId.matches(source) || ids.size !in 1..R.MAX_IDS || ids.any{!R.externalId.matches(it)})){respond(r,Result(W.INVALID));return}
+        startLists(r,ratingsWorker){
+            val token=access() ?: return@startLists Result(W.SETUP_REQUIRED)
+            val only=token==DemoMode.TOKEN;val demo=DemoMode.data
+            if(!only)imdb.refreshSoon()
+            val sources=RatingSources.all(imdb.source(),demo,only)
+            if(r.op==R.STATUS)Result(W.OK,Bundle().apply{putString(R.FEATURES,R.FEATURE);putString("sources",RatingsCodec.sources(sources))})
+            else if(sources.none{it.id==source && !it.own})Result(W.INVALID)
+            else Result(W.OK,Bundle().apply{putString("scores",RatingsCodec.scores(if(source==RatingSources.DEMO)demo?.audience(ids).orEmpty() else imdb.find(ids)))})
+        }
+    }
+    private fun receivePeople(r:Request){
+        val b=r.data;val person=b.getString("person").orEmpty();val language=b.getString("language").orEmpty()
+        if(!People.reference.matches(person) || !language.matches(Regex("[a-z]{2}(-[A-Z]{2})?")) || b.getString("namespace")!=DemoMetadata.namespaceOf(person)){respond(r,Result(W.INVALID));return}
+        val dutch=b.getString("appLanguage","nl")!="en"
+        startLists(r,peopleWorker){
+            val token=access() ?: return@startLists Result(W.SETUP_REQUIRED)
+            val notice=if(DemoMetadata.isDemo(person))DemoMode.data?.notice.orEmpty() else ListWords.of(ExternalLists.NOTICE,dutch)
+            listResult(People(peopleApi).work(person,language,token,notice)){putString("work",PeopleCodec.work(it))}
+        }
+    }
+    /** The answer never holds a key, a login or an address. Needs no account of the metadata service: these are other sources. */
+    private fun receiveSubtitles(r:Request){
+        val b=r.data;val dutch=b.getString("appLanguage","nl")!="en"
+        when(r.op){
+            T.STATUS->startLists(r,subtitlesWorker){Result(W.OK,Bundle().apply{putString(T.FEATURES,T.FEATURE);putString("sources",SubtitlesCodec.sources(subtitles.sources(dutch)))})}
+            T.SEARCH->{
+                val q=runCatching{SubtitlesCodec.query(b.getString("query").orEmpty())}.getOrNull()
+                if(q==null){respond(r,Result(W.INVALID));return}
+                startLists(r,subtitlesWorker){Result(W.OK,Bundle().apply{putString("result",SubtitlesCodec.offers(subtitles.search(q)))})}
+            }
+            else->{
+                val ref=b.getString("ref")
+                if(!W.validId(ref)){respond(r,Result(W.INVALID));return}
+                startLists(r,subtitlesWorker){
+                    try{subtitles.fetch(ref!!)?.let{text->Result(W.OK,Bundle().apply{putByteArray("text",SubtitlesCodec.pack(text))})} ?: Result(W.EXPIRED)}
+                    catch(e:SubtitleLimit){Result(W.RATE_LIMIT,Bundle().apply{putLong("retrySeconds",e.seconds)})}
+                    catch(_:SubtitleAccount){Result(W.REJECTED)}
+                }
             }
         }
     }
@@ -275,9 +338,9 @@ class MetadataLookupService:Service(){
         listsPending[r.id]=client
         on.execute{
             if(destroyed || !listsPending.containsKey(r.id))return@execute
-            if(on===listsWorker)listsRunning=r.id
+            if(on===listsWorker)listsRunning=r.id;if(on===subtitlesWorker){subtitlesRunning=r.id;subtitles.begin()}
             val result=runCatching(task).getOrElse{Result(W.FAILED)}
-            if(on===listsWorker)listsRunning=null
+            if(on===listsWorker)listsRunning=null;if(on===subtitlesWorker)subtitlesRunning=null
             main.post{
                 val wanted=listsPending.remove(r.id)!=null
                 if(!destroyed && wanted)respond(r,if(pairing.authorized(r.uid))result else Result(W.UNPAIRED))
@@ -287,6 +350,7 @@ class MetadataLookupService:Service(){
     private fun releaseLists(client:IBinder){
         val mine=listsPending.entries.filter{it.value==client}.map{it.key}
         if(listsRunning in mine)listsApi.cancel()
+        if(subtitlesRunning in mine)subtitles.cancel()
         mine.forEach(listsPending::remove)
         listsClients.remove(client)?.let{runCatching{client.unlinkToDeath(it,0)}}
     }
@@ -467,7 +531,7 @@ class MetadataLookupService:Service(){
     }
     override fun onDestroy(){
         destroyed=true;releaseAllExtras();extrasWorker.shutdownNow()
-        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow()
+        listsClients.keys.toList().forEach(::releaseLists);listsApi.cancel();listsArtwork.cancel();listsWorker.shutdownNow();listsImages.shutdownNow();listsIndex.shutdownNow();peopleApi.cancel();peopleWorker.shutdownNow();if(subtitlesRunning!=null)subtitles.cancel();subtitlesWorker.shutdownNow();ratingsWorker.shutdownNow()
         api.cancel();artwork.cancel();cancelImages();worker.shutdownNow();images.shutdownNow();selectedImages.shutdownNow()
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null

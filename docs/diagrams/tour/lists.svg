@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">A list, compared with what you have</title>
+<desc id="description">Pick a list, your device compares it with your catalog, and you see at once what you can play.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">1. Pick a list</text>
+<text x="55.3333" y="114" font-size="18" fill="#a1e8c1" font-weight="700" text-anchor="middle">1</text>
+<rect x="73.3333" y="103" width="110" height="12" rx="5" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="55.3333" y="142" font-size="18" fill="#a1e8c1" font-weight="700" text-anchor="middle">2</text>
+<rect x="73.3333" y="131" width="84" height="12" rx="5" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="55.3333" y="170" font-size="18" fill="#a1e8c1" font-weight="700" text-anchor="middle">3</text>
+<rect x="73.3333" y="159" width="98" height="12" rx="5" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="55.3333" y="198" font-size="18" fill="#a1e8c1" font-weight="700" text-anchor="middle">4</text>
+<rect x="73.3333" y="187" width="72" height="12" rx="5" fill="#23463b" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Popular, new,</text>
+<text x="119.333" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">out on this day</text>
+<path d="M231.667 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.667" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">2. Compare</text>
+<rect x="322" y="86" width="76" height="126" rx="16" fill="#0a1311" stroke="#a1e8c1" stroke-width="3"/>
+<rect x="348" y="93" width="24" height="4" rx="2" fill="#a1e8c1" stroke="none" stroke-width="0"/>
+<path d="M349.6 126l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M349.6 158l7.8 7.8l14.3 -16.9" fill="none" stroke="#a1e8c1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M352.8 178.8l14.4 14.4m0 -14.4l-14.4 14.4" fill="none" stroke="#f09a8c" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="360" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">On your own</text>
+<text x="360" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">device</text>
+<path d="M472.333 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="499.333" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="600.667" y="46" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">3. Ready to play</text>
+<svg x="520.667" y="104" width="48" height="66" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<svg x="576.667" y="104" width="48" height="66" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<rect x="632.667" y="104" width="48" height="66" rx="9" fill="none" stroke="#c0d3ca" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="656.667" y="147" font-size="30" fill="#c0d3ca" font-weight="700" text-anchor="middle">?</text>
+<text x="600.667" y="200" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">2 / 3</text>
+<text x="600.667" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">And what is</text>
+<text x="600.667" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">still missing</text>
+</g>
+</svg>

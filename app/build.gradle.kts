@@ -10,11 +10,13 @@ android {
         applicationId = "nl.streamcore.metadata.tmdb"
         minSdk = 29
         targetSdk = 35
-        versionCode = 22
-        versionName = "0.8.1"
+        versionCode = 28
+        versionName = "0.8.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
+        // Installs next to the signed release, like StreamCore Test: trying a build must not cost the token, logo and pairing.
+        debug { applicationIdSuffix = ".uat" }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -31,11 +33,11 @@ abstract class DemoAssets : DefaultTask() {
     @get:Internal abstract val root: DirectoryProperty
     @get:OutputDirectory abstract val output: DirectoryProperty
     @get:javax.inject.Inject abstract val files: FileSystemOperations
-    @TaskAction fun copy() { files.sync { from(root) { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "video/*"); }; into(output) } }
+    @TaskAction fun copy() { files.sync { from(root) { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "people/*.jpg", "video/*"); }; into(output) } }
 }
 val demoAssets = tasks.register<DemoAssets>("demoAssets") {
     root = rootProject.layout.projectDirectory.dir("Demo-data")
-    source.from(rootProject.fileTree("Demo-data") { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "video/*") })
+    source.from(rootProject.fileTree("Demo-data") { include("metadata.json", "posters/*.jpg", "backdrops/*.jpg", "people/*.jpg", "video/*") })
 }
 androidComponents { onVariants { it.sources.assets?.addGeneratedSourceDirectory(demoAssets, DemoAssets::output) } }
 dependencies {
@@ -52,6 +54,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }

@@ -49,6 +49,45 @@ class TmdbClientTest {
             assertEquals(8.0,e.match.rating!!,0.0)
         }
     }
+    /** The service sends the title and poster of the country of origin when it has none in the language that was asked for. */
+    @Test fun aTitleWithoutTranslationComesInEnglish(){
+        fun row(title:String)="""{"id":42,"title":"$title","original_title":"\ud56d\uad6c 2","original_language":"ko","release_date":"2024-01-01","poster_path":"/Korean.jpg"}"""
+        fun images(vararg p:String)=""","images":{"posters":[${p.joinToString(",")}]}}"""
+        val original="\ud56d\uad6c 2"
+        MockWebServer().use{server->
+            val c=TmdbClient(server.url("/3/"))
+            fun answers(vararg body:String)=body.forEach{server.enqueue(MockResponse().setBody(it))}
+            answers("""{"results":[${row(original)}]}""","""{"results":[${row("Harbor 2")}]}""")
+            val found=(c.search(Lookup("Harbor 2","MOVIE",2024,"nl-NL"),"synthetic") as SearchOutcome.Results).matches.single()
+            assertEquals("Harbor 2" to original,found.title to found.originalTitle)
+            assertEquals("The poster is compared with the one of the stream","/Korean.jpg",found.posterPath)
+            assertEquals(listOf("nl-NL","en-US"),List(2){server.takeRequest().requestUrl!!.queryParameter("language")})
+
+            answers(row(original),row("Harbor 2").dropLast(1)+images("""{"iso_639_1":null,"file_path":"/Plain.jpg"}""","""{"iso_639_1":"en","file_path":"/English.jpg"}"""))
+            fun details(m:Match)=mapDetails(m,(c.details(m,"nl-NL","synthetic") as ApiOutcome.Data).json,"nl-NL")
+            details(found).let{assertEquals("Harbor 2" to "/English.jpg",it.match.title to it.posterPath)}
+            server.takeRequest();assertEquals("nl,en,null",server.takeRequest().requestUrl!!.queryParameter("include_image_language"))
+            // Refreshing a title that was stored with its original name.
+            val stored=Match("42",original,"MOVIE",2024,"",null,null)
+            answers(row(original),row("Harbor 2").dropLast(1)+images("""{"iso_639_1":"en","file_path":"/English.jpg"}""","""{"iso_639_1":"nl","file_path":"/Dutch.jpg"}"""))
+            details(stored).let{assertEquals("Harbor 2" to "/Dutch.jpg",it.match.title to it.posterPath)}
+            answers(row("Haven 2"),row("Harbor 2").dropLast(1)+images("""{"iso_639_1":"en","file_path":"/English.jpg"}""","""{"iso_639_1":null,"file_path":"/Korean.jpg"}"""))
+            details(stored).let{assertEquals("A translated title and a poster without text stay","Haven 2" to "/Korean.jpg",it.match.title to it.posterPath)}
+            // Nothing in English either, or no answer: what there is.
+            answers(row(original),row(original).dropLast(1)+images());details(stored).let{assertEquals(original to "/Korean.jpg",it.match.title to it.posterPath)}
+            answers(row(original));server.enqueue(MockResponse().setResponseCode(500));details(stored).let{assertEquals(original,it.match.title)}
+        }
+    }
+    @Test fun aTitleInTheLanguageOfTheUserOrInEnglishTakesOneRequest(){
+        for((language,original) in listOf("nl-NL" to "en","nl-NL" to "nl","en-US" to "ko"))MockWebServer().use{server->
+            val c=TmdbClient(server.url("/3/"))
+            val row="""{"id":42,"title":"Film","original_title":"Film","original_language":"$original"}"""
+            server.enqueue(MockResponse().setBody("""{"results":[$row]}"""));server.enqueue(MockResponse().setBody(row))
+            val m=(c.search(Lookup("Film","MOVIE",null,language),"synthetic") as SearchOutcome.Results).matches.single()
+            assertTrue(c.details(m,language,"synthetic") is ApiOutcome.Data)
+            assertEquals(2,server.requestCount)
+        }
+    }
     @Test fun invalidPathsAndMismatchedDetailsAreRejected(){
         assertNull(imagePath("https://example.test/secret.jpg"))
         assertNull(imagePath("/../secret.jpg"))

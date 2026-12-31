@@ -45,8 +45,19 @@ class DemoMetadataTest{
         }
         assertTrue(outside.isEmpty())
     }
+    /** Every title with a score also has one of the second demo source, found through the identifier in its details. */
+    @Test fun theOrderOfScoresHasSomethingToShow(){
+        val scored=(rows("movies")+rows("series")).filter{it.optInt("votes")>0};assertTrue(scored.size>=60)
+        for(o in scored){
+            val id=o.getLong("id").toString();val kind=if(o.has("released"))"MOVIE" else "SERIES";val match=Match(id,"x",kind,null,"",null,null)
+            val known=JSONObject(mapDetails(match,checkNotNull(demo.answer(detailUrl(match,nl),true)),nl).extended).getJSONArray("identifiers").getJSONObject(0)
+            assertEquals(RatingSources.DEMO_NAMESPACE,known.getString("namespace"))
+            assertTrue(demo.audience(listOf(known.getString("value"))).single().let{it.valid() && it.votes!=o.getInt("votes")})
+        }
+        assertEquals(listOf(RatingSources.DEMO,"own"),RatingSources.all(null,demo,true).map{it.id});assertTrue(RatingSources.all(null,demo,true).all{it.valid()})
+    }
     @Test fun everyCollectionHasAStoryOrder(){
-        val index=lists.seriesIndex().value();assertEquals(rows("collections").size,index.size)
+        val index=lists.seriesIndex().value();assertEquals(rows("collections").count{!it.optBoolean("own")},index.size)
         for(ref in index){
             val s=lists.series(ref.id,nl,token).value()!!
             assertTrue(s.title,s.complete && s.items.all{it.namespace=="DEMO" && it.valid()});assertEquals(s.items.map{it.externalId}.toSet(),s.timeline.map{it.externalId}.toSet())
@@ -54,6 +65,10 @@ class DemoMetadataTest{
             assertEquals(s,lists.seriesOf(s.items.first().externalId,nl,token).value());assertFalse(s.attribution.contains("endorsed"))
             assertNotNull(ListsCodec.series(s))
         }
+        // A film of a series can have a smaller collection of its own; a film without one says so.
+        val small=rows("collections").single{it.optBoolean("own")};val first=small.getJSONArray("story").getJSONObject(0).getLong("movie").toString()
+        assertEquals("c."+small.getLong("id"),lists.ownCollectionOf(first,nl,token).value()!!.id);assertNotEquals("c."+small.getLong("id"),lists.seriesOf(first,nl,token).value()!!.id)
+        assertNull(lists.ownCollectionOf("9900001050",nl,token).value())
         // The seasons were made in another order than they take place.
         val time=index.first{it.title=="Time Examples"}.let{lists.series(it.id,nl,token).value()!!}
         assertNotEquals(time.items.map{it.externalId},time.timeline.map{it.externalId})
@@ -86,6 +101,19 @@ class DemoMetadataTest{
         }
         today=LocalDate.of(2026,12,26);assertEquals(setOf("Neonrivier","The Lattice"),lists.items(ExternalLists.BIRTHDAY,"all",1,nl,token).value().items.map{it.title}.toSet())
         assertTrue(outside.isEmpty())
+    }
+    @Test fun everyPersonHasWorkAndPortraitsExist(){
+        val people=rows("people");val without=people.filter{!it.has("photo")};assertTrue(without.size in 1..6)
+        val credited=(rows("movies")+rows("series")).flatMap{o->listOf("cast","crew").flatMap{k->o.getJSONArray(k).let{a->(0 until a.length()).map{a.getJSONObject(it).getLong("person")}}}}.toSet()
+        for(p in people){
+            val work=People(api){today}.work(p.getLong("id").toString(),nl,token,"").value();assertTrue(work.valid())
+            assertEquals(p.getString("name"),p.getLong("id") in credited,work.titles.isNotEmpty())
+            if(p.has("photo"))assertTrue(File(root,"people/${p.getString("photo")}.jpg").isFile)
+        }
+        // Played in it and wrote it: one film.
+        val both=People(api){today}.work("9900004001",nl,token,"").value().titles.single{it.externalId=="9900001001"};assertEquals(listOf("Commissaris Vos","Screenplay"),both.roles)
+        val match=Match("9900001001","x","MOVIE",null,"",null,null);val cast=JSONObject(mapDetails(match,demo.answer(detailUrl(match,nl),true)!!,nl).extended).getJSONArray("cast")
+        assertEquals("9900004004" to "/scdemo-people-elias-stormhoek.jpg",cast.getJSONObject(0).let{it.getString("person") to it.getString("photo")});assertTrue(outside.isEmpty())
     }
     @Test fun withAnAccountOnlyDemoTitlesStayHere(){
         assertEquals(1,(matches("Asfaltkoning",2024,access="own-token") as SearchOutcome.Results).matches.size);assertTrue(outside.isEmpty())

@@ -1,14 +1,18 @@
-# From book to film, and anniversaries today
+# Writers and anniversaries
 
-![A writer and a shelf of books, and the films and series that came from them](diagrams/tour/books.svg)
+<img src="../images/showcase/books.webp" alt="From book to film. A list of writers, and the films and series based on the work of one of them." width="100%">
 
-![A calendar page of 26 December points to films of 2016, 2001 and 1976](diagrams/tour/birthday.svg)
+Pick a writer and see every film and series from the books. Or see what came out on this very day, years ago.
+
+![A writer and a shelf of books, and the films and series that came from them](../diagrams/tour/books.svg)
+
+![A calendar page of 26 December points to films of 2016, 2001 and 1976](../diagrams/tour/birthday.svg)
 
 Two list sources since v0.8.0. StreamCore shows them under *Discover lists*, like every other source; it knows nothing about them in advance.
 
 ## From book to film
 
-- The choice of 40 writers is in [`writers.txt`](../app/src/main/resources/writers.txt): a TMDB person number and a name, compared with Wikidata (P4985, CC0). Opening the choice asks nothing over the internet.
+- The choice of 40 writers is in [`writers.txt`](../../app/src/main/resources/writers.txt): a TMDB person number and a name, compared with Wikidata (P4985, CC0). Opening the choice asks nothing over the internet.
 - Searching finds any other person that TMDB knows as a writer.
 - The titles come from TMDB when you open a writer. A film or series counts when the writer is credited for a novel, book, short story, original story, play, comic, or as author or for the characters. A script that someone wrote for a film does not count.
 - What most people rated comes first, with at most 200 titles.
@@ -23,3 +27,7 @@ Two list sources since v0.8.0. StreamCore shows them under *Discover lists*, lik
 - TMDB decides the date. It is the first known release, which can be a premiere.
 
 Only the number of the writer, your search text or the dates go to TMDB, with your own token. In the demo everything stays on the device.
+
+## Related
+
+[Lists](lists.md) · [Discover and swipe in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/features/discover.md) · [Rights and attribution](../development/attribution.md)

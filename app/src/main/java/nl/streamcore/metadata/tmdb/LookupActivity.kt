@@ -84,7 +84,7 @@ class LookupActivity:ComponentActivity(){
                     caller=caller, pin=pin, extrasOnly=intent.getBooleanExtra("extrasOnly",false),
                     lastCheck=experience.getLong("last_check",0L), traffic=api.snapshot(),
                     theme=experience.getString("theme","system") ?: "system",together=together,
-                    series=SeriesList(this).state(),version=packageManager.getPackageInfo(packageName,0).versionName.orEmpty(),demo=DemoMode.on)
+                    series=SeriesList(this).state(),imdb=ImdbRatings(this).state(),version=packageManager.getPackageInfo(packageName,0).let{it.versionName+" · build "+it.longVersionCode},demo=DemoMode.on,subtitles=SubtitleSources(this).states())
             }
             CompanionExperience(snapshot,nl,busy,modernStatus,
                 CompanionActions(
@@ -116,7 +116,13 @@ class LookupActivity:ComponentActivity(){
                     close={finish()},
                     updateSeries={SeriesList(this).enabled=it;refresh()},
                     checkSeries={checkSeries()},
-                    allSources={TrailerSources.registry.forEach{TrailerSources(this).setEnabled(it.id,true)};SeriesList(this).enabled=true;refresh()},
+                    imdb={on->ImdbRatings(this).enabled=on;refresh();if(on)fetchImdb() else message(tr("IMDb-cijfers verwijderd van dit toestel.","IMDb scores removed from this device."))},
+                    fetchImdb={fetchImdb()},
+                    subtitle={id,on->SubtitleSources(this).setEnabled(id,on);refresh();if(on && SubtitleSources(this).states().none{it.id==id && it.key})editSubtitleAccount(id)},
+                    subtitleAccount={editSubtitleAccount(it)},
+                    forgetSubtitle={id->runCatching{SubtitleSources(this).accounts.let{if(id=="subdl")it.forgetSubdl() else it.forgetOpen()}}.onSuccess{refresh();message(tr("Sleutel verwijderd.","Key removed."))}.onFailure{message(tr("Verwijderen mislukt.","Deletion failed."))}},
+                    testSubtitle={testSubtitle(it)},
+                    allSources={SubtitleSources(this).setEnabled("gestdown",true);TrailerSources.registry.forEach{TrailerSources(this).setEnabled(it.id,true)};SeriesList(this).enabled=true;val more=!ImdbRatings(this).enabled;ImdbRatings(this).enabled=true;refresh();if(more)fetchImdb()},
                     language={experience.edit().putString("language",it).apply();modernStatus="";refresh()}
                 ))
         }
@@ -152,6 +158,13 @@ class LookupActivity:ComponentActivity(){
             })
         }
     }
+    private fun fetchImdb(){
+        work(tr("IMDb-cijfers ophalen…","Fetching IMDb scores…"),{ImdbRatings(applicationContext).refresh()}){ok->
+            refresh()
+            message(if(ok)tr("IMDb-cijfers opgehaald. StreamCore neemt ze vanzelf over.","IMDb scores fetched. StreamCore takes them over by itself.")
+                else tr("IMDb-cijfers nu niet op te halen. Het wordt later vanzelf opnieuw geprobeerd; tot dan gelden de cijfers van TMDB.","Could not fetch IMDb scores now. It is tried again later by itself; until then the scores of TMDB count."))
+        }
+    }
     private fun testSource(id:String){
         TrailerSources.links.firstOrNull{it.id==id}?.let{source->
             work(tr("Linkformaat ophalen…","Fetching link format…"),{runCatching{trailers.checkLinks(source)}.isSuccess}){ok->
@@ -184,8 +197,9 @@ class LookupActivity:ComponentActivity(){
         if(ok){setResult(RESULT_OK);finish()}else message(tr("Identiteit kon niet worden bevestigd.","Host identity could not be verified."))
     }
     private fun openCore(){
-        val launch=packageManager.getLaunchIntentForPackage("nl.streamcore")
-            ?:packageManager.getLaunchIntentForPackage("nl.streamcore.uat")
+        // A test build belongs to StreamCore Test first, the release to StreamCore.
+        val hosts=listOf("nl.streamcore","nl.streamcore.uat").let{if(packageName.endsWith(".uat"))it.reversed() else it}
+        val launch=hosts.firstNotNullOfOrNull{packageManager.getLaunchIntentForPackage(it)}
         if(launch==null){message(tr("StreamCore is niet geïnstalleerd.","StreamCore is not installed."));return}
         runCatching{startActivity(launch)}.onFailure{message(tr("StreamCore kon niet worden geopend.","Could not open StreamCore."))}
     }
@@ -242,7 +256,7 @@ class LookupActivity:ComponentActivity(){
                 })
             }
         }
-        column.addView(label("This product uses the TMDB API but is not endorsed or certified by TMDB."))
+        column.addView(label(TMDB_NOTICE))
         column.addView(label(tr("Bron van gegevens en afbeeldingen: The Movie Database (TMDB). Alleen voor privégebruik.","Data and artwork source: The Movie Database (TMDB). Private acceptance only.")))
         button(tr("Officiële logo's en bronvermelding","Official logos and attribution")){openOfficial("https://www.themoviedb.org/about/logos-attribution")}
         button(tr("API-voorwaarden en aanmelden","API terms and registration")){openOfficial("https://developer.themoviedb.org/docs/getting-started")}
@@ -344,6 +358,48 @@ class LookupActivity:ComponentActivity(){
                 true
             }.getOrDefault(false)
         }){ok->showHome();message(if(ok)tr("Logo geïmporteerd. Bevestig de beoordeling.","Logo imported. Confirm the review.") else tr("Import mislukt. Gebruik een goedgekeurde PNG van maximaal 512 KiB.","Import failed. Use an approved PNG, maximum 512 KiB."))}
+    }
+    /** One window for the key and, where it helps, the login. What was stored is never shown again. */
+    private fun editSubtitleAccount(id:String){
+        val open=id=="opensubtitles"
+        fun field(label:String,secret:Boolean)=EditText(this).apply{
+            hint=label;setSingleLine(true);importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
+            inputType=InputType.TYPE_CLASS_TEXT or if(secret)InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+        }
+        val key=field(tr("API-sleutel","API key"),true);val user=field(tr("Gebruikersnaam (mag leeg)","User name (optional)"),false);val password=field(tr("Wachtwoord (mag leeg)","Password (optional)"),true)
+        val fields=if(open)listOf(key,user,password) else listOf(key)
+        val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;val p=(20*resources.displayMetrics.density).toInt();setPadding(p,0,p,0);fields.forEach(::addView)}
+        val dialog=AlertDialog.Builder(this).setTitle(SubtitleSources.LABELS.getValue(id)).setView(ScrollView(this).apply{addView(box)})
+            .setMessage(if(open)tr("Maak in je gratis account bij API consumers een sleutel aan. Met je gebruikersnaam en wachtwoord erbij mag je meer ondertitels per dag ophalen. Alles blijft versleuteld op dit toestel en gaat alleen naar OpenSubtitles.com.","Create a key under API consumers in your free account. With your user name and password you may fetch more subtitles a day. Everything stays encrypted on this device and only goes to OpenSubtitles.com.")
+                else tr("Kopieer de sleutel uit je gratis account bij SubDL. Hij blijft versleuteld op dit toestel en gaat alleen naar SubDL.","Copy the key from your free SubDL account. It stays encrypted on this device and only goes to SubDL."))
+            .setNegativeButton(tr("Annuleren","Cancel"),null).setPositiveButton(tr("Opslaan","Save"),null).create()
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+            val k=key.text.toString().trim();val u=user.text.toString().trim();val p=password.text.toString()
+            when{
+                !tokenValid(k)->{key.error=tr("Ongeldige sleutel","Invalid key");return@setOnClickListener}
+                u.isEmpty()!=p.isEmpty()->{(if(u.isEmpty())user else password).error=tr("Vul beide in of laat beide leeg","Fill in both or leave both empty");return@setOnClickListener}
+                u.length>200 || p.length>200->{password.error=tr("Te lang","Too long");return@setOnClickListener}
+            }
+            runCatching{SubtitleSources(this).accounts.let{if(open)it.saveOpen(k,u,p) else it.saveSubdl(k)}}
+                .onSuccess{fields.forEach{it.text.clear()};dialog.dismiss();refresh();testSubtitle(id)}.onFailure{key.error=tr("Veilig opslaan mislukt","Secure storage failed")}
+        }}
+        dialog.show()
+    }
+    private fun testSubtitle(id:String){
+        work(tr("Bron testen…","Testing source…"),{
+            val http=SubtitleHttp("StreamCore Metadata Companion v"+packageManager.getPackageInfo(packageName,0).versionName)
+            // Asking on purpose is a new try, also after a refused login.
+            val accounts=SubtitleSources(applicationContext).accounts.also{it.refused=false}
+            runCatching{SubtitleEngine.providers(http,accounts).first{it.id==id}.check()}
+        }){result->
+            refresh()
+            message(result.fold({q->tr("Bron werkt.","Source works.")+(q?.let{tr(" Vandaag nog "," Left today: ")+it.remaining+(it.allowed?.let{n->tr(" van "," of ")+n}.orEmpty())+"."}.orEmpty())},{e->when(e){
+                is SubtitleAccount->tr("De bron weigert deze sleutel of login. Controleer wat je hebt ingevuld.","The source refuses this key or login. Check what you filled in.")
+                is SubtitleLimit->tr("De bron geeft nu even niets. Probeer het later opnieuw.","The source gives nothing for now. Try again later.")
+                else->tr("Bron niet bereikbaar. Controleer internet en probeer opnieuw.","Source unavailable. Check internet and try again.")
+            }}))
+        }
     }
     private fun showResults(results:List<Match>){
         screen(tr("Kies de juiste titel","Choose TMDB match"))

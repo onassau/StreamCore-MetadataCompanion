@@ -67,6 +67,20 @@ class FilmSeriesTest {
         val saga=data(server(names,answer){it.seriesOf("2","nl-NL","t")})!!
         assertEquals("f.saga",saga.id);assertFalse("films that did not answer are reported",saga.complete)
     }
+    @Test fun aFilmOfAKnownSeriesCanHaveACollectionOfItsOwn(){
+        val answer:(String)->String?={when(it){
+            "movie/3"->film(3,"2010-01-01",""","belongs_to_collection":{"id":30}""")
+            "movie/1"->film(1,"2000-01-01",""","belongs_to_collection":{"id":10}""")
+            "movie/9"->film(9,"2012-01-01")
+            "collection/30"->"""{"id":30,"name":"Voorlopers","parts":[${film(3,"2010-01-01")},${film(51,"2015-01-01")}]}"""
+            "collection/10"->"""{"id":10,"name":"De Saga Collectie","parts":[${listOf(1,2,3,8,9).joinToString(","){film(it,"200$it-01-01")}}]}"""
+            else->null}}
+        assertEquals("f.saga",known.ofFilm("3")?.key?.let{"f.$it"})
+        val own=data(server(answer=answer){it.ownCollectionOf("3","nl-NL","t")})!!
+        assertEquals("c.30",own.id);assertEquals(listOf("3","51"),own.items.map{it.externalId})
+        assertNull("the same series once more",data(server(answer=answer){it.ownCollectionOf("1","nl-NL","t")}))
+        assertNull("in no collection",data(server(answer=answer){it.ownCollectionOf("9","nl-NL","t")}))
+    }
     @Test fun limitsRefusalsAndStrangeReferencesAreNotHiddenAsAnEmptySeries(){
         assertTrue(server(answer={"429"}){it.series("f.saga","nl-NL","t")} is ListOutcome.Problem)
         assertTrue(server(answer={"401"}){it.series("f.saga","nl-NL","t")} is ListOutcome.Problem)

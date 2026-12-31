@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.4.0",
   "namespace": "DEMO",
   "notice": {"nl": "Fictieve demogegevens uit de Metadata Companion. Niet afkomstig van TMDB.", "en": "Fictional demo data from the Metadata Companion. Not sourced from TMDB."},
   "trailer": {"file": "video/bbb-trailer.mp4", "title": "Big Buck Bunny – trailer", "seconds": 33},
@@ -120,31 +120,31 @@
     {"id": 9903, "name": "Kijkhuis Plus"}
   ],
   "people": [
-    {"id": 9900004001, "name": "Mira Valkenhorst"},
-    {"id": 9900004002, "name": "Joris Aldenbrug"},
-    {"id": 9900004003, "name": "Noor Zandmeester"},
-    {"id": 9900004004, "name": "Elias Stormhoek"},
-    {"id": 9900004005, "name": "Femke Lantaarn"},
-    {"id": 9900004006, "name": "Ravi Duinhart"},
-    {"id": 9900004007, "name": "Cato Nachtegaal"},
-    {"id": 9900004008, "name": "Bram IJzerling"},
-    {"id": 9900004009, "name": "Yara Klokkenist"},
+    {"id": 9900004001, "name": "Mira Valkenhorst", "photo": "mira-valkenhorst"},
+    {"id": 9900004002, "name": "Joris Aldenbrug", "photo": "joris-aldenbrug"},
+    {"id": 9900004003, "name": "Noor Zandmeester", "photo": "noor-zandmeester"},
+    {"id": 9900004004, "name": "Elias Stormhoek", "photo": "elias-stormhoek"},
+    {"id": 9900004005, "name": "Femke Lantaarn", "photo": "femke-lantaarn"},
+    {"id": 9900004006, "name": "Ravi Duinhart", "photo": "ravi-duinhart"},
+    {"id": 9900004007, "name": "Cato Nachtegaal", "photo": "cato-nachtegaal"},
+    {"id": 9900004008, "name": "Bram IJzerling", "photo": "bram-ijzerling"},
+    {"id": 9900004009, "name": "Yara Klokkenist", "photo": "yara-klokkenist"},
     {"id": 9900004010, "name": "Otto Vuurwater"},
-    {"id": 9900004011, "name": "Lieve Sterrenberg"},
-    {"id": 9900004012, "name": "Milo Harborne"},
-    {"id": 9900004013, "name": "Iris Quillfeather"},
-    {"id": 9900004014, "name": "Jasper Northway"},
-    {"id": 9900004015, "name": "Wren Ashgrove"},
+    {"id": 9900004011, "name": "Lieve Sterrenberg", "photo": "lieve-sterrenberg"},
+    {"id": 9900004012, "name": "Milo Harborne", "photo": "milo-harborne"},
+    {"id": 9900004013, "name": "Iris Quillfeather", "photo": "iris-quillfeather"},
+    {"id": 9900004014, "name": "Jasper Northway", "photo": "jasper-northway"},
+    {"id": 9900004015, "name": "Wren Ashgrove", "photo": "wren-ashgrove"},
     {"id": 9900004016, "name": "Theo Marlowe-Finch"},
-    {"id": 9900004017, "name": "Saskia Ebbestroom"},
-    {"id": 9900004018, "name": "Idris Lanternwood"},
-    {"id": 9900004019, "name": "Hanna Lichtveld"},
+    {"id": 9900004017, "name": "Saskia Ebbestroom", "photo": "saskia-ebbestroom"},
+    {"id": 9900004018, "name": "Idris Lanternwood", "photo": "idris-lanternwood"},
+    {"id": 9900004019, "name": "Hanna Lichtveld", "photo": "hanna-lichtveld"},
     {"id": 9900004020, "name": "Ruben Kompas"},
-    {"id": 9900004021, "name": "Ada Winterbourne"},
-    {"id": 9900004022, "name": "Felix Grauwacke"},
-    {"id": 9900004023, "name": "Odette Zeewind"},
-    {"id": 9900004024, "name": "Casper Bliksemaar"},
-    {"id": 9900004025, "name": "Elsa Brandwacht"},
+    {"id": 9900004021, "name": "Ada Winterbourne", "photo": "ada-winterbourne"},
+    {"id": 9900004022, "name": "Felix Grauwacke", "photo": "felix-grauwacke"},
+    {"id": 9900004023, "name": "Odette Zeewind", "photo": "odette-zeewind"},
+    {"id": 9900004024, "name": "Casper Bliksemaar", "photo": "casper-bliksemaar"},
+    {"id": 9900004025, "name": "Elsa Brandwacht", "photo": "elsa-brandwacht"},
     {"id": 9900004026, "name": "Cornelis Inktpot"}
   ],
   "collections": [
@@ -240,6 +240,20 @@
         {"movie": 9900001057, "label": "3 · Herfst"},
         {"movie": 9900001054, "label": "4 · Winter"}
       ]
+    },
+    {
+      "id": 9900003007,
+      "key": "demo-first-keepers",
+      "own": true,
+      "title": {"nl": "De Eerste Wachters", "en": "The First Keepers"},
+      "overview": {"nl": "De drie films over de eerste bewoners van de vuurtoren.", "en": "The three films about the first people in the lighthouse."},
+      "note": "",
+      "poster": "het-zwijgende-baken",
+      "story": [
+        {"movie": 9900001028},
+        {"movie": 9900001027},
+        {"movie": 9900001029}
+      ]
     }
   ],
   "movies": [
@@ -257,6 +271,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.8,
       "votes": 4210,
+      "audience": {"rating": 8.4, "votes": 101047},
       "poster": "asfaltkoning",
       "backdrop": "asfaltkoning",
       "cast": [
@@ -265,7 +280,8 @@
         {"person": 9900004018, "character": "De Monteur"}
       ],
       "crew": [
-        {"person": 9900004020, "job": "Director"}
+        {"person": 9900004020, "job": "Director"},
+        {"person": 9900004001, "job": "Screenplay"}
       ],
       "services": [9901, 9902],
       "scenario": "Zes streams: 4K, 1080p, ondertiteld, Engels, multi-audio en een Franse titel.",
@@ -283,6 +299,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 8.6,
       "votes": 2874,
+      "audience": {"rating": 8.7, "votes": 71864},
       "poster": "blauwdruk",
       "backdrop": "blauwdruk",
       "cast": [
@@ -309,6 +326,7 @@
       "certification": {"NL": "14", "US": "PG-13"},
       "rating": 7.2,
       "votes": 1930,
+      "audience": {"rating": 7.0, "votes": 50201},
       "poster": "neonrivier",
       "backdrop": "neonrivier",
       "cast": [
@@ -334,6 +352,7 @@
       "certification": {"NL": "6", "US": "PG"},
       "rating": 7.4,
       "votes": 1544,
+      "audience": {"rating": 7.9, "votes": 41716},
       "poster": "stof-en-sterren",
       "backdrop": "stof-en-sterren",
       "cast": [
@@ -359,6 +378,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.6,
       "votes": 3302,
+      "audience": {"rating": 7.5, "votes": 92491},
       "poster": "violet-protocol",
       "backdrop": "violet-protocol",
       "cast": [
@@ -387,6 +407,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.8,
       "votes": 2105,
+      "audience": {"rating": 8.1, "votes": 61087},
       "poster": "onder-het-ijs",
       "backdrop": "onder-het-ijs",
       "cast": [
@@ -411,6 +432,7 @@
       "certification": {"NL": "6", "US": "PG"},
       "rating": 7.1,
       "votes": 980,
+      "audience": {"rating": 6.7, "votes": 29449},
       "poster": "gouden-uur",
       "backdrop": "gouden-uur",
       "cast": [
@@ -435,6 +457,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 7.9,
       "votes": 2650,
+      "audience": {"rating": 8.0, "votes": 82206},
       "poster": "northbound",
       "backdrop": "northbound",
       "cast": [
@@ -460,6 +483,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 7.7,
       "votes": 1822,
+      "audience": {"rating": 7.5, "votes": 58367},
       "poster": "harborline",
       "backdrop": "harborline",
       "cast": [
@@ -484,6 +508,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 8.1,
       "votes": 1377,
+      "audience": {"rating": 8.6, "votes": 45511},
       "poster": "de-klokkenmaker-van-delft",
       "backdrop": "de-klokkenmaker-van-delft",
       "cast": [
@@ -509,6 +534,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.5,
       "votes": 1610,
+      "audience": {"rating": 7.4, "votes": 54817},
       "poster": "kapitein-kruimel",
       "backdrop": "kapitein-kruimel",
       "cast": [
@@ -533,6 +559,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 6.9,
       "votes": 702,
+      "audience": {"rating": 7.2, "votes": 24654},
       "poster": "het-geheime-eekhoornfeest",
       "backdrop": "het-geheime-eekhoornfeest",
       "cast": [
@@ -557,6 +584,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 6.8,
       "votes": 1995,
+      "audience": {"rating": 6.4, "votes": 71911},
       "poster": "middernacht-op-spoor-9",
       "backdrop": "middernacht-op-spoor-9",
       "cast": [
@@ -581,6 +609,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.0,
       "votes": 864,
+      "audience": {"rating": 7.1, "votes": 32066},
       "poster": "duet-voor-twee-fietsen",
       "backdrop": "duet-voor-twee-fietsen",
       "cast": [
@@ -605,6 +634,7 @@
       "certification": {"NL": "6", "US": "PG"},
       "rating": 7.3,
       "votes": 1120,
+      "audience": {"rating": 7.1, "votes": 42665},
       "poster": "kookpunt",
       "backdrop": "kookpunt",
       "cast": [
@@ -631,6 +661,7 @@
       "certification": {"NL": "6", "US": "PG"},
       "rating": 8.3,
       "votes": 3120,
+      "audience": {"rating": 8.8, "votes": 121792},
       "poster": "paper-moons",
       "backdrop": "paper-moons",
       "cast": [
@@ -655,6 +686,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 8.4,
       "votes": 1288,
+      "audience": {"rating": 8.3, "votes": 29743},
       "poster": "koraal",
       "backdrop": "koraal",
       "cast": [
@@ -680,6 +712,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 8.0,
       "votes": 5120,
+      "audience": {"rating": 8.3, "votes": 123006},
       "poster": "the-long-orbit",
       "backdrop": "the-long-orbit",
       "cast": [
@@ -704,6 +737,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.9,
       "votes": 640,
+      "audience": {"rating": 7.5, "votes": 16133},
       "poster": "lantern-street",
       "backdrop": "lantern-street",
       "cast": [
@@ -730,6 +764,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.2,
       "votes": 318,
+      "audience": {"rating": 7.3, "votes": 8408},
       "poster": "zomerstorm",
       "backdrop": "zomerstorm",
       "cast": [
@@ -755,6 +790,7 @@
       "certification": {"NL": "6", "US": "PG"},
       "rating": 7.6,
       "votes": 1204,
+      "audience": {"rating": 7.4, "votes": 32655},
       "poster": "de-laatste-walvis",
       "backdrop": "de-laatste-walvis",
       "cast": [
@@ -779,6 +815,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 8.2,
       "votes": 905,
+      "audience": {"rating": 8.7, "votes": 25494},
       "poster": "nachtegaal",
       "backdrop": "nachtegaal",
       "cast": [
@@ -804,6 +841,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 6.4,
       "votes": 433,
+      "audience": {"rating": 6.3, "votes": 12718},
       "poster": "vals-plat",
       "backdrop": "vals-plat",
       "cast": [
@@ -852,6 +890,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.4,
       "votes": 512,
+      "audience": {"rating": 7.7, "votes": 15528},
       "poster": "kleine-reus",
       "backdrop": "kleine-reus",
       "cast": [
@@ -877,6 +916,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.0,
       "votes": 1650,
+      "audience": {"rating": 6.6, "votes": 51325},
       "poster": "de-laatste-vuurtoren",
       "backdrop": "de-laatste-vuurtoren",
       "cast": [
@@ -904,6 +944,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.3,
       "votes": 1190,
+      "audience": {"rating": 7.4, "votes": 38262},
       "poster": "het-verdronken-eiland",
       "backdrop": "het-verdronken-eiland",
       "cast": [
@@ -929,6 +970,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.7,
       "votes": 1422,
+      "audience": {"rating": 7.5, "votes": 47115},
       "poster": "de-wachter-van-kaap-noord",
       "backdrop": "de-wachter-van-kaap-noord",
       "cast": [
@@ -954,6 +996,7 @@
       "certification": {"NL": "14", "US": "PG-13"},
       "rating": 7.9,
       "votes": 1718,
+      "audience": {"rating": 8.4, "votes": 58608},
       "poster": "het-zwijgende-baken",
       "backdrop": "het-zwijgende-baken",
       "cast": [
@@ -979,6 +1022,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 7.2,
       "votes": 876,
+      "audience": {"rating": 7.1, "votes": 30863},
       "poster": "terug-naar-de-kust",
       "backdrop": "terug-naar-de-kust",
       "cast": [
@@ -1003,6 +1047,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.4,
       "votes": 944,
+      "audience": {"rating": 7.7, "votes": 34194},
       "poster": "de-tweede-nacht",
       "backdrop": "de-tweede-nacht",
       "cast": [
@@ -1028,6 +1073,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.8,
       "votes": 1093,
+      "audience": {"rating": 7.4, "votes": 40658},
       "poster": "storm-op-komst",
       "backdrop": "storm-op-komst",
       "cast": [
@@ -1053,6 +1099,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.6,
       "votes": 655,
+      "audience": {"rating": 7.7, "votes": 25114},
       "poster": "het-laatste-signaal",
       "backdrop": "het-laatste-signaal",
       "cast": [
@@ -1078,6 +1125,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 7.1,
       "votes": 1810,
+      "audience": {"rating": 6.9, "votes": 70821},
       "poster": "noorderlicht",
       "backdrop": "noorderlicht",
       "cast": [
@@ -1103,6 +1151,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 7.4,
       "votes": 1504,
+      "audience": {"rating": 7.9, "votes": 34830},
       "poster": "noorderlicht-poolnacht",
       "backdrop": "noorderlicht-poolnacht",
       "cast": [
@@ -1128,6 +1177,7 @@
       "certification": {"NL": "9", "US": "PG"},
       "rating": 7.8,
       "votes": 1702,
+      "audience": {"rating": 7.7, "votes": 41093},
       "poster": "noorderlicht-dageraad",
       "backdrop": "noorderlicht-dageraad",
       "cast": [
@@ -1153,6 +1203,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.5,
       "votes": 2044,
+      "audience": {"rating": 7.8, "votes": 51352},
       "poster": "zandzee",
       "backdrop": "zandzee",
       "cast": [
@@ -1178,6 +1229,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.7,
       "votes": 1761,
+      "audience": {"rating": 7.3, "votes": 46045},
       "poster": "rood-zand",
       "backdrop": "rood-zand",
       "cast": [
@@ -1203,6 +1255,7 @@
       "certification": {"NL": "12", "US": "PG-13"},
       "rating": 7.9,
       "votes": 820,
+      "audience": {"rating": 8.0, "votes": 22406},
       "poster": "zandstorm",
       "backdrop": "zandstorm",
       "cast": [
@@ -1228,6 +1281,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.4,
       "votes": 9120,
+      "audience": {"rating": 8.2, "votes": 255633},
       "poster": "the-frozen-rampart",
       "backdrop": "the-frozen-rampart",
       "cast": [
@@ -1254,6 +1308,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.5,
       "votes": 8240,
+      "audience": {"rating": 9.0, "votes": 239240},
       "poster": "a-crown-of-embers",
       "backdrop": "a-crown-of-embers",
       "cast": [
@@ -1279,6 +1334,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.9,
       "votes": 10240,
+      "audience": {"rating": 8.8, "votes": 307487},
       "poster": "the-crimson-feast",
       "backdrop": "the-crimson-feast",
       "cast": [
@@ -1304,6 +1360,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.3,
       "votes": 7710,
+      "audience": {"rating": 8.6, "votes": 239304},
       "poster": "the-dragon-heiress",
       "backdrop": "the-dragon-heiress",
       "cast": [
@@ -1329,6 +1386,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 7.8,
       "votes": 6120,
+      "audience": {"rating": 7.4, "votes": 196141},
       "poster": "the-salt-oath",
       "backdrop": "the-salt-oath",
       "cast": [
@@ -1354,6 +1412,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 9.0,
       "votes": 11020,
+      "audience": {"rating": 9.1, "votes": 363968},
       "poster": "field-of-broken-banners",
       "backdrop": "field-of-broken-banners",
       "cast": [
@@ -1380,6 +1439,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 7.6,
       "votes": 8800,
+      "audience": {"rating": 7.4, "votes": 299515},
       "poster": "the-long-dark",
       "backdrop": "the-long-dark",
       "cast": [
@@ -1405,6 +1465,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 6.4,
       "votes": 12100,
+      "audience": {"rating": 6.9, "votes": 423822},
       "poster": "the-last-throne",
       "backdrop": "the-last-throne",
       "cast": [
@@ -1431,6 +1492,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.4,
       "votes": 5400,
+      "audience": {"rating": 8.3, "votes": 194729},
       "poster": "house-of-the-first-flame",
       "backdrop": "house-of-the-first-flame",
       "cast": [
@@ -1458,6 +1520,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 8.7,
       "votes": 14200,
+      "audience": {"rating": 9.0, "votes": 525736},
       "poster": "the-lattice",
       "backdrop": "the-lattice",
       "cast": [
@@ -1484,6 +1547,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 7.3,
       "votes": 10400,
+      "audience": {"rating": 6.9, "votes": 395543},
       "poster": "the-lattice-2",
       "backdrop": "the-lattice-2",
       "cast": [
@@ -1510,6 +1574,7 @@
       "certification": {"NL": "16", "US": "R"},
       "rating": 6.8,
       "votes": 9800,
+      "audience": {"rating": 6.9, "votes": 382550},
       "poster": "the-lattice-3",
       "backdrop": "the-lattice-3",
       "cast": [
@@ -1535,6 +1600,7 @@
       "certification": {"NL": "14", "US": "PG-13"},
       "rating": 6.1,
       "votes": 5100,
+      "audience": {"rating": 5.9, "votes": 117657},
       "poster": "the-lattice-4",
       "backdrop": "the-lattice-4",
       "cast": [
@@ -1585,6 +1651,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.2,
       "votes": 610,
+      "audience": {"rating": 7.7, "votes": 15004},
       "poster": "time-examples-winter",
       "backdrop": "time-examples-winter",
       "cast": [
@@ -1611,6 +1678,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.4,
       "votes": 702,
+      "audience": {"rating": 7.3, "votes": 17921},
       "poster": "time-examples-summer",
       "backdrop": "time-examples-summer",
       "cast": [
@@ -1636,6 +1704,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.9,
       "votes": 890,
+      "audience": {"rating": 8.2, "votes": 23518},
       "poster": "time-examples-spring",
       "backdrop": "time-examples-spring",
       "cast": [
@@ -1661,6 +1730,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.6,
       "votes": 574,
+      "audience": {"rating": 7.2, "votes": 15883},
       "poster": "time-examples-autumn",
       "backdrop": "time-examples-autumn",
       "cast": [
@@ -1686,6 +1756,7 @@
       "certification": {"NL": "AL", "US": "G"},
       "rating": 7.7,
       "votes": 298,
+      "audience": {"rating": 7.8, "votes": 8736},
       "poster": "time-examples-leap-day",
       "backdrop": "time-examples-leap-day",
       "cast": [
@@ -1712,6 +1783,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 8.9,
       "votes": 6400,
+      "audience": {"rating": 8.7, "votes": 185999},
       "poster": "interstellar-dawn",
       "backdrop": "interstellar-dawn",
       "cast": [
@@ -1786,6 +1858,7 @@
       "certification": {"NL": "16", "US": "TV-MA"},
       "rating": 8.2,
       "votes": 4100,
+      "audience": {"rating": 8.7, "votes": 123406},
       "poster": "glass-city",
       "backdrop": "glass-city",
       "cast": [
@@ -1839,6 +1912,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 8.0,
       "votes": 2900,
+      "audience": {"rating": 7.9, "votes": 90313},
       "poster": "silent-orbit",
       "backdrop": "silent-orbit",
       "cast": [
@@ -1893,6 +1967,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 7.8,
       "votes": 1500,
+      "audience": {"rating": 8.1, "votes": 48420},
       "poster": "winter-atlas",
       "backdrop": "winter-atlas",
       "cast": [
@@ -1933,6 +2008,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 7.5,
       "votes": 1320,
+      "audience": {"rating": 7.1, "votes": 43987},
       "poster": "northern-line",
       "backdrop": "northern-line",
       "cast": [
@@ -1973,6 +2049,7 @@
       "certification": {"NL": "16", "US": "TV-MA"},
       "rating": 7.3,
       "votes": 1880,
+      "audience": {"rating": 7.4, "votes": 64354},
       "poster": "signal-lost",
       "backdrop": "signal-lost",
       "cast": [
@@ -2026,6 +2103,7 @@
       "certification": {"NL": "14", "US": "TV-14"},
       "rating": 7.9,
       "votes": 2210,
+      "audience": {"rating": 7.7, "votes": 77791},
       "poster": "iron-garden",
       "backdrop": "iron-garden",
       "cast": [
@@ -2090,6 +2168,7 @@
       "certification": {"NL": "9", "US": "TV-PG"},
       "rating": 7.1,
       "votes": 990,
+      "audience": {"rating": 7.6, "votes": 36088},
       "poster": "de-polderpolitie",
       "backdrop": "de-polderpolitie",
       "cast": [
@@ -2139,6 +2218,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 7.7,
       "votes": 870,
+      "audience": {"rating": 7.6, "votes": 32645},
       "poster": "duinhuis",
       "backdrop": "duinhuis",
       "cast": [
@@ -2180,6 +2260,7 @@
       "certification": {"NL": "AL", "US": "TV-Y"},
       "rating": 8.1,
       "votes": 1340,
+      "audience": {"rating": 8.4, "votes": 51382},
       "poster": "kleine-kosmos",
       "backdrop": "kleine-kosmos",
       "cast": [
@@ -2222,6 +2303,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 8.0,
       "votes": 1210,
+      "audience": {"rating": 7.6, "votes": 47659},
       "poster": "nachtdienst",
       "backdrop": "nachtdienst",
       "cast": [
@@ -2275,6 +2357,7 @@
       "certification": {"NL": "AL", "US": "TV-Y"},
       "rating": 6.7,
       "votes": 540,
+      "audience": {"rating": 6.8, "votes": 12896},
       "poster": "keukenbaas",
       "backdrop": "keukenbaas",
       "cast": [
@@ -2314,6 +2397,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 8.6,
       "votes": 2050,
+      "audience": {"rating": 8.4, "votes": 49683},
       "poster": "the-cartographers",
       "backdrop": "the-cartographers",
       "cast": [
@@ -2370,6 +2454,7 @@
       "certification": {"NL": "6", "US": "TV-G"},
       "rating": 8.0,
       "votes": 760,
+      "audience": {"rating": 8.5, "votes": 19490},
       "poster": "het-archief",
       "backdrop": "het-archief",
       "cast": [
@@ -2408,6 +2493,7 @@
       "certification": {"NL": "9", "US": "TV-PG"},
       "rating": 7.4,
       "votes": 610,
+      "audience": {"rating": 7.3, "votes": 16357},
       "poster": "station-zuid",
       "backdrop": "station-zuid",
       "cast": [
@@ -2449,6 +2535,7 @@
       "certification": {"NL": "12", "US": "TV-14"},
       "rating": 8.1,
       "votes": 730,
+      "audience": {"rating": 8.4, "votes": 20214},
       "poster": "tidebreak",
       "backdrop": "tidebreak",
       "cast": [
@@ -2489,6 +2576,7 @@
       "certification": {"NL": "14", "US": "TV-14"},
       "rating": 7.6,
       "votes": 900,
+      "audience": {"rating": 7.2, "votes": 25711},
       "poster": "paper-empire",
       "backdrop": "paper-empire",
       "cast": [

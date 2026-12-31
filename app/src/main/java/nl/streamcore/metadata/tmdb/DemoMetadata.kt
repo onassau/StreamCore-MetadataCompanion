@@ -1,5 +1,6 @@
 package nl.streamcore.metadata.tmdb
 
+import nl.streamcore.ipc.ExternalScore
 import okhttp3.HttpUrl
 import org.json.JSONArray
 import org.json.JSONObject
@@ -16,13 +17,14 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     private fun table(name:String)=data.getJSONArray(name).objects().associateBy{it.getLong("id")}
     private val movies=table("movies");private val series=table("series");private val people=table("people")
     private val collections=table("collections");private val lists=table("lists");private val services=table("services")
+    /** A film in two collections belongs to the later one, like the smaller collection that a service names for it. */
     private val collectionOf=collections.values.flatMap{c->c.getJSONArray("story").objects().map{it.getLong("movie") to c}}.toMap()
     val notice:String=data.getJSONObject("notice").getString("nl")
     val trailerFile:String=data.getJSONObject("trailer").getString("file")
     val trailerTitle:String=data.getJSONObject("trailer").getString("title")
     val trailerSeconds:Int=data.getJSONObject("trailer").getInt("seconds")
-    /** Story orders, in the same form as the bundled knowledge about real series. */
-    val filmSeries=collections.values.map{c->FilmSeries.Series(c.getString("key"),c.getJSONObject("title").getString("nl"),listOf(c.getLong("id").toString()),c.getString("note"),
+    /** Story orders, in the same form as the bundled knowledge about real series. An own collection is only found through its films. */
+    val filmSeries=collections.values.filter{!it.optBoolean("own")}.map{c->FilmSeries.Series(c.getString("key"),c.getJSONObject("title").getString("nl"),listOf(c.getLong("id").toString()),c.getString("note"),
         c.getJSONArray("story").objects().map{FilmSeries.Film(it.getLong("movie").toString(),movies.getValue(it.getLong("movie")).getString("released").take(4).toInt(),it.optString("label"))})}
     /** People whose work was filmed, in the same form as the bundled writers. */
     val writers=people.values.filter{p->(movies.values+series.values).any{o->o.getJSONArray("crew").objects().any{it.getLong("person")==p.getLong("id") && it.getString("job") in Writers.jobs}}}.map{Writers.Writer(it.getLong("id").toString(),it.getString("name"))}
@@ -30,6 +32,8 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
 
     private fun titles(o:JSONObject)=(listOf(o.getJSONObject("title").getString("nl"),o.getJSONObject("title").getString("en"),o.getString("originalTitle"))+
         o.getJSONArray("aliases").let{a->(0 until a.length()).map(a::getString)}).map{titleTokens(it).joinToString(" ")}.distinct()
+    /** Invented scores of a second source, so the order of sources has something to show. */
+    fun audience(ids:List<String>)=ids.distinct().mapNotNull{id->(movies[id.toLongOrNull()] ?: series[id.toLongOrNull()])?.optJSONObject("audience")?.let{ExternalScore(id,it.getDouble("rating"),it.getInt("votes"))}}
     /** A title that exists here in full; used to keep demo titles away from other sources. */
     fun knows(title:String)=titleTokens(title).joinToString(" ").let{it.isNotEmpty() && it in names}
 
@@ -90,6 +94,8 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
         .put("genre_ids",JSONArray(genres(o))).put("original_language",o.getString("originalLanguage")).put("popularity",popularity(o))
         .put("poster_path",picture(o.optString("poster"))).put("backdrop_path",picture(o.optString("backdrop")))
     private fun picture(name:String):Any=if(name.isEmpty())JSONObject.NULL else "$PICTURE$name.jpg"
+    /** Not everybody has one, so the demo also shows what stands in for it. */
+    private fun portrait(p:JSONObject):Any=p.optString("photo").let{if(it.isEmpty())JSONObject.NULL else "$PORTRAIT$it.jpg"}
     private fun collection(c:JSONObject,q:Query)=JSONObject().put("id",c.getLong("id")).put("name",c.name(q)).put("overview",c.name(q,"overview")).put("poster_path",picture(c.optString("poster")))
     private fun page(rows:List<JSONObject>,q:Query):JSONObject{
         val page=(q["page"]?.toIntOrNull() ?: 1).coerceAtLeast(1)
@@ -149,8 +155,9 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
     private fun videos()=JSONObject().put("results",JSONArray().put(JSONObject().put("type","Trailer").put("site","Demo").put("name",trailerTitle).put("iso_639_1","en")))
     private fun details(o:JSONObject,q:Query)=row(o,q).apply{
         put("genres",JSONArray(data.getJSONObject("genres").getJSONArray(if(movie(o))"movie" else "tv").objects().filter{it.getInt("id") in genres(o)}.map{JSONObject().put("id",it.getInt("id")).put("name",it.name(q,"name"))}))
+        if(o.has("audience"))put("external_ids",JSONObject().put(RatingSources.DEMO_NAMESPACE,o.getLong("id").toString()))
         put("videos",videos());put("recommendations",page(related(o),q))
-        put("credits",JSONObject().apply{for((key,role) in listOf("cast" to "character","crew" to "job"))put(key,JSONArray(o.getJSONArray(key).objects().map{JSONObject().put("name",people.getValue(it.getLong("person")).getString("name")).put(role,it.getString(role))}))})
+        put("credits",JSONObject().apply{for((key,role) in listOf("cast" to "character","crew" to "job"))put(key,JSONArray(o.getJSONArray(key).objects().map{val p=people.getValue(it.getLong("person"));JSONObject().put("id",p.getLong("id")).put("name",p.getString("name")).put("profile_path",portrait(p)).put(role,it.getString(role))}))})
         put("production_companies",JSONArray().put(JSONObject().put("name","StreamCore Demo")))
         val ages=o.getJSONObject("certification")
         if(movie(o)){
@@ -177,6 +184,7 @@ internal class DemoMetadata(raw:String,private val today:()->LocalDate={LocalDat
         const val SCHEMA=1
         const val NAMESPACE="DEMO"
         const val PICTURE="/scdemo-"
+        const val PORTRAIT="/scdemo-people-"
         private val demo=Regex("99[0-9]{8}")
         fun isDemo(id:String)=demo.matches(id)
         fun namespaceOf(id:String)=if(isDemo(id))NAMESPACE else ExternalLists.NAMESPACE

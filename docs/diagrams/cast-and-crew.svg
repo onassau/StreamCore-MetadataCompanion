@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" role="img" aria-labelledby="title description">
+<title id="title">How a person gets a photo and a count</title>
+<desc id="description">The details of a title already hold the names, roles and where the photos are. For a person on screen the add-on is asked once for all films and series. StreamCore compares that list with your own catalog on the phone and counts every title once.</desc>
+<rect width="720" height="430" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="20" width="330" height="116" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="36" y="54" font-size="22" fill="#a1e8c1" font-weight="700">Details of a title</text>
+<text x="36" y="84" font-size="18" fill="#f2faf6">Names, roles, photo path</text>
+<text x="36" y="112" font-size="18" fill="#f2faf6">No extra request</text>
+<rect x="372" y="20" width="330" height="116" rx="14" fill="#192c28" stroke="#36584f" stroke-width="2"/>
+<text x="390" y="54" font-size="22" fill="#f2faf6" font-weight="700">A person on screen</text>
+<text x="390" y="84" font-size="18" fill="#f2faf6">1 request, kept as text</text>
+<text x="390" y="112" font-size="18" fill="#f2faf6">Asked again after 30 days</text>
+<g fill="none" stroke="#a1e8c1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M183 146v26M173 162l10 10l10-10"/><path d="M537 146v26M527 162l10 10l10-10"/>
+</g>
+<rect x="18" y="184" width="684" height="124" rx="14" fill="#192c28" stroke="#ffc85c" stroke-width="2"/>
+<text x="36" y="218" font-size="22" fill="#ffc85c" font-weight="700">Compared on your phone with your own catalog</text>
+<text x="36" y="250" font-size="18" fill="#f2faf6">Actor and director of one film: that film counts once</text>
+<text x="36" y="276" font-size="18" fill="#f2faf6">Only certainly the same title counts as available</text>
+<text x="36" y="298" font-size="16" fill="#bcd3c8">Not counted: talk shows, news and what is not out yet</text>
+<path d="M360 318v22M350 330l10 10l10-10" fill="none" stroke="#a1e8c1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="18" y="350" width="684" height="62" rx="14" fill="#23463b" stroke="#a1e8c1" stroke-width="2"/>
+<text x="360" y="389" font-size="24" fill="#f2faf6" font-weight="700" text-anchor="middle">Films 3/16 · Series 6/7</text>
+</g>
+</svg>

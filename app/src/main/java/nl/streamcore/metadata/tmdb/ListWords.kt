@@ -53,7 +53,7 @@ internal object ListWords{
         "Zoek een losse film of serie, ook als die nog niet in je catalogus staat." to "Search for a single movie or series, even when it is not in your catalog yet.",
         "Zoekresultaten: " to "Search results: ",
         " Streamingdiensten: JustWatch." to " Streaming services: JustWatch.",
-        "Bron: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB." to "Source: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+        "Bron: TMDB. This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." to "Source: TMDB. This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.",
         "Fictieve demogegevens." to "Fictional demo data.",
         "Streaminggegevens: JustWatch, via TMDB." to "Streaming data: JustWatch, through TMDB.",
         "Aanbevolen na " to "Recommended after ",
