@@ -7,7 +7,7 @@ Newest version first. Every heading says whether it is a signed release or a ver
 - **A title and poster in English** when a film has no translation in your language, instead of the original name in another script.
 - **Version and build at the top of the app** (build 28), so you know at once what you have.
 
-Works with StreamCore from build 162. Not yet tested on a physical phone.
+Works with StreamCore from build 162. [Release notes](docs/releases/v0.8.6.md)
 
 ## v0.8.5 — Every collection of a film (development · build 26)
 
