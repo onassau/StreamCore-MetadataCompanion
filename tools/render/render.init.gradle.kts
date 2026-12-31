@@ -25,6 +25,7 @@ gradle.beforeProject {
             dependsOn(sandboxFiles); outputs.upToDateWhen { false }; maxHeapSize = "2g"; forkEvery = 1; maxParallelForks = 3
             systemProperty("render.out", rootProject.file("build/render").path)
             System.getProperty("render.language")?.let{systemProperty("render.language",it)}
+            System.getProperty("render.plain")?.let{systemProperty("render.plain",it)}
             systemProperty("robolectric.offline", "true")
             systemProperty("robolectric.dependency.dir", project.layout.buildDirectory.dir("robolectric").get().asFile.path)
         }

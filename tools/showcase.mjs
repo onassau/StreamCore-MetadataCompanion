@@ -32,6 +32,12 @@ const panels={
   en:['Your language.<br>Even when the<br>stream has none.','Three sources, each with its own switch. They see a title, never your stream.']},
  start:{glow:['#0d7a55','#1f3f7a'],phones:['own-welcome','own-dashboard'],
   en:['Pair once.<br>Enjoy every<br>evening.','A few short steps, and one page that shows what is ready.']},
+ ratings:{glow:['#b0672f','#23305e'],phones:['rating-film','rating-order'],
+  en:['The score<br>you trust,<br>on top.','More than one source? Put your favourite first. The next one fills the gaps.']},
+ lists:{glow:['#b0672f','#5a2f6e'],phones:['lists','discover'],
+  en:['What shall<br>we watch<br>tonight?','Trending, new, by genre or by streaming service. With what you already have.']},
+ calendar:{glow:['#3a4fae','#0d7a55'],phones:['serie-weekly','calendar'],
+  en:['When is the<br>next episode?','Every season with its dates. What you have, what is missing, and what is coming.']},
 }
 const phone=(name,i,n,h)=>{const mid=(n-1)/2,side=n===3?Math.abs(i-mid):0,w=h*411/891
  return `<div class="phone" style="width:${w}px;height:${h}px;z-index:${10-side};transform:translateY(${n===2?(i?34:-34):side?46:0}px) scale(${side?.86:1});margin:0 ${n===3?-w*.045:16}px"><img src="${data(path.join(screens,name+'.png'),'image/png')}"></div>`}

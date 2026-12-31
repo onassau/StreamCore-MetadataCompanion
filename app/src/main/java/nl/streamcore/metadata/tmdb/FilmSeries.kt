@@ -4,7 +4,7 @@ import nl.streamcore.ipc.ListsWire
 
 /**
  * Well-known film series with the order in which their story takes place. TMDB has no such order, so it is bundled:
- * see docs/film-series.md for the origin and the rules. Films and pictures themselves always come from TMDB.
+ * see docs/technical/film-series.md for the origin and the rules. Films and pictures themselves always come from TMDB.
  */
 internal class FilmSeries(val all:List<Series>,val version:Int=0){
     data class Film(val id:String,val year:Int,val label:String)

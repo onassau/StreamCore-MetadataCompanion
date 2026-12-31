@@ -46,7 +46,7 @@ abstract class RenderBase{
     }
     /** What the app does title by title in the background, here in one go. */
     private suspend fun recognise(){
-        val engine=CatalogEngine(app);val dao=engine.db.identityIndex();val sources=listOf(DemoProvider.SOURCE);val prefs=ResourcePreferences(app)
+        val engine=CatalogEngine(app);val dao=engine.db.identityIndex();val sources=Store(app).sources().filter{it.enabled}.map{it.id}.ifEmpty{listOf(DemoProvider.SOURCE)};val prefs=ResourcePreferences(app)
         val index=ProgressiveIdentityIndex(engine.db,MetadataCacheDb.get(app),engine.crypto,{ExtensionPreference(app).read()}){prefs.posterMode()}
         for(kind in listOf("MOVIE","SERIES")){
             var title=""
@@ -65,6 +65,7 @@ abstract class RenderBase{
     /** The words in these tests are the Dutch ones, which are also the keys of every other language. */
     private val language=System.getProperty("render.language") ?: AppLanguage.SOURCE
     protected val dutch get()=language==AppLanguage.SOURCE
+    protected val plain get()=System.getProperty("render.plain")=="true"
     @Before fun install(){
         if(!dutch){MetadataPreferences(app).setLanguage("en-US");RuntimeEnvironment.setQualifiers("+$language-rGB");AppLanguage.choose(app,language)}
         Security.removeProvider("AndroidKeyStore");Security.addProvider(RenderKeys())
@@ -84,6 +85,7 @@ abstract class RenderBase{
         Store(app).saveSources(listOf(DemoProvider.source()))
         val choice=discoverMetadataServices(app).single();assertTrue(ExtensionPreference(app).choose(choice))
         MetadataPreferences(app).apply{setAutomatic(true);setVisibleAutomatic(true)}
+        if(plain){ExtensionPreference(app).clear();MetadataPreferences(app).apply{setAutomatic(false);setVisibleAutomatic(false)}}
         FirstRun.move(app,FirstRunStage.DONE)
         ProcessQueuePreference.write(app,0)
         ResourcePreferences(app).setPosterMode(PosterMatching.AUTO)
@@ -135,11 +137,27 @@ abstract class RenderBase{
     protected lateinit var show:ActivityScenario<MainActivity>
     protected fun film(scene:RenderBase.()->Unit){
         work{assertTrue(CatalogEngine(app).sync(DemoProvider.source(),SyncSelection(SyncSelection.CATALOG or SyncSelection.EPG)))}
-        assertEquals("Every listing finds its film or series",emptyList<String>(),work{enrich()})
+        // With -Drender.plain=true StreamCore is alone, as in its own README: no add-on, only what the provider sends.
+        if(plain){
+            work{secondProvider()}
+            work{val engine=CatalogEngine(app);for(source in Store(app).sources())for(kind in listOf("MOVIE","SERIES"))for(id in engine.dao.activeIds(source.id,kind))PosterEvidence.ensure(app,engine.crypto.media(engine.dao.playableRow(source.id,kind,id)!!),source,1)}
+        }else assertEquals("Every listing finds its film or series",emptyList<String>(),work{enrich()})
         // The background step that recognises streams of the same title.
         val started=System.currentTimeMillis();work{recognise()};println("RENDER bundles "+(System.currentTimeMillis()-started)+" ms")
         ui.mainClock.autoAdvance=false
         ActivityScenario.launch(MainActivity::class.java).use{show=it;settle(3000);scene()}
+    }
+    /** A second made-up provider with the same films, because one film at several providers is the everyday case. */
+    private suspend fun secondProvider(){
+        val engine=CatalogEngine(app);val dao=engine.dao;val source=Source("second",if(dutch)"Tweede provider" else "Second provider","https://second.example",SourceKind.XTREAM,"u","p")
+        val store=Store(app);store.saveSources(store.sources()+source)
+        val films=dao.activeIds(DemoProvider.SOURCE,"MOVIE").map{engine.crypto.media(dao.playableRow(DemoProvider.SOURCE,"MOVIE",it)!!)}
+        for((i,name) in listOf("NL | Asfaltkoning (2024)","EN | The Long Orbit (2011)").withIndex()){
+            val film=films.first{it.title.startsWith(name)}
+            for((k,quality) in listOf("1080P","720P").withIndex()){val id="${90+i*10+k}"
+                dao.insert(listOf(engine.crypto.row(film.copy(id=stableId(source.id,"MOVIE",id),source=source.id,title="$name [$quality]",url=xtream(source)!!.stream("movie",id,"mkv")),"one")))}
+        }
+        dao.activate(ActiveCatalog(source.id,"MOVIE","one"));dao.migrated(MigratedSource(source.id))
     }
     protected fun scroll(part:Float=.5f){val n=ui.onAllNodes(isRoot());n[n.fetchSemanticsNodes().size-1].performTouchInput{swipeUp(startY=height*.8f,endY=height*(.8f-part),durationMillis=600)};settle(2000)}
     /** The visible thing with this text or description that can be tapped; the last one is on top. */
@@ -150,10 +168,20 @@ abstract class RenderBase{
         nodes[if(index<0)n-1 else index].performClick();settle(1200)
     }
     /** The titles in these tests with another name in English. */
-    protected fun local(title:String)=if(dutch)title else mapOf("Asfaltkoning" to "Asphalt King","De Wachter van Kaap Noord" to "The Keeper of North Cape","Koraal" to "Coral")[title] ?: title
+    protected fun local(title:String)=if(dutch || plain)title else mapOf("Asfaltkoning" to "Asphalt King","De Wachter van Kaap Noord" to "The Keeper of North Cape","Koraal" to "Coral")[title] ?: title
     protected fun open(title:String){search(title)
+        // Without an add-on a tap plays; the menu leads to the details.
+        if(plain){
+            for(i in 0..9){val last=ui.onAllNodes(hasContentDescription(AppLanguage.text("Media-opties"),substring=true) and hasClickAction()).fetchSemanticsNodes().size-1;tap("Media-opties",i);settle(1000);tap("etails");settle(5000)
+                // The card with all versions; a title with an unusual label is a card of its own without an add-on.
+                if(i>=last || title !in listOf("Asfaltkoning","The Long Orbit") || ui.onAllNodes(hasText(AppLanguage.text("Beschikbare streams · ")+"4",substring=true)).fetchSemanticsNodes().isNotEmpty())return
+                back()
+            }
+        }
         ui.onAllNodes(hasText(local(title),substring=true) and !hasSetTextAction() and hasClickAction())[0].performClick();settle(5000)
     }
+    /** The demo provider writes its stories in Dutch; an add-on would bring them in the language of the app. */
+    protected fun foldSummary(){if(plain && !dutch)tap("Samenvatting",0)}
     protected fun search(title:String,shot:String="search-"+title.take(5).trim()){
         ui.onAllNodes(hasSetTextAction())[0].performTextReplacement(local(title));settle(7000);shot(shot);tree("search")
     }
@@ -172,7 +200,8 @@ class BrowseRenderTest:RenderBase(){
 class FilmRenderTest:RenderBase(){
     @Test fun films()=film{
         tap("Films");settle(4000)
-        open("Asfaltkoning");shot("film");tap("Beschikbare streams · ");shot("streams");scroll(.6f);shot("film2");back()
+        open(if(plain && !dutch)"The Long Orbit" else "Asfaltkoning");foldSummary();shot("film");tap("Beschikbare streams · ");shot("streams");scroll(.6f);shot("film2");back()
+        if(plain)return@film
         open("The Lattice 2");scroll(.4f);shot("lattice");back()
         open("House of the First Flame");scroll(.4f);shot("crowns");back()
         tap("Ontdekken");settle(2000);tap("Filmreeksen");settle(5000)
@@ -182,7 +211,8 @@ class FilmRenderTest:RenderBase(){
 }
 class SeriesRenderTest:RenderBase(){
     @Test fun series()=film{
-        tap("Series");settle(6000);open("Silent Orbit");shot("serie");tap("Afspelen",0);settle(4000);shot("episodes");tree("episodes")
+        tap("Series");settle(6000);open("Silent Orbit");foldSummary();shot("serie");tap("Afspelen",0);settle(4000);shot("episodes");tree("episodes")
+        if(plain)return@film
         repeat(2){back()}
         open("The Cartographers");tap("atchlist",0);scroll(.4f);shot("serie-weekly");back()
         tap("Ontdekken");settle(2000);tap("Releasekalender");settle(3000);tap("Nu bijwerken");settle(6000);shot("calendar");tree("calendar")
@@ -211,7 +241,7 @@ class StartRenderTest:RenderBase(){
         Store(app).saveSources(emptyList())
         ui.mainClock.autoAdvance=false
         ActivityScenario.launch(MainActivity::class.java).use{
-            settle(3000);shot("start");tap("Demo provider inschakelen");settle(12000);shot("started");tree("started")
+            settle(3000);if(plain)tap("Niet nu");settle(500);shot("start");tap("Demo provider inschakelen");settle(12000);shot("started");tree("started")
             assertEquals(DemoProvider.SOURCE,Store(app).sources().single().id)
             assertTrue("The catalog is there",work{CatalogEngine(app).dao.activeIds(DemoProvider.SOURCE,"MOVIE").size}>100)
             assertTrue("The guide is there",work{CatalogEngine(app).dao.guideCounts().first().sumOf{it.count}}>1000)

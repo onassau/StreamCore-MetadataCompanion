@@ -197,6 +197,37 @@ def subtitles(name):
     Picture("Subtitles that your stream does not have", "Switch on a source, the Companion asks it for a title and a language and never for your stream, and the subtitle stands under the film.", 306).steps([("Switch on", sources, ["Each source is", "your choice"]), ("Ask", ask, ["A title and a", "language, no more"]), ("Watch", screen, ["Under the film,", "also on your TV"])]).save(name)
 
 
+def lists(name):
+    def listing(q, x, y):
+        for i in range(4): q.text(x - 64, y + 28 + i * 28, str(i + 1), 18, MINT).rect(x - 46, y + 17 + i * 28, (110, 84, 98, 72)[i], 12, 5, CARD, EDGE)
+    def compare(q, x, y): q.phone(x - 38, y, 76, 126).check(x, y + 40, 1.3).check(x, y + 72, 1.3).cross(x, y + 100, 1.2)
+    def have(q, x, y):
+        for i in range(3): q.poster(x - 80 + i * 56, y + 18, 48, 66, list(SKY)[i], missing=i == 2)
+        q.text(x, y + 114, "2 / 3", 24, MINT)
+    Picture("A list, compared with what you have", "Pick a list, your device compares it with your catalog, and you see at once what you can play.", 306).steps([("Pick a list", listing, ["Popular, new,", "out on this day"]), ("Compare", compare, ["On your own", "device"]), ("Ready to play", have, ["And what is", "still missing"])]).save(name)
+
+
+def ratings(name):
+    def sources(q, x, y):
+        for i, (who, score) in enumerate((("Source A", "7.9"), ("Source B", "8.2"))): q.rect(x - 84, y + 14 + i * 52, 168, 42, 10, CARD if i == 0 else BG, MINT if i == 0 else EDGE, 2).text(x - 70, y + 42 + i * 52, who, 18, anchor="start").text(x + 70, y + 42 + i * 52, score, 20, GOLD, anchor="end")
+    def drag(q, x, y):
+        for i, who in enumerate(("1  Source A", "2  Source B")): q.rect(x - 70, y + 14 + i * 52, 154, 42, 10, CARD if i == 0 else BG, MINT if i == 0 else EDGE, 2).text(x - 54, y + 42 + i * 52, who, 18, anchor="start")
+        q.path(f"M{x - 90:g} {y + 96:g}v-66l-8 12m8 -12l8 12", MINT, 4)
+    def card(q, x, y): q.poster(x - 40, y, 80, 92, "blue").text(x, y + 118, "★ 7.9", 24, GOLD)
+    Picture("One score, from the source you trust", "Switch on the sources you want, put your favourite first, and every film shows one score.", 306).steps([("Your sources", sources, ["Switch on", "what you want"]), ("Your order", drag, ["The favourite", "on top"]), ("One score", card, ["The next one", "fills the gaps"])]).save(name)
+
+
+def calendar(name):
+    def season(q, x, y):
+        for i in range(5): q.rect(x - 80, y + 4 + i * 24, 160, 18, 6, CARD if i < 3 else BG, MINT if i < 3 else EDGE, 2, i >= 3)
+        for i in range(3): q.check(x + 64, y + 13 + i * 24, .7)
+    def dates(q, x, y):
+        q.rect(x - 64, y + 6, 128, 110, 12, CARD, MINT, 2).path(f"M{x - 64:g} {y + 34:g}h128", MINT, 3)
+        for i in range(12): q.rect(x - 52 + (i % 4) * 28, y + 44 + (i // 4) * 22, 18, 14, 4, GOLD if i == 6 else PANEL, "none", 0)
+    def ready(q, x, y): q.poster(x - 40, y + 2, 80, 108, "blue").check(x + 52, y + 24, 1.3)
+    Picture("From a season to a date", "You see which episodes you have, the date of the next one, and the episode as soon as your provider has it.", 306).steps([("Your season", season, ["What you have,", "what is missing"]), ("The date", dates, ["When the next", "one comes out"]), ("There it is", ready, ["As soon as your", "provider has it"])]).save(name)
+
+
 def roadmap(name):
     p = Picture("Where the Companion is going", "Now: lists, series, trailers and the demo. Next: tests on real phones. Later: looking up together with your own devices.", 270)
     for i, (head, rows) in enumerate((("Now · v0.8.1", ("Book to film", "Anniversaries", "Film series", "Trailers")), ("Next", ("Tests on", "real phones", "Richer details", "")), ("Later", ("Devices share", "the lookups", "Fewer requests", "")))):
@@ -206,6 +237,7 @@ def roadmap(name):
     p.save(name)
 
 
+lists("lists"); ratings("ratings"); calendar("calendar")
 film("film"); order("order"); books("books"); birthday("birthday"); trailers("trailers"); privacy("privacy"); demo("demo"); cast("cast"); subtitles("subtitles"); roadmap("roadmap")
 start("start", "Three steps to a richer catalog", "Install the app next to StreamCore, let the two confirm each other, and open a film.", ("Install", "Next to", "StreamCore"), ("Allow", "Confirm once", "who is asking"), ("Enjoy", "Your own token", "or the demo"))
 versions("versions", "How a version reaches you", "Every change is tested, then signed after the owner approves, and then offered as a download that updates the installed app.", ("Tested", "Test build", "from develop"), ("Signed", "After approval", "by the owner"), ("Yours", "Updates your", "installed app"))

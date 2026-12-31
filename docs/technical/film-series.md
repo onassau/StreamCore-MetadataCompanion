@@ -1,17 +1,17 @@
 # Film series
 
-<img src="images/showcase/order.webp" alt="The whole story in the right order. A film series by release and by the timeline of the story." width="100%">
+<img src="../images/showcase/order.webp" alt="The whole story in the right order. A film series by release and by the timeline of the story." width="100%">
 
 See the films of a series in the order they came out, or in the order of the story.
 
-![Four films by release and the same four by the timeline of the story](diagrams/tour/order.svg)
+![Four films by release and the same four by the timeline of the story](../diagrams/tour/order.svg)
 
 Since v0.5.0-alpha the Companion tells StreamCore which films form a series, and in which order the story takes place.
 
 ## Where the order comes from
 
 - **Year of release**: from TMDB. A collection there holds films and dates, nothing more.
-- **Timeline of the story**: TMDB has no field for this. Wikidata links a film to the previous and next one, but that is mostly the order of release. The Companion therefore carries its own list: [`film-series.txt`](../app/src/main/resources/film-series.txt), 79 series and 450 films. It was compiled by hand from general knowledge and compared with published viewing guides for a part of the series. It is not an official source.
+- **Timeline of the story**: TMDB has no field for this. Wikidata links a film to the previous and next one, but that is mostly the order of release. The Companion therefore carries its own list: [`film-series.txt`](../../app/src/main/resources/film-series.txt), 79 series and 450 films. It was compiled by hand from general knowledge and compared with published viewing guides for a part of the series. It is not an official source.
 
 Guides disagree about some series. Those have a note, which the app shows next to the switch: among others Marvel after *Avengers: Endgame*, X-Men, James Bond, Star Trek, Saw, The Conjuring and Terminator.
 

@@ -40,6 +40,15 @@ class ProfilesRenderTest:RenderBase(){
 class HelpRenderTest:RenderBase(){
     @Test fun help()=film{tap("Films");settle(6000);tap("Instellingen");settle(2000);tap("Tik iets aan en zie wat het doet");settle(2500);shot("help-pick");tree("help-pick")}
 }
+/** Swiping on one device, for one person or passed around; this needs no add-on. */
+class SwipeRenderTest:RenderBase(){
+    @Test fun swipe()=film{
+        tap("Films");settle(4000);tap("Ontdekken");settle(2000);tap("Swipe en kies");settle(3000);shot("swipe-one-setup");tree("swipe-one-setup")
+        ui.onNodeWithTag("start-swipe").performClick();settle(6000);shot("swipe-one-card");tree("swipe-one-card")
+        for(i in 1..20){val like=ui.onAllNodes(hasContentDescription(AppLanguage.text(if(i%3==0)"Leuk" else "Niet leuk")) and hasClickAction());if(like.fetchSemanticsNodes().isEmpty())break;like[0].performClick();settle(900)}
+        settle(3000);shot("swipe-one-result");tree("swipe-one-result")
+    }
+}
 /** The other device and the add-on are stand-ins; only their answers are filled in. */
 class WatchOnRenderTest:RenderBase(){
     private val tablet=SyncDevice("0123456789abcdef",PeerSyncState.IDLE,0,"Tablet Kelly")
@@ -66,7 +75,24 @@ class AccountsRenderTest:RenderBase(){
             listOf("8352910" to "Asfaltkoning (2024)","8352911" to "Northbound (2025)").forEach{(id,title)->dao.insert(listOf(store.catalogCrypto().row(Media(stableId(s.id,"MOVIE",id),s.id,title,MediaKind.MOVIE,xtream(s)!!.stream("movie",id,"mkv")),"one")))}
             dao.activate(ActiveCatalog(s.id,"MOVIE","one"));dao.migrated(MigratedSource(s.id))}}
         ui.mainClock.autoAdvance=false
-        androidx.test.core.app.ActivityScenario.launch(MainActivity::class.java).use{show=it;settle(2500);shot("accounts-sources");tree("accounts-sources")
+        androidx.test.core.app.ActivityScenario.launch(MainActivity::class.java).use{show=it;settle(2500);if(plain)tap("Niet nu");shot("accounts-sources");tree("accounts-sources")
             tap("Films");settle(6000);open("Asfaltkoning");settle(5000);tap("Beschikbare streams · ");settle(2000);shot("accounts-film");tree("accounts-film")}
+    }
+}
+/** The menu of a film and the remote. The TV itself is not here; what it would report is filled in. */
+class ScreenRenderTest:RenderBase(){
+    @Test fun tv()=film{
+        val m=work{val e=CatalogEngine(app);e.dao.activeIds(DemoProvider.SOURCE,"MOVIE").map{e.crypto.media(e.dao.playableRow(DemoProvider.SOURCE,"MOVIE",it)!!)}.first{"Koraal" in it.title}}
+        tap("Films");settle(5000);open("Koraal");tap("Media-opties",0);settle(1500);shot("screen-menu");repeat(3){back();settle(1500)}
+        @Suppress("UNCHECKED_CAST") val state=StreamTo::class.java.getDeclaredField("state").apply{isAccessible=true}.get(StreamTo) as kotlinx.coroutines.flow.MutableStateFlow<StreamToSession?>
+        state.value=StreamToSession(StreamToDevice("tv",if(dutch)"TV woonkamer" else "Living room TV","192.168.1.20",dlna="/d.xml"),StreamToItem(m,m.displayTitle(),listOf(m.url),0,ProfileContext.LOCAL),StreamToStage.ACTIVE,receiverState(ReceiverPhase.PLAYING,47*60_000L,112*60_000L),true,18,route=StreamToRoute.DLNA_TS)
+        settle(2000);show.onActivity{a->androidx.lifecycle.ViewModelProvider(a)[MainModel::class.java].tvRemoteOpen=true};settle(3000);shot("screen-remote");tree("screen-remote")
+        state.value=null
+    }
+}
+/** The page with the switch that goes on with another version. */
+class FailoverRenderTest:RenderBase(){
+    @Test fun failover()=film{
+        tap("Instellingen");settle(2000);tap("Profiel en privacy");settle(1500);tap("Verder kijken en geschiedenis");settle(2000);shot("settings-failover");tree("settings-failover")
     }
 }
