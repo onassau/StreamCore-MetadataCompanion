@@ -62,6 +62,26 @@ Films that came out exactly 10, 25 or 50 years ago today. Every day a different 
 
 [Lists](docs/lists.md) · [Lists in StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/external-discovery-collections.md)
 
+<img src="docs/images/showcase/cast.webp" alt="Where do I know them from? The cast of a film with photos, and everything of one person." width="100%">
+
+### “Where do I know them from?”
+
+Everybody in the credits gets a face. Tap one, and StreamCore shows all their films and series, with a count of what you already have. Development version, with StreamCore from v0.8.5.
+
+![Tap a face, see all the work, and how much of it you have.](docs/diagrams/tour/cast.svg)
+
+[Cast and crew](https://github.com/onassau/StreamCore/blob/develop/docs/cast-and-crew.md)
+
+<img src="docs/images/showcase/subtitles.webp" alt="Your language, even when the stream has none. A list of found subtitles, and the three sources with their switches." width="100%">
+
+### Subtitles when the stream has none
+
+OpenSubtitles.com, SubDL or Gestdown: switch on the ones you want. They receive a title, never your stream address. Development version, with StreamCore from v0.8.17.
+
+![Choose your language, one tap finds subtitles, and they stand under the film.](docs/diagrams/tour/subtitles.svg)
+
+[Subtitle sources](docs/subtitles.md) · [In StreamCore](https://github.com/onassau/StreamCore/blob/develop/docs/extra-subtitles.md)
+
 <img src="docs/images/showcase/trailers.webp" alt="Trailers on your terms. The trailer sources, each with its own switch, and the optional proxy." width="100%">
 
 ### Trailers without the circus
@@ -106,6 +126,10 @@ With your own token as well, demo titles stay on your device and all others are 
 | Dashboard | What is ready and what is not; light, dark or system theme |
 
 ## Get started
+
+<img src="docs/images/showcase/start.webp" alt="Pair once, enjoy every evening. The welcome page of the Companion, and the dashboard that shows what is ready." width="100%">
+
+A few short steps, and one page that shows what is ready.
 
 ![Install next to StreamCore, confirm once who is asking, use your own token or the demo.](docs/diagrams/tour/start.svg)
 

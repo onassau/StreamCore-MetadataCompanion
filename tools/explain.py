@@ -178,6 +178,25 @@ def demo(name):
     p.text(542, 272, "49 films · 15 series", 20, MINT).save(name)
 
 
+def cast(name):
+    def face(q, x, y, color, s): q.add(f'<circle cx="{x:g}" cy="{y:g}" r="{17 * s:g}" fill="{color}"/>').path(f"M{x - 28 * s:g} {y + 50 * s:g}q0 -26 {28 * s:g} -26t{28 * s:g} 26z", color, 2, color)
+    def faces(q, x, y): face(q, x - 56, y + 40, "#8fd2dd", .8); face(q, x + 56, y + 40, "#f2b5cf", .8); face(q, x, y + 34, GOLD, 1.1)
+    def work(q, x, y):
+        for i in range(6): q.poster(x - 72 + (i % 3) * 50, y + 2 + (i // 3) * 64, 42, 58, list(SKY)[i])
+    def have(q, x, y):
+        for i in range(3): q.poster(x - 80 + i * 56, y + 18, 48, 66, list(SKY)[i], missing=i == 2)
+        q.text(x, y + 114, "2 / 3", 24, MINT)
+    Picture("From a face to everything you have", "Tap somebody in the cast, see all their films and series, and how many of them your catalog has.", 306).steps([("Who is that?", faces, ["Tap the face", "under the film"]), ("All their work", work, ["Films and", "series"]), ("What you have", have, ["Counted on", "your device"])]).save(name)
+
+
+def subtitles(name):
+    def sources(q, x, y):
+        for i in range(3): q.rect(x - 84, y + 8 + i * 38, 168, 30, 8, CARD if i == 0 else BG, MINT if i == 0 else EDGE, 2).rect(x - 72, y + 20 + i * 38, (84, 60, 72)[i], 6, 3, SOFT, "none", 0).rect(x + 44, y + 15 + i * 38, 30, 16, 8, MINT if i == 0 else PANEL, EDGE)
+    def ask(q, x, y): q.rect(x - 84, y + 14, 168, 40, 10, PANEL, MINT, 2).text(x, y + 41, "title + NL", 20).rect(x - 84, y + 66, 168, 40, 10, PANEL, RED, 2).text(x + 10, y + 92, "your stream", 18, SOFT, False).cross(x - 64, y + 86)
+    def screen(q, x, y): q.rect(x - 84, y + 8, 168, 108, 14, "#0a1311", MINT, 3).poster(x - 72, y + 16, 144, 62, "blue").text(x, y + 104, "Daar ben je weer.", 17)
+    Picture("Subtitles that your stream does not have", "Switch on a source, the Companion asks it for a title and a language and never for your stream, and the subtitle stands under the film.", 306).steps([("Switch on", sources, ["Each source is", "your choice"]), ("Ask", ask, ["A title and a", "language, no more"]), ("Watch", screen, ["Under the film,", "also on your TV"])]).save(name)
+
+
 def roadmap(name):
     p = Picture("Where the Companion is going", "Now: lists, series, trailers and the demo. Next: tests on real phones. Later: looking up together with your own devices.", 270)
     for i, (head, rows) in enumerate((("Now · v0.8.1", ("Book to film", "Anniversaries", "Film series", "Trailers")), ("Next", ("Tests on", "real phones", "Richer details", "")), ("Later", ("Devices share", "the lookups", "Fewer requests", "")))):
@@ -187,6 +206,6 @@ def roadmap(name):
     p.save(name)
 
 
-film("film"); order("order"); books("books"); birthday("birthday"); trailers("trailers"); privacy("privacy"); demo("demo"); roadmap("roadmap")
+film("film"); order("order"); books("books"); birthday("birthday"); trailers("trailers"); privacy("privacy"); demo("demo"); cast("cast"); subtitles("subtitles"); roadmap("roadmap")
 start("start", "Three steps to a richer catalog", "Install the app next to StreamCore, let the two confirm each other, and open a film.", ("Install", "Next to", "StreamCore"), ("Allow", "Confirm once", "who is asking"), ("Enjoy", "Your own token", "or the demo"))
 versions("versions", "How a version reaches you", "Every change is tested, then signed after the owner approves, and then offered as a download that updates the installed app.", ("Tested", "Test build", "from develop"), ("Signed", "After approval", "by the owner"), ("Yours", "Updates your", "installed app"))

@@ -1,5 +1,9 @@
 # Film series
 
+<img src="images/showcase/order.webp" alt="The whole story in the right order. A film series by release and by the timeline of the story." width="100%">
+
+See the films of a series in the order they came out, or in the order of the story.
+
 ![Four films by release and the same four by the timeline of the story](diagrams/tour/order.svg)
 
 Since v0.5.0-alpha the Companion tells StreamCore which films form a series, and in which order the story takes place.

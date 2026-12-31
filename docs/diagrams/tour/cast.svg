@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="306" viewBox="0 0 720 306" role="img" aria-labelledby="title description">
+<title id="title">From a face to everything you have</title>
+<desc id="description">Tap somebody in the cast, see all their films and series, and how many of them your catalog has.</desc>
+<rect width="720" height="306" rx="22" fill="#0c1917"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<rect x="18" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="119.333" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">1. Who is that?</text>
+<circle cx="63.3333" cy="126" r="13.6" fill="#8fd2dd"/>
+<path d="M40.9333 166q0 -26 22.4 -26t22.4 26z" fill="#8fd2dd" stroke="#8fd2dd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="175.333" cy="126" r="13.6" fill="#f2b5cf"/>
+<path d="M152.933 166q0 -26 22.4 -26t22.4 26z" fill="#f2b5cf" stroke="#f2b5cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="119.333" cy="120" r="18.7" fill="#ffde99"/>
+<path d="M88.5333 175q0 -26 30.8 -26t30.8 26z" fill="#ffde99" stroke="#ffde99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="119.333" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Tap the face</text>
+<text x="119.333" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">under the film</text>
+<path d="M231.667 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.667" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="360" y="46" font-size="24" fill="#c0d3ca" font-weight="700" text-anchor="middle">2. All their work</text>
+<svg x="288" y="88" width="42" height="58" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<svg x="338" y="88" width="42" height="58" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<svg x="388" y="88" width="42" height="58" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a5626"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f3cf8a"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#46300f"/></svg>
+<svg x="288" y="152" width="42" height="58" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#3b4a6b"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#d8e6f7"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#1f2942"/></svg>
+<svg x="338" y="152" width="42" height="58" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#2c5f49"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#9fdcb4"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#143527"/></svg>
+<svg x="388" y="152" width="42" height="58" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#7a3d2a"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f0a988"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#43200f"/></svg>
+<text x="360" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Films and</text>
+<text x="360" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">series</text>
+<path d="M472.333 166l12 11l-12 11" fill="none" stroke="#a1e8c1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="499.333" y="68" width="202.667" height="218" rx="14" fill="#192c28" stroke="#36584f" stroke-width="1"/>
+<text x="600.667" y="46" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">3. What you have</text>
+<svg x="520.667" y="104" width="48" height="66" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#295170"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#8fd2dd"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#11384c"/></svg>
+<svg x="576.667" y="104" width="48" height="66" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" rx="9" fill="#6b3558"/><circle cx="68" cy="38" r="19" fill="#ffde99"/><path d="M0 81L37 28L69 80L88 58L100 82V126H0Z" fill="#f2b5cf"/><path d="M0 68L29 90L68 62L100 99V132Q100 140 92 140H8Q0 140 0 132Z" fill="#3d1c33"/></svg>
+<rect x="632.667" y="104" width="48" height="66" rx="9" fill="none" stroke="#c0d3ca" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="656.667" y="147" font-size="30" fill="#c0d3ca" font-weight="700" text-anchor="middle">?</text>
+<text x="600.667" y="200" font-size="24" fill="#a1e8c1" font-weight="700" text-anchor="middle">2 / 3</text>
+<text x="600.667" y="247" font-size="19" fill="#f2faf6" text-anchor="middle">Counted on</text>
+<text x="600.667" y="272" font-size="19" fill="#f2faf6" text-anchor="middle">your device</text>
+</g>
+</svg>

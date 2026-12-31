@@ -2,6 +2,12 @@
 
 *Development version (v0.8.2, build 23), with StreamCore v0.8.4 (build 120).*
 
+<img src="images/showcase/film.webp" alt="Works alone, shines together. The same film in StreamCore without and with the Metadata Companion." width="100%">
+
+A file name says nothing about quality. A score and its votes do, from the source that you trust.
+
+![Left the file name from a provider. Right the same film with poster, year, rating, cast and story.](diagrams/tour/film.svg)
+
 IMDb often has more votes than TMDB. Switch it on during setup or on the overview under **Beoordelingen**. It is off by default. In StreamCore you then choose which source comes first; [how that works](https://github.com/onassau/StreamCore/blob/develop/docs/ratings-and-retention.md).
 
 - **Only the score and the number of votes** come from IMDb. Posters, texts, people, trailers and lists stay with TMDB.

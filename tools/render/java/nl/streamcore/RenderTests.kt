@@ -149,8 +149,8 @@ abstract class RenderBase{
         check(n>0){tree("failed");shot("failed");"Nothing to tap: $label"}
         nodes[if(index<0)n-1 else index].performClick();settle(1200)
     }
-    /** The one title in these tests with another name in English. */
-    protected fun local(title:String)=if(!dutch && title=="Asfaltkoning")"Asphalt King" else title
+    /** The titles in these tests with another name in English. */
+    protected fun local(title:String)=if(dutch)title else mapOf("Asfaltkoning" to "Asphalt King","De Wachter van Kaap Noord" to "The Keeper of North Cape","Koraal" to "Coral")[title] ?: title
     protected fun open(title:String){search(title)
         ui.onAllNodes(hasText(local(title),substring=true) and !hasSetTextAction() and hasClickAction())[0].performClick();settle(5000)
     }
@@ -300,21 +300,22 @@ class CastRenderTest:RenderBase(){
 }
 /** A film in two collections, one of which is only found through the film; then its contents are changed by hand. */
 class CollectionsRenderTest:RenderBase(){
+    private val moreRows=if(dutch)"Meer collecties" else "More collections";private val part=if(dutch)"Deel " else "Part "
     private fun place(text:String)=ui.onAllNodes(hasText(AppLanguage.text(text),substring=true)).fetchSemanticsNodes().size
     /** The rows of the editor stand in a column that scrolls by itself, so the ordinary tap finds them everywhere. */
     private fun tag(name:String){ui.onNodeWithTag(name).performClick();settle(2500)}
     @Test fun collections()=film{
-        tap("Films");settle(8000);tag("billboard-title");settle(3000);shot("collections-title");assertTrue("The title opens the details",place("Beschikbare streams")>0);back()
-        open("De Wachter van Kaap Noord");for(i in 1..8)if(place("Meer collecties")==0){scroll(.3f);settle(1500)} else break
-        shot("collections-closed");tree("collections-closed");assertEquals("One of eight",1,place("Deel "))
+        tap("Films");settle(8000);tag("billboard-title");settle(3000);shot("collections-title");assertTrue("The title opens the details",place("Beschikbare streams · ")>0);back()
+        open("De Wachter van Kaap Noord");for(i in 1..8)if(place(moreRows)==0){scroll(.3f);settle(1500)} else break
+        shot("collections-closed");tree("collections-closed");assertEquals("One of eight",1,place(part))
         // The heading exists before it is in view, and a tap below the picture lands somewhere else.
-        val more=hasText(AppLanguage.text("Meer collecties"),substring=true) and hasClickAction()
+        val more=hasText(moreRows,substring=true) and hasClickAction()
         for(i in 1..8){val at=ui.onNode(more).fetchSemanticsNode();if(at.boundsInRoot.height<40f || at.boundsInRoot.bottom>1500f)scroll(.3f) else break}
-        shot("collections-more");tap("Meer collecties");settle(3000);scroll(.45f);shot("collections-open");tree("collections-open")
-        assertEquals("Both collections",2,place("Deel "))
+        shot("collections-more");ui.onNode(more).performClick();settle(3000);scroll(.45f);shot("collections-open");tree("collections-open")
+        assertEquals("Both collections",2,place(part))
         val menus=ui.onAllNodes(hasTestTag("series-menu"));menus[menus.fetchSemanticsNodes().size-1].performClick();settle(1000);shot("collections-menu");tag("series-edit");shot("collections-editor");tree("collections-editor")
-        tag("series-add");shot("collections-related");ui.onNodeWithTag("add-film-query").performTextReplacement("Koraal");settle(5000);shot("collections-search");tree("collections-search")
-        tag("add:Koraal");shot("collections-added");repeat(2){back()}
+        tag("series-add");shot("collections-related");ui.onNodeWithTag("add-film-query").performTextReplacement(local("Koraal"));settle(5000);shot("collections-search");tree("collections-search")
+        tag("add:"+local("Koraal"));shot("collections-added");repeat(2){back()}
         val out=ui.onAllNodes(hasContentDescription(AppLanguage.text("{0} weglaten").replace("{0}","").trim(),substring=true) and hasClickAction());assertEquals("Three and the new one",4,out.fetchSemanticsNodes().size)
         out[1].performClick();settle(2500);shot("collections-changed");tree("collections-changed");assertTrue(place("Weggelaten uit deze reeks")>0)
         back();settle(2000);shot("collections-after")
@@ -352,7 +353,8 @@ class SubtitlesRenderTest:RenderBase(){
         // By hand, from the menu of the film.
         tap("Films");settle(4000);open("Asfaltkoning");tap("Afspeelopties",0);settle(500);shot("subtitles-menu");tap("Extra ondertitels");settle(3000)
         shot("subtitles");tree("subtitles");assertEquals("Without machine translations",2,offers())
-        ui.onNodeWithTag("subtitle-language-"+(if(dutch)"en" else "nl")).performClick();settle(2500);tap("Ook machinevertaling");settle(1000);assertTrue(offers()>=4);shot("subtitles-filters")
+        if(!dutch)tap("Meer talen")
+        ui.onNodeWithTag("subtitle-language-"+(if(dutch)"en" else "nl")).performClick();settle(2500);if(!dutch)tap("Minder talen");tap("Ook machinevertaling");settle(1000);assertTrue(offers()>=4);shot("subtitles-filters")
         tap("Meer talen");settle(1000);shot("subtitles-languages");tap("Minder talen");tap("BluRay");settle(3000)
         val chosen=films.mapNotNull(::kept).single{it.chosen};assertTrue(chosen.hearing);assertEquals("The finder closed",0,offers())
         // The lines over a picture, as the player draws them.

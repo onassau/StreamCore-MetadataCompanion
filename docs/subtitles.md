@@ -2,6 +2,12 @@
 
 *Development version (v0.8.4), with StreamCore v0.8.17.* [Back to the README](../README.md)
 
+<img src="images/showcase/subtitles.webp" alt="Your language, even when the stream has none. A list of found subtitles, and the three sources with their switches." width="100%">
+
+Many streams have no subtitles in your language. Switch on a source here, and StreamCore finds them with one tap.
+
+![Choose your language, one tap finds subtitles, and they stand under the film.](diagrams/tour/subtitles.svg)
+
 The Companion can look for subtitles that a stream does not have. What the user sees, and when something happens by itself, stands in [extra subtitles](https://github.com/onassau/StreamCore/blob/develop/docs/extra-subtitles.md) of StreamCore. This page is about the sources.
 
 | Source | What it has | What it needs |

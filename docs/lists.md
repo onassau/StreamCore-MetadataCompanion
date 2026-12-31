@@ -1,5 +1,9 @@
 # From book to film, and anniversaries today
 
+<img src="images/showcase/books.webp" alt="From book to film. A list of writers, and the films and series based on the work of one of them." width="100%">
+
+Pick a writer and see every film and series from the books. Or see what came out on this very day, years ago.
+
 ![A writer and a shelf of books, and the films and series that came from them](diagrams/tour/books.svg)
 
 ![A calendar page of 26 December points to films of 2016, 2001 and 1976](diagrams/tour/birthday.svg)
