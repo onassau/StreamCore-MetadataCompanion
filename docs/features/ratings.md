@@ -28,7 +28,7 @@ A film that you synchronize takes its known scores along, with the names and not
 
 ## Limits
 
-- It needs StreamCore v0.8.4 or later, so it is in the development version.
+- It needs StreamCore v0.8.4 or later. Released on 31 December 2026 with v0.8.6 and StreamCore v0.9.3.
 - Two sources: TMDB, and [IMDb](imdb-ratings.md) if you switch it on.
 
 ## Related

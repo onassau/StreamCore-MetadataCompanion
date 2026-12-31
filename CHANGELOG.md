@@ -2,7 +2,9 @@
 
 Newest version first. Every heading says whether it is a signed release or a version in development. New here? The [README](README.md) shows what the app does.
 
-## v0.8.6 — Titles you can read (development · build 28)
+## v0.8.6 — Titles you can read (signed release · build 28)
+
+Published on 31 December 2026. This release also contains v0.8.2 to v0.8.5, which had no release of their own. [Release notes](docs/releases/v0.8.6.md)
 
 - **A title and poster in English** when a film has no translation in your language, instead of the original name in another script.
 - **Version and build at the top of the app** (build 28), so you know at once what you have.

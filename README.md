@@ -4,7 +4,7 @@
 
 **Your provider sends a file name. This add-on brings the film.**
 
-[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1)
+[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6)
 [![Development version](docs/badges/development.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop)
 [![Android CI (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml)
 [![Companion integration (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml)
@@ -15,9 +15,9 @@ An add-on for [StreamCore](https://github.com/onassau/StreamCore/tree/develop#re
 | | Stable | In development |
 | --- | --- | --- |
 | Branch | [`main`](https://github.com/onassau/StreamCore-MetadataCompanion/tree/main) | [`develop`](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) |
-| Version | **v0.8.1** (build 22) | **v0.8.6** (build 28) |
-| Get it | [**Download the app**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) | [Test build](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| What’s new | [Changes in v0.8.1](CHANGELOG.md#v081--a-smaller-app-signed-release--build-22) | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-development--build-28) |
+| Version | **v0.8.6** (build 28) | **v0.8.6** (build 28) |
+| Get it | [**Download the app**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) | [Test build](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| What’s new | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-signed-release--build-28) | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-signed-release--build-28) |
 <!-- /version -->
 
 New here? Go to [Get started](#get-started). Test builds install next to the stable app: [how that works](docs/guide/installation.md#test-builds).
@@ -45,7 +45,7 @@ On the left what your provider sends. On the right the same film with the Compan
 
 ### The score you trust, on top
 
-Every film shows one score, with the number of votes. Use more than one source? Put your favorite first. The next one fills the gaps. Scores from IMDb are new in the development version, and off until you want them.
+Every film shows one score, with the number of votes. Use more than one source? Put your favorite first. The next one fills the gaps. Scores from IMDb are off until you want them.
 
 ![Switch on your sources, put them in order, and every film shows one score.](docs/diagrams/tour/ratings.svg)
 
@@ -55,7 +55,7 @@ Every film shows one score, with the number of votes. Use more than one source? 
 
 ### “Where do I know them from?”
 
-Tap the face. You see all their films and series, and how many of them you already have. New in the development version.
+Tap the face. You see all their films and series, and how many of them you already have.
 
 ![Tap a face, see all the work, and how much of it you have.](docs/diagrams/tour/cast.svg)
 
@@ -125,7 +125,7 @@ A trailer before you choose, without ads around it. Every source has its own swi
 
 ### Subtitles when the stream has none
 
-The film has no subtitles in your language? The Companion looks for them, and StreamCore shows them, on the TV too. Three sources, each with its own switch. They see a title, never what you stream. New in the development version.
+The film has no subtitles in your language? The Companion looks for them, and StreamCore shows them, on the TV too. Three sources, each with its own switch. They see a title, never what you stream.
 
 ![Switch on a source, the Companion asks for a title and a language, and the subtitles stand under the film.](docs/diagrams/tour/subtitles.svg)
 
@@ -155,7 +155,7 @@ You need StreamCore and a few minutes, once.
 
 ![Install next to StreamCore, confirm once who is asking, use your own token or the demo.](docs/diagrams/tour/start.svg)
 
-1. **Install.** Put [the Companion](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.1) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.8.1).
+1. **Install.** Put [the Companion](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.9.3).
 2. **Connect.** StreamCore finds the add-on and asks you once whether to trust it.
 3. **Add your free key.** The film information comes from TMDB, a public film database. You make a free account there and paste the key in the Companion. [Step by step](docs/guide/installation.md)
 
@@ -171,18 +171,19 @@ Look around first? Switch on the demo. The Companion has 49 invented films and 1
 
 ## Latest release notes
 
-**v0.8.1 (build 22), stable, 26 December 2026**
+**v0.8.6 (build 28), stable, 31 December 2026**
 
-- The same functions in a much smaller download.
-- Everything from v0.8.0: from book to film, anniversaries today, lists, film series and trailers.
+Everything since v0.8.1 in one release:
 
-**v0.8.6 (build 28), in development**
-
-- A title and poster in English when a film has none in your language.
+- Subtitles in your language from three sources.
+- Photos of the cast and crew, and all films and series of the person you tap.
+- The score and votes of IMDb.
 - Every collection of a film, also the smaller one.
-- Subtitles from three sources, photos of the cast, and scores from IMDb.
+- A title and poster in English when a film has none in your language.
 
-New functions are tested automatically with invented titles, not yet on a physical phone. [All changes, version by version](CHANGELOG.md)
+[The full release notes](docs/releases/v0.8.6.md). The release before this one is [v0.8.1](docs/releases/v0.8.1.md).
+
+New functions are tested automatically with invented titles. Development versions were used on one real phone; the release itself was tested on emulators only. [All changes, version by version](CHANGELOG.md)
 
 ## Privacy
 
