@@ -4,6 +4,8 @@ Newest version first. Every heading says whether it is a signed release or a ver
 
 ## v0.8.7 — Time to choose (in development · build 29)
 
+[Release notes](docs/releases/v0.8.7.md)
+
 - **Results stay while you choose.** When StreamCore looked up another film in the background, the results you were choosing from were gone: "Search results expired". Every request now keeps its own results for five minutes.
 
 Works with StreamCore from build 162. StreamCore build 178 solves the same problem from its side, so updating one of the two is enough. Not tried on a phone yet.
