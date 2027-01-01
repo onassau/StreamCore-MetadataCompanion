@@ -4,7 +4,7 @@
 
 **Your provider sends a file name. This add-on brings the film.**
 
-[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6)
+[![Signed release](docs/badges/release.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.7)
 [![Development version](docs/badges/development.svg)](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop)
 [![Android CI (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml)
 [![Companion integration (develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml/badge.svg?branch=develop)](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/companion-integration.yml)
@@ -15,9 +15,9 @@ An add-on for [StreamCore](https://github.com/onassau/StreamCore/tree/develop#re
 | | Stable | In development |
 | --- | --- | --- |
 | Branch | [`main`](https://github.com/onassau/StreamCore-MetadataCompanion/tree/main) | [`develop`](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) |
-| Version | **v0.8.6** (build 28) | **v0.8.7** (build 29) |
-| Get it | [**Download the app**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) | [Test build](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| What’s new | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-signed-release--build-28) | [Changes in v0.8.7](CHANGELOG.md#v087--time-to-choose-in-development--build-29) |
+| Version | **v0.8.7** (build 29) | **v0.8.7** (build 29) |
+| Get it | [**Download the app**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.7) | [Test build](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| What’s new | [Changes in v0.8.7](CHANGELOG.md#v087--time-to-choose-signed-release--build-29) | [Changes in v0.8.7](CHANGELOG.md#v087--time-to-choose-signed-release--build-29) |
 <!-- /version -->
 
 New here? Go to [Get started](#get-started). Test builds install next to the stable app: [how that works](docs/guide/installation.md#test-builds).
@@ -155,7 +155,7 @@ You need StreamCore and a few minutes, once.
 
 ![Install next to StreamCore, confirm once who is asking, use your own token or the demo.](docs/diagrams/tour/start.svg)
 
-1. **Install.** Put [the Companion](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.9.3).
+1. **Install.** Put [the Companion](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.7) next to [StreamCore](https://github.com/onassau/StreamCore/releases/tag/v0.9.4).
 2. **Connect.** StreamCore finds the add-on and asks you once whether to trust it.
 3. **Add your free key.** The film information comes from TMDB, a public film database. You make a free account there and paste the key in the Companion. [Step by step](docs/guide/installation.md)
 
@@ -171,17 +171,11 @@ Look around first? Switch on the demo. The Companion has 49 invented films and 1
 
 ## Latest release notes
 
-**v0.8.6 (build 28), stable, 31 December 2026**
+**v0.8.7 (build 29), stable, 1 January 2027**
 
-Everything since v0.8.1 in one release:
+- Your search results stay while you choose a match, also when StreamCore looks up another film in the background.
 
-- Subtitles in your language from three sources.
-- Photos of the cast and crew, and all films and series of the person you tap.
-- The score and votes of IMDb.
-- Every collection of a film, also the smaller one.
-- A title and poster in English when a film has none in your language.
-
-[The full release notes](docs/releases/v0.8.6.md). The release before this one is [v0.8.1](docs/releases/v0.8.1.md).
+[The full release notes](docs/releases/v0.8.7.md). The release before this one is [v0.8.6](docs/releases/v0.8.6.md), with subtitles, photos of the cast and the score of IMDb.
 
 New functions are tested automatically with invented titles. Development versions were used on one real phone; the release itself was tested on emulators only. [All changes, version by version](CHANGELOG.md)
 
