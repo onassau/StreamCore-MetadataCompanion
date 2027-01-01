@@ -2,9 +2,9 @@
 
 Newest version first. Every heading says whether it is a signed release or a version in development. New here? The [README](README.md) shows what the app does.
 
-## v0.8.7 — Time to choose (in development · build 29)
+## v0.8.7 — Time to choose (signed release · build 29)
 
-[Release notes](docs/releases/v0.8.7.md)
+Published on 1 January 2027. [Release notes](docs/releases/v0.8.7.md)
 
 - **Results stay while you choose.** When StreamCore looked up another film in the background, the results you were choosing from were gone: "Search results expired". Every request now keeps its own results for five minutes.
 
