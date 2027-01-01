@@ -14,7 +14,7 @@ Install it next to StreamCore, confirm once, and your catalog fills with posters
 
 ## Installing
 
-1. Open [Metadata Companion v0.8.6](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) and download the app under **Assets**.
+1. Open [Metadata Companion v0.8.7](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.7) and download the app under **Assets**.
 2. Open the file. If Android asks, allow your browser or file manager to install apps.
 3. Open StreamCore. The tour of the first start offers the add-on. Later you find it under **Settings > Add-ons > Metadata**.
 4. Select the Companion and start pairing. The Companion shows which app asks for access. Check that it is StreamCore, and allow it.
@@ -61,15 +61,15 @@ The development version has the newest functions first, and faults too. It is no
 <!-- versions -->
 | App | Signed release | Development version | Test build |
 | --- | --- | --- | --- |
-| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.9.3 (build 169)](https://github.com/onassau/StreamCore/releases/tag/v0.9.3) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.6 (build 28)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) | **v0.8.6 (build 28)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [StreamCore](https://github.com/onassau/StreamCore/tree/develop) | [v0.9.4 (build 178)](https://github.com/onassau/StreamCore/releases/tag/v0.9.4) | [see its develop branch](https://github.com/onassau/StreamCore/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
+| [Metadata Companion](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) | [v0.8.7 (build 29)](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.7) | **v0.8.7 (build 29)** | [latest from develop](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Synced Devices Mesh](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop) | [v0.8.2 (build 25)](https://github.com/onassau/StreamCore-SyncedDevicesMesh/releases/tag/v0.8.2) | [see its develop branch](https://github.com/onassau/StreamCore-SyncedDevicesMesh/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore-SyncedDevicesMesh/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 | [Offline Travel Cinema](https://github.com/onassau/StreamCore-OfflineTravelCinema/tree/develop) | [v0.1.0 (build 2)](https://github.com/onassau/StreamCore-OfflineTravelCinema/releases/tag/v0.1.0) | [see its develop branch](https://github.com/onassau/StreamCore-OfflineTravelCinema/tree/develop#readme) | [latest from develop](https://github.com/onassau/StreamCore-OfflineTravelCinema/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
 <!-- /versions -->
 
-Made for StreamCore v0.9.3. Versions v0.8.0 and v0.8.1 work too, without scores from IMDb, photos of the cast and extra subtitles. Older versions miss more: film series need v0.7.8, seasons v0.7.1, lists v0.7.0 and trailers v0.6.15. [Which versions work together](https://github.com/onassau/StreamCore/blob/develop/docs/compatibility.md)
+Made for StreamCore v0.9.3 and later. Versions v0.8.0 and v0.8.1 work too, without scores from IMDb, photos of the cast and extra subtitles. Older versions miss more: film series need v0.7.8, seasons v0.7.1, lists v0.7.0 and trailers v0.6.15. [Which versions work together](https://github.com/onassau/StreamCore/blob/develop/docs/compatibility.md)
 
-The update from v0.8.1 to v0.8.6 was tested on an emulator. The release itself still has to be confirmed on a physical phone.
+The update from v0.8.6 to v0.8.7 was tested on an emulator. The release itself still has to be confirmed on a physical phone.
 
 ## Related
 

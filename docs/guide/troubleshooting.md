@@ -38,6 +38,12 @@ Look for the symptom. The dashboard of the Companion shows at a glance what is r
 
 **Solution.** Open the details, select the pencil and choose the right title. StreamCore remembers it. [How a film is recognised](../features/film-information.md)
 
+### "Search results expired" after I choose a title
+
+**Cause.** Up to v0.8.6 the Companion kept one set of results. A film that was looked up in the background took the place of yours.
+
+**Solution.** Update the Companion to v0.8.7 or StreamCore to v0.9.4. Until then, select **Try again** and choose once more.
+
 ### It goes slowly
 
 **Cause.** The Companion is careful with the service: at most 240 questions a minute, and slower at once when the service asks.

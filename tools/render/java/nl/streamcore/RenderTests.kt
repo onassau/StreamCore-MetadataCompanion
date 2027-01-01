@@ -159,7 +159,8 @@ abstract class RenderBase{
         }
         dao.activate(ActiveCatalog(source.id,"MOVIE","one"));dao.migrated(MigratedSource(source.id))
     }
-    protected fun scroll(part:Float=.5f){val n=ui.onAllNodes(isRoot());n[n.fetchSemanticsNodes().size-1].performTouchInput{swipeUp(startY=height*.8f,endY=height*(.8f-part),durationMillis=600)};settle(2000)}
+    /** A negative part goes back up. */
+    protected fun scroll(part:Float=.5f){val n=ui.onAllNodes(isRoot());n[n.fetchSemanticsNodes().size-1].performTouchInput{val from=if(part<0).05f else .8f;swipe(androidx.compose.ui.geometry.Offset(centerX,height*from),androidx.compose.ui.geometry.Offset(centerX,height*(from-part)),600)};settle(2000)}
     /** The visible thing with this text or description that can be tapped; the last one is on top. */
     protected fun tap(words:String,index:Int=-1){
         val label=AppLanguage.text(words)
@@ -211,7 +212,7 @@ class FilmRenderTest:RenderBase(){
 }
 class SeriesRenderTest:RenderBase(){
     @Test fun series()=film{
-        tap("Series");settle(6000);open("Silent Orbit");foldSummary();shot("serie");tap("Afspelen",0);settle(4000);shot("episodes");tree("episodes")
+        tap("Series");settle(6000);open("Silent Orbit");foldSummary();shot("serie");tree("serie");repeat(3){scroll(.7f)};tap("Beschikbare bronnen · ");settle(3000);scroll(.5f);shot("serie-sources");repeat(6){scroll(-.7f)};ui.onNodeWithTag("season-1").performClick();settle(4000);shot("episodes");tree("episodes")
         if(plain)return@film
         repeat(2){back()}
         open("The Cartographers");tap("atchlist",0);scroll(.4f);shot("serie-weekly");back()
