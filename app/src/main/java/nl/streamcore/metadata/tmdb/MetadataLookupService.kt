@@ -24,6 +24,8 @@ import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.Callable
 
+/** Background lookups come from a new client each; this many can pass while somebody is still choosing. */
+private const val MAX_SESSIONS=100
 /** No Activity launches, no background scheduler; one authorized interactive request at a time. */
 class MetadataLookupService:Service(){
     private data class Candidate(val handle:String,val match:Match)
@@ -72,7 +74,7 @@ class MetadataLookupService:Service(){
     private val main=Handler(Looper.getMainLooper())
     private var active:Request?=null
     @Volatile private var cancelled=false
-    private var session:Session?=null
+    private val sessions=LookupSessions<IBinder,Session>(MAX_SESSIONS){owner,s->owner.isBinderAlive && SystemClock.elapsedRealtime()<s.expires}
     @Volatile private var destroyed=false
     private var death:IBinder.DeathRecipient?=null
     private var owner:IBinder?=null
@@ -129,7 +131,7 @@ class MetadataLookupService:Service(){
                 if(Thread.currentThread().isInterrupted || destroyed)return@Callable null
                 val bytes=client.fetch(candidate.match.posterPath,false)
                 main.post{
-                    if(!destroyed && session===s && prefetch.containsKey(handle) && pairing.authorized(r.uid) &&
+                    if(!destroyed && sessions[s.owner]===s && prefetch.containsKey(handle) && pairing.authorized(r.uid) &&
                         (configured() || DemoMode.on) && SystemClock.elapsedRealtime()<s.expires && bytes!=null){
                         runCatching{r.reply.send(Message.obtain(null,W.POSTER_EVENT).apply{
                             data=Bundle().apply{putInt("version",W.VERSION);putString("session",s.id)
@@ -176,7 +178,7 @@ class MetadataLookupService:Service(){
                 val q=Lookup(b.getString("title").orEmpty(),b.getString("kind").orEmpty(),
                     b.getInt("year",0).takeIf{it!=0},b.getString("language").orEmpty())
                 if(!q.valid()){respond(r,Result(W.INVALID));return}
-                cancelImages();session=null
+                cancelImages();sessions.remove(reply.binder)
                 start(r){token->if(token==null)Result(W.SETUP_REQUIRED) else search(r,q,token)}
                 return
             }
@@ -185,12 +187,12 @@ class MetadataLookupService:Service(){
                     b.getInt("year",0).takeIf{it!=0},b.getString("language").orEmpty())
                 val external=b.getString("externalId").orEmpty()
                 if(!q.valid() || !external.matches(Regex("[1-9][0-9]{0,18}"))){respond(r,Result(W.INVALID));return}
-                cancelImages();session=null
+                cancelImages();sessions.remove(reply.binder)
                 val c=Candidate(UUID.randomUUID().toString(),Match(external,q.title,q.kind,q.year,"",null,null))
                 start(r){token->if(token==null)Result(W.SETUP_REQUIRED) else details(q,c,token,null)}
                 return
             }
-            val s=session
+            val s=sessions[reply.binder]
             if(r.op==W.PREFETCH){
                 if(s!=null && prefetchedSession==s.id){respond(r,Result(W.BUSY));return}
                 val handles=b.getStringArrayList("handles").orEmpty()
@@ -199,7 +201,7 @@ class MetadataLookupService:Service(){
                     handles.distinct().size!=handles.size || handles.any{it !in s.candidates}){
                     respond(r,Result(W.INVALID));return
                 }
-                start(r,onSuccess={if(session===s)prefetchPosters(r,s,handles)}){token->
+                start(r,onSuccess={if(sessions[reply.binder]===s)prefetchPosters(r,s,handles)}){token->
                     Result(if(token==null)W.SETUP_REQUIRED else W.OK)
                 }
                 return
@@ -438,11 +440,12 @@ class MetadataLookupService:Service(){
     private fun watch(binder:IBinder){
         if(owner==binder)return
         death?.let{old->runCatching{owner?.unlinkToDeath(old,0)}}
-        cancelImages();session=null
+        cancelImages()
         owner=binder
         val recipient=IBinder.DeathRecipient{main.post{
+            sessions.remove(binder)
             if(owner==binder){
-                session=null;cancelled=true;api.cancel();artwork.cancel();cancelImages();owner=null;death=null
+                cancelled=true;api.cancel();artwork.cancel();cancelImages();owner=null;death=null
             }
         }}
         try{binder.linkToDeath(recipient,0);death=recipient}
@@ -460,10 +463,10 @@ class MetadataLookupService:Service(){
                 if(destroyed)return@post
                 active=null
                 if(cancelled || !pairing.authorized(r.uid) || !r.reply.binder.isBinderAlive){
-                    cancelImages();session=null
+                    cancelImages();sessions.remove(r.reply.binder)
                     if(!cancelled)respond(r,Result(W.UNPAIRED))
                 }else{
-                    result.session?.let{session=it}
+                    result.session?.let{sessions.put(it.owner,it)}
                     if(result.status==W.OK)onSuccess()
                     if(r.op==W.DETAILS)selectedTask=null
                     respond(r,result)
@@ -523,7 +526,7 @@ class MetadataLookupService:Service(){
         TrailerGrants.release(this,null)
     }
     override fun onUnbind(intent:Intent?):Boolean{
-        session=null;cancelled=true;api.cancel();artwork.cancel();cancelImages();releaseAllExtras()
+        sessions.clear();cancelled=true;api.cancel();artwork.cancel();cancelImages();releaseAllExtras()
         listsClients.keys.toList().forEach(::releaseLists)
         death?.let{d->runCatching{owner?.unlinkToDeath(d,0)}}
         owner=null;death=null

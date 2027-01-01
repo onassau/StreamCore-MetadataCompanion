@@ -15,9 +15,9 @@ An add-on for [StreamCore](https://github.com/onassau/StreamCore/tree/develop#re
 | | Stable | In development |
 | --- | --- | --- |
 | Branch | [`main`](https://github.com/onassau/StreamCore-MetadataCompanion/tree/main) | [`develop`](https://github.com/onassau/StreamCore-MetadataCompanion/tree/develop) |
-| Version | **v0.8.6** (build 28) | **v0.8.6** (build 28) |
+| Version | **v0.8.6** (build 28) | **v0.8.7** (build 29) |
 | Get it | [**Download the app**](https://github.com/onassau/StreamCore-MetadataCompanion/releases/tag/v0.8.6) | [Test build](https://github.com/onassau/StreamCore-MetadataCompanion/actions/workflows/android.yml?query=branch%3Adevelop+is%3Asuccess) |
-| What’s new | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-signed-release--build-28) | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-signed-release--build-28) |
+| What’s new | [Changes in v0.8.6](CHANGELOG.md#v086--titles-you-can-read-signed-release--build-28) | [Changes in v0.8.7](CHANGELOG.md#v087--time-to-choose-in-development--build-29) |
 <!-- /version -->
 
 New here? Go to [Get started](#get-started). Test builds install next to the stable app: [how that works](docs/guide/installation.md#test-builds).
