@@ -32,6 +32,8 @@ Leaving out talk shows, news and unreleased titles is a proposal of the project;
 
 First what is in your catalog, then what may be in it, then what is not, then what is still to come. The most popular titles come first, and you can choose films or series. A title that you have opens its normal details. Another title opens a page with its summary, trailers and its own cast, from where you can put it on the watchlist. Back returns to the person, and then to the title you came from.
 
+From StreamCore v0.9.4 (in development) each part is a section. Tap its heading to close or open it, for example to put away what you already have. Everything is open when you come in, and what you close stays closed while you visit a title and come back. Titles in a closed section are still looked up.
+
 What is still loading keeps its place. A dash means that the numbers are not available. Somebody without a photo gets initials.
 
 ## A title that may be in your catalog
